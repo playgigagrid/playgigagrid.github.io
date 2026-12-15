@@ -33,3 +33,10 @@ h2{font-size:21px;line-height:1.25;margin:0 0 6px}
 footer{margin-top:36px;padding-top:16px;border-top:2px solid var(--line);color:var(--mute);font-size:14px;text-align:center}
 footer nav{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;margin-bottom:8px}
 footer a{font-weight:700;color:var(--ink)}
+
+/* big Play button, like the game's Quick play button */
+.play{display:flex;align-items:center;gap:14px;margin:18px 0 6px;padding:14px 16px;border:2px solid light-dark(#2e2a24,#0a0a0a);border-radius:16px;background:var(--quick);color:#0a0a0a;text-decoration:none}
+.play:active{transform:scale(.99)}
+.play .pi{width:52px;height:52px;border-radius:12px;background:#0a0a0a;display:grid;place-items:center;flex:none}
+.play .pi svg{width:26px;height:26px;fill:var(--quick)}
+.play b{display:block;font-size:22px;line-height:1.2}.play small{font-size:15px;color:#3d3500}
