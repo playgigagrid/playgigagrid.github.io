@@ -1580,7 +1580,8 @@ function commit(s){
     w.hit.push(ci);
     const left=w.all.length-w.hit.length,brk=left===0&&w.all.length>1;
     buzz(brk?look.hapShatter:left>0?look.hapCrack:look.hapFound);
-    if(brk){sndShatter();setTimeout(sndFound,180)}else{sndFound();if(w.all.length>1)sndCrack()}
+    /* shielded words: a crack for each copy, the shatter alone when the shield breaks; the found chime is for plain words */
+    if(brk)sndShatter();else if(w.all.length>1)sndCrack();else sndFound();
     celebrateGrid(i,ci,brk);
     if(left>0){shieldFx(i);saveGame();req();toast(`${left} more to find`);return}
     w.f=1;STATS.words++;if(brk)STATS.shields++;logFind();{const ch=$(`#chips [data-i="${i}"]`);if(ch){ch.classList.remove('part');if(!brk){const sh=ch.querySelector('.sh');if(sh)sh.remove()}}}chipFx(i,{shatter:brk});updateMeta();saveGame();req();
@@ -1855,7 +1856,7 @@ function buzz(kind,force){
 function sndFound(){const a=audio();if(!a)return;try{const n=performance.now();streak=n-lastFoundT<20000?Math.min(streak+1,6):0;lastFoundT=n;const t=a.currentTime+.01,up=Math.pow(2,streak/6);[523.25,659.25,783.99,1046.5].forEach((f,k)=>tone(f*up,t+k*.06,.28,'triangle',.22));tone(2093*up,t+.24,.5,'sine',.06)}catch(e){}}
 function sndWin(){const a=audio();if(!a)return;try{const t=a.currentTime+.05;[523.25,659.25,783.99,1046.5,783.99,1046.5,1318.5].forEach((f,k)=>tone(f,t+k*.11,k===6?.9:.3,'triangle',.25))}catch(e){}}
 function noiseBurst(t,d,g,hp){const n=Math.max(1,Math.floor(AC.sampleRate*d)),buf=AC.createBuffer(1,n,AC.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const src=AC.createBufferSource();src.buffer=buf;const f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=hp;const e=AC.createGain();e.gain.value=g;src.connect(f);f.connect(e);e.connect(master);src.start(t)}
-function sndCrack(){const a=audio();if(!a)return;try{const t=a.currentTime+.12;noiseBurst(t,.07,.4,2600);tone(1900,t,.07,'square',.025,800)}catch(e){}}
+function sndCrack(){const a=audio();if(!a)return;try{const t=a.currentTime+.01;noiseBurst(t,.07,.4,2600);tone(1900,t,.07,'square',.025,800)}catch(e){}}
 function sndShatter(){const a=audio();if(!a)return;try{const t=a.currentTime+.01;tone(160,t,.28,'sine',.3,55);noiseBurst(t,.5,.55,1700);for(let k=0;k<8;k++)tone(2200+Math.random()*3200,t+.03+k*.035,.2,'sine',.05)}catch(e){}}
 function sndMiss(){const a=audio();if(!a)return;try{tone(220,a.currentTime+.005,.14,'sine',.12,140)}catch(e){}}
 
