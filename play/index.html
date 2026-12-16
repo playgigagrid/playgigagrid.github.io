@@ -89,7 +89,7 @@ textarea{width:100%;min-height:110px;margin-top:10px;padding:10px;border:1.5px s
 #playersBtn span{font-size:20px;line-height:1;margin-left:2px}
 #saves{display:flex;flex-direction:column;gap:8px}
 #savesCard{--y:#ffd60a;--sv-edge:light-dark(#2e2a24,#3d3d3d);--sv-bg:var(--card)}
-#archList{display:flex;flex-direction:column;gap:8px;--y:var(--c-saves);--sv-edge:light-dark(#2e2a24,#3d3d3d);--sv-bg:var(--card)}
+#guList,#archList{display:flex;flex-direction:column;gap:8px;--y:var(--c-saves);--sv-edge:light-dark(#2e2a24,#3d3d3d);--sv-bg:var(--card)}
 #savesCard h2{font-size:22px;align-items:center;justify-content:flex-start;gap:10px;margin-bottom:12px}
 #savesCard h2 .hl{color:light-dark(#2e2a24,var(--y));background:linear-gradient(transparent 58%,light-dark(var(--y),transparent) 58%);padding:0 2px;font-weight:800}
 #savesN{min-width:28px;height:28px;padding:0 9px;border-radius:999px;background:var(--y);color:#0a0a0a!important;font-weight:800!important;font-size:15px;display:inline-grid;place-items:center}
@@ -140,7 +140,7 @@ textarea{width:100%;min-height:110px;margin-top:10px;padding:10px;border:1.5px s
 <style>
 :root{--c-more:#9a9a9a;--c-stats:#ff4d8d;--c-new:light-dark(#0ea5e9,#38bdf8);--c-quick:#ffd60a;--c-saves:light-dark(#16a34a,#2ecc71);--c-players:#1fb26b;--c-look:#a259ff;--c-help:#ff7a1a}
 .page[data-ac=new]{--ac:var(--c-new)}.page[data-ac=saves]{--ac:var(--c-saves)}.page[data-ac=help]{--ac:var(--c-help)}.page[data-ac=stats]{--ac:var(--c-stats)}.page[data-ac=more]{--ac:var(--c-more)}
-#archCard .note{margin:0 0 8px}
+#archCard .note,#guCard .note{margin:0 0 8px}
 .wach{display:flex;flex-direction:column;gap:2px;margin:-6px 0 14px;padding:10px 12px;border-radius:12px;border:1.5px solid #ff4d8d;background:color-mix(in srgb,#ff4d8d 14%,transparent);text-align:center}
 .wach[hidden]{display:none}
 .wach b{font-size:16px}.wach span{font-size:14px}
@@ -391,6 +391,7 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 <section class="card"><h2>Best times</h2><ul class="bestList" id="bestList"></ul></section>
 <section class="card"><h2>Achievements <output id="achCount"></output></h2><ul class="achList" id="achList"></ul></section>
 <section class="card" id="archCard"><h2>Finished puzzles <output id="archN"></output></h2><p class="note">Open one to look back at it, or delete the ones you don’t need.</p><div id="archList" class="savesList"></div></section>
+<section class="card" id="guCard" hidden><h2>Puzzles you gave up on <output id="guN"></output></h2><p class="note">The answers were shown, so these don’t count toward your stats. Open one to look back at it.</p><div id="guList" class="savesList"></div></section>
 <button id="resetStats" class="ghost" type="button" style="width:100%;margin-top:16px">Reset stats and achievements</button>
 </section>
 
@@ -2319,7 +2320,9 @@ const saveRow=s=>{const pct=s.total?Math.round(s.found/s.total*100):0;return `<d
 function renderSaves(){
   try{renderPresets()}catch(e){}
   const list=SAVES.filter(s=>!s.done).sort((a,b)=>b.updated-a.updated),fin=SAVES.filter(s=>s.done).sort((a,b)=>b.updated-a.updated);
-  if($('#archList')){$('#archList').innerHTML=fin.length?fin.map(saveRow).join(''):'<p class="empty">Puzzles you finish are kept here.</p>';$('#archN').textContent=fin.length?fin.length.toLocaleString():''}
+  if($('#archList')){const done=fin.filter(x=>!x.gu),gu=fin.filter(x=>x.gu);
+    $('#archList').innerHTML=done.length?done.map(saveRow).join(''):'<p class="empty">Puzzles you finish are kept here.</p>';$('#archN').textContent=done.length?done.length.toLocaleString():'';
+    $('#guCard').hidden=!gu.length;$('#guList').innerHTML=gu.map(saveRow).join('');$('#guN').textContent=gu.length?gu.length.toLocaleString():''}
   $('#savesN').textContent=$('#navSavesN').textContent=list.length?`${list.length}`:'';$('#navSaves').hidden=!list.length;if(!list.length&&curPage==='pgSaves')showPage('pgHome');
   const cur=SAVES.filter(s=>!s.done).sort((a,b)=>b.updated-a.updated)[0],rb=$('#resume');
   if(cur){rb.hidden=false;rb.dataset.id=cur.id;$('#resumeInfo').textContent=`${cur.label} · ${cur.N}×${cur.N}\n${cur.found.toLocaleString()}/${cur.total.toLocaleString()} found${cur.tm==='show'?' · '+fmt(cur.elapsed):''}`}else{rb.hidden=true;delete rb.dataset.id}
@@ -2335,7 +2338,7 @@ const savesClick=async e=>{
     softDelete(id);
   }else if(act==='no')renderSaves();
 };
-$('#saves').addEventListener('click',savesClick);$('#archList').addEventListener('click',savesClick);
+$('#saves').addEventListener('click',savesClick);$('#archList').addEventListener('click',savesClick);$('#guList').addEventListener('click',savesClick);
 /* undo for deleted saved games: kept for 10 seconds before being erased */
 const UNDO_MS=10000;let pendingDel=null;
 async function finalizeDel(p){clearTimeout(p.timer);clearInterval(p.int);await KV.del('game:'+p.id);const t=(await KV.get('trash'))||[];await KV.set('trash',t.filter(x=>x.id!==p.id))}
