@@ -70,7 +70,7 @@ textarea{width:100%;min-height:110px;margin-top:10px;padding:10px;border:1.5px s
 .primary,.ghost{min-height:54px;border-radius:12px;font-weight:700;font-size:17px}
 .primary{background:var(--ink);color:var(--bg);border:0}
 .ghost{background:var(--bg);border:1.5px solid var(--ink)}
-.hsel{min-height:42px;max-width:52%;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:4px 8px;font-size:15px;flex:none}
+.hsel{min-height:42px;max-width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:4px 8px;font-size:15px;flex:none}
 .lens label{display:block;font-size:14px;color:var(--mute)}
 .lens .rng{color:var(--ink)}
 #lenQuick{margin-top:8px}
@@ -82,7 +82,7 @@ textarea{width:100%;min-height:110px;margin-top:10px;padding:10px;border:1.5px s
 .pwho{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;line-height:1.2}
 .pwho small{font-size:12px;color:var(--mute);font-weight:600}
 .av{width:36px;height:36px;flex:none;border-radius:50%;box-shadow:0 0 0 1.5px light-dark(rgb(0 0 0/.15),rgb(255 255 255/.35));display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px}
-.pbar b{font-size:18px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbar b{font-size:18px;max-width:100%;overflow-wrap:anywhere;line-height:1.2}
 .pbar button{min-height:40px;padding:4px 14px;border:1.5px solid var(--ink);border-radius:999px;background:var(--bg);font-weight:600;font-size:14px}
 #playersBtn{display:flex;align-items:center;gap:6px;min-height:46px;padding:6px 12px 6px 10px;border:0;border-radius:12px;background:#1fb26b;color:#0a0a0a;font-weight:800;font-size:15px;white-space:nowrap}
 #playersBtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -446,6 +446,7 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 #mini{position:absolute;right:10px;top:10px;border-radius:10px;border:2px solid var(--ink);box-shadow:0 6px 18px rgb(0 0 0/.35);opacity:0;pointer-events:none;transition:opacity .35s;touch-action:none;background:var(--bg)}
 #mini.on{opacity:.94;pointer-events:auto}
 @media (max-width:420px){#bar{gap:0;padding-left:2px;padding-right:2px}#bar .ib{width:40px}.stat{padding:2px 6px 2px 4px;gap:4px}.stat .pz{width:16px;height:16px}}
+@media (max-width:359px){#bar .ib{width:36px}#howBtn2{display:none}}
 @media (max-width:370px){.stat b{font-size:15px;letter-spacing:-.01em}.stat b small{font-size:11px}.stat{padding:2px 4px 2px 3px;gap:3px}.stat .pz{width:14px;height:14px}}
 .stat,.stat .stt{overflow:hidden}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -600,9 +601,13 @@ details.cgrp[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
 details.cgrp .cbody{padding-bottom:8px;animation:cOpen .2s ease-out}
 @keyframes cOpen{from{opacity:0;transform:translateY(-4px)}}
 
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;row-gap:6px;flex-wrap:wrap;min-height:48px}
+/* never cut text: when a choice doesn't fit beside its label, it moves to its own line */
+.row>label{flex:1 1 150px;min-width:0}
+.row>label:has(.rsub){flex-basis:230px} /* labels with a description keep room to read; the choice goes underneath */
+#hintRow{flex-wrap:wrap;row-gap:6px;padding-bottom:6px}#hintRow>span{flex:1 1 150px;min-width:0}#hintRow .hsel{margin-left:auto}
 .row label{font-size:15px}
-.row select{min-height:40px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:4px 8px;font-size:16px}
+.row select{flex:0 0 auto;max-width:100%;margin-left:auto;min-height:40px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:4px 8px;font-size:16px}
 .row input[type=color]{width:56px;height:38px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:2px}
 .row input[type=range]{width:55%;accent-color:var(--ink)}
 .grs{width:55%;display:flex;flex-direction:column}
@@ -1901,10 +1906,11 @@ const timed=()=>tmOf()!=='off';
 /* top line: the count (or the clock and count); second line: subject and size, so the subject is never cut off */
 function topTime(){if(!G)return;const el=$('#time'),f=foundN(),n=G.words.length;
   const h=tmOf()==='show'?`${fmt(G.elapsed)}<small> · ${f.toLocaleString()}/${n.toLocaleString()}</small>`:`${f.toLocaleString()} of ${n.toLocaleString()}<small> words</small>`;
-  if(el.innerHTML!==h)el.innerHTML=h;el.classList.toggle('cnt2',`${f} of ${n}`.length>10)}
+  if(el.innerHTML!==h)el.innerHTML=h;el.classList.toggle('cnt2',`${f} of ${n}`.length>10);
+  const room=$('#pauseBtn').getBoundingClientRect().right-el.getBoundingClientRect().left-8;if(room>0&&el.scrollWidth>room){const sm=el.querySelector('small');if(sm)sm.remove()}}
 function flashTime(cls){if(tmOf()!=='show')return;const t=$('#time');t.classList.remove('penflash','bonflash');void t.offsetWidth;t.classList.add(cls)}
 /* second line: subject and size; on narrow screens the size is dropped so the subject always shows in full */
-function fitMeta(){if(!G)return;const m=$('#meta');m.textContent=`${G.label} · ${G.N}×${G.N}`;const r=m.getBoundingClientRect();if(!r.width)return;const avail=$('#pauseBtn').getBoundingClientRect().right-r.left-10;if(m.scrollWidth>avail)m.textContent=G.label}
+function fitMeta(){if(!G)return;const m=$('#meta');m.textContent=`${G.label} · ${G.N}×${G.N}`;const r=m.getBoundingClientRect();if(!r.width)return;const avail=$('#pauseBtn').getBoundingClientRect().right-r.left-10;if(m.scrollWidth>avail)m.textContent=G.label;m.style.fontSize='';if(m.scrollWidth>avail)m.style.fontSize='11px'}
 addEventListener('resize',()=>{if(G&&!$('#game').hidden)fitMeta()});
 function updateMeta(){
   const f=foundN();$('#cnt').textContent=`${f.toLocaleString()}/${G.words.length.toLocaleString()}`;
