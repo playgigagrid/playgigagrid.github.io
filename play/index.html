@@ -1801,7 +1801,7 @@ function shieldFx(i){
 }
 function chipFx(i,opt){
   opt=opt||{};const chip=$(`#chips [data-i="${i}"]`);if(!chip)return;
-  {const lv0=fxLevel();setTimeout(()=>{reorderChips(lv0!=='off'&&look.anim!=='off');sizePanel()},lv0==='off'?0:lv0==='full'?760:460)}
+  {const lv0=fxLevel();setTimeout(()=>{reorderChips(lv0!=='off'&&look.anim!=='off');sizePanel(true)},lv0==='off'?0:lv0==='full'?760:460)}
   const lv=fxLevel(),hide=$('#hideF').checked,done=()=>{chip.classList.add('f');if(opt.shatter&&(lv==='off'||!chip.offsetParent)){const sh=chip.querySelector('.sh');if(sh)sh.remove()}filterChips()};
   if(lv==='off'||!chip.offsetParent||!chip.animate)return done();
   const run=()=>{
@@ -1903,11 +1903,15 @@ function reorderChips(animate){
     if(Math.abs(dx)>1||Math.abs(dy)>1)k.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:460,easing:'cubic-bezier(.2,.8,.2,1)'})}
 }
 /* bottom list size: as tall as its words need, using the free space under the puzzle, never smaller than the chosen minimum */
-function sizePanel(){
+function sizePanel(keep){
   const g=$('#game'),pm=G?panelMode():'';
   if(pm==='left'||pm==='right'){g.style.setProperty('--ph',look.panelH+'%');const m=$('#main'),mw=m.clientWidth,mh=m.clientHeight;if(!mw||!mh)return;
-    const base=Math.min(mw*.5,(+look.panelCols||2)*(parseFloat(getComputedStyle(g).getPropertyValue('--cw'))||124)+26),gridW=(mh-16)*G.nx/G.ny+16;
-    g.style.setProperty('--sw',Math.round(Math.max(base,Math.min(mw*.5,mw-gridW-8)))+'px');return}
+    /* side list: as narrow as it can be while every word still fits without scrolling (never wider than half the screen) */
+    const c=$('#chips'),maxW=Math.round(mw*.5);if(keep&&g.style.getPropertyValue('--sw')&&c.scrollHeight<=c.clientHeight+1)return; /* during play the list never narrows, so the puzzle doesn't shift */
+    const fits=w=>{g.style.setProperty('--sw',w+'px');return c.scrollHeight<=c.clientHeight+1};
+    let lo=Math.min(maxW,150);for(const k of c.children)lo=Math.max(lo,Math.min(maxW,k.offsetWidth+30));
+    if(fits(lo))return;if(!fits(maxW))return;let hi=maxW;
+    while(hi-lo>8){const m=(lo+hi)>>1;if(fits(m))hi=m;else lo=m}g.style.setProperty('--sw',hi+'px');return}
   g.style.removeProperty('--sw');
   if(!G||pm!=='bottom'){g.style.setProperty('--ph',look.panelH+'%');return}
   const m=$('#main'),mh=m.clientHeight,mw=m.clientWidth;if(!mh||!mw)return;
