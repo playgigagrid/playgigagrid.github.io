@@ -994,9 +994,23 @@ summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px}
 </div>
 </div>
 
+<div id="perfect" aria-live="polite" hidden><div class="pfk"><b>Perfect!</b><span>Not a single wrong guess</span></div></div>
 <div id="win" class="ov" hidden>
 <style>
 #win{align-items:center}
+#perfect{position:fixed;inset:0;z-index:44;display:grid;place-items:center;pointer-events:none}
+#perfect[hidden]{display:none}
+#perfect .pfk{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 30px;border-radius:24px;background:linear-gradient(135deg,#ffd60a,#ff9f1c);color:#1a1200;border:3px solid #0a0a0a;box-shadow:0 12px 40px rgb(0 0 0/.35),0 0 0 6px rgb(255 214 10/.35);animation:pfIn 1.7s cubic-bezier(.2,1.4,.4,1) both;position:relative;overflow:hidden}
+#perfect .pfk::after{content:"";position:absolute;inset:-40% auto -40% -60%;width:40%;background:linear-gradient(100deg,transparent,rgb(255 255 255/.75),transparent);transform:skewX(-18deg);animation:pfShine 1.1s .35s ease-out both}
+#perfect b{font-size:44px;line-height:1;font-weight:900;letter-spacing:.02em}
+#perfect span{font-size:15px;font-weight:700}
+@keyframes pfIn{0%{transform:scale(.2) rotate(-12deg);opacity:0}18%{transform:scale(1.15) rotate(3deg);opacity:1}30%{transform:scale(.96) rotate(-1deg)}40%{transform:scale(1) rotate(0)}82%{transform:scale(1);opacity:1}100%{transform:scale(.9) translateY(-30px);opacity:0}}
+@keyframes pfShine{to{left:130%}}
+.pixfont #perfect b{font-family:"Press Start 2P",monospace;font-weight:400;font-size:28px;line-height:1.3}
+.pixfont #perfect .pfk{background:#000;color:#ffe600;border-color:#ffe600;border-radius:4px;box-shadow:0 0 18px #ffe600,0 0 0 4px #ff2bd6;text-shadow:0 0 10px #ffe600}
+.pixfont #perfect span{color:#00f0ff;font-family:"Press Start 2P",monospace;font-weight:400;font-size:10px}
+@media (prefers-reduced-motion:reduce){#perfect .pfk{animation:pfFade 1.7s both}#perfect .pfk::after{display:none}@keyframes pfFade{0%,100%{opacity:0}15%,80%{opacity:1}}}
+.wperf{display:block;margin-top:6px;font-weight:800;color:light-dark(#a16207,#ffd60a)}
 .wcard{width:min(92vw,380px);background:var(--surf);border:2px solid var(--edge);animation:panelIn .22s ease-out;border-radius:20px;padding:24px;text-align:center;box-shadow:0 10px 40px rgb(0 0 0/.3)}
 .wcard h2{font-size:34px;line-height:1.05;margin:0 0 8px}
 .wcard p{color:var(--mute);margin:0 0 18px}
@@ -1662,6 +1676,7 @@ function commit(s){if(G&&G.done)return false; /* nothing more to find in a finis
     }
     const pen=(G.setup&&G.setup.penalty)|0;
     if(pen>0&&timed()&&!already&&s.len>=2&&!G.done){G.elapsed+=pen;G.pen=(G.pen||0)+1;penNow=pen;topTime();flashTime('penflash');saveGame()}
+    if(!already&&!G.done&&s.len>=1&&typeof G.wrong==='number')G.wrong++; /* counts toward a perfect game */
     miss={sel:s,until:performance.now()+380};sndMiss();buzz(look.hapMiss);req();return;
   }
   const w=G.words[i];commitHit=true;lastFoundD=w.d;
@@ -1967,6 +1982,7 @@ function sndCrack(){const a=audio();if(!a)return;try{const t=a.currentTime+.01;
 function sndShatter(){const a=audio();if(!a)return;try{const t=a.currentTime+.01;
   if(ARCS()){tone(1400,t,.38,'square',.07,140);noiseBurst(t,.32,.35,500);[1568,2093].forEach((f,k)=>tone(f,t+.4+k*.08,.12,'square',.06));return} /* explosion, then a bonus jingle */
  tone(160,t,.28,'sine',.3,55);noiseBurst(t,.5,.55,1700);for(let k=0;k<8;k++)tone(2200+Math.random()*3200,t+.03+k*.035,.2,'sine',.05)}catch(e){}}
+function sndPerfect(){const a=audio();if(!a)return;try{const t=a.currentTime+.02;if(ARCS()){[784,988,1175,1568,1976].forEach((f,k)=>tone(f,t+k*.06,.12,'square',.06));return}[1046.5,1318.5,1568,2093,2637].forEach((f,k)=>tone(f,t+k*.07,.5,'sine',.09))}catch(e){}}
 function sndMiss(){const a=audio();if(!a)return;try{if(ARCS()){tone(150,a.currentTime+.005,.16,'square',.05,90);return}tone(220,a.currentTime+.005,.14,'sine',.12,140)}catch(e){}}
 
 /* ---------- word list layout ---------- */
@@ -2211,14 +2227,18 @@ function win(){
   setTimeout(()=>setCard(),0);
   tickClock();applyBonus();G.done=true;$('#againSub').textContent=G.quick?'Another quick game, new subject':'New puzzle, same settings';saveGame();
   const sr=G.set?setResult(true):null;
+  const perf=G.wrong===0;if(perf)STATS.perfect=(STATS.perfect||0)+1;
   lastSR=sr;const rb=recordWin();checkAch(winContext());setCtx=null;
   $('#winBest').hidden=!rb;
   $('#winAch').innerHTML=achThisGame.length?`<b>🏅 Unlocked</b><span>${achThisGame.map(a=>esc(a.n)).join(' · ')}</span>`:'';$('#winAch').hidden=!achThisGame.length;
   if(rb)$('#winBest').innerHTML=(rb.isNew?(rb.prev?`<b>🏆 New best time!</b><span>${(rb.prev.t-rb.t).toFixed(3)} s faster than your old best of ${fmtMs(rb.prev.t)}</span>`:`<b>🏆 Your first finish here</b><span>${fmtMs(rb.t)} is your time to beat</span>`):`<b>Your best: ${fmtMs(rb.prev.t)}</b><span>${(rb.t-rb.prev.t).toFixed(3)} s off your best</span>`)+`<small>${esc(bestLabel(rb.k))}</small>`;
   $('#winBest').classList.toggle('nb2',!!(rb&&rb.isNew));
   $('#winTxt').textContent=`${G.words.length.toLocaleString()} word${G.words.length>1?'s':''} in a ${G.N}×${G.N} grid${timed()?' · '+fmtMs(G.elapsed):' · relaxed, no timer'}${G.hints?` · ${G.hints} hint${G.hints>1?'s':''}`:''}${G.nudges?` · ${G.nudges} nudge${G.nudges>1?'s':''}${timed()?` (+${G.nudges*NUDGE_S} s)`:''}`:''}${timed()&&(G.setup&&G.setup.penalty)>0?` · ${G.pen?`${G.pen} wrong (+${G.pen*G.setup.penalty} s)`:'no wrong guesses'}`:''}${(G.setup&&G.setup.bonus)>0&&timed()?` · ${(G.bonusW||[]).length} bonus word${(G.bonusW||[]).length===1?'':'s'}${G.bonusT?` (−${G.bonusT.toFixed(1)} s)`:''}`:''}`;
+  if(perf)$('#winTxt').insertAdjacentHTML('beforeend','<span class="wperf">✨ Perfect game: not a single wrong guess</span>');
   sndWin();setTimeout(()=>buzz(look.hapWin),250);winConfetti();
-  setTimeout(()=>{updPresetBtns();$('#win').hidden=false},fxLevel()==='full'?1600:500);
+  if(perf&&fxLevel()!=='off'){setTimeout(()=>{const el=$('#perfect');el.hidden=false;const k=el.firstElementChild;k.style.animation='none';void k.offsetWidth;k.style.animation='';sndPerfect();
+    if(fxLevel()==='full')spawnBurst(W/2,(H-BOT)/2,40,6,PIX()?ARC:CONF);setTimeout(()=>{el.hidden=true},1750)},250)}
+  setTimeout(()=>{updPresetBtns();$('#win').hidden=false},perf&&fxLevel()!=='off'?2050:fxLevel()==='full'?1600:500);
 }
 function newGame(st,opt={}){
   if(st.src==='dict'&&!DICT[st.dict]){toast('Dictionary is still loading');return}
@@ -2227,7 +2247,7 @@ function newGame(st,opt={}){
     const g=generate(st);btn.textContent='Start puzzle';btn.disabled=false;
     if(!g.words.length){toast('No words fit. Try a bigger grid or another list.');return}
     if(!META){toast('Still getting your saves ready, try again');return}
-    g.id=uid();g.pid=META.active;g.created=Date.now();if(opt.quick)g.quick=true;if(opt.set){g.set=opt.set;const r=curSet();if(r&&r.run===opt.set.run){r.gid=g.id;putSet(r)}}g.tm=look.timer==='show'||look.timer==='off'?look.timer:'hide';G=g;saveGame();enterGame();
+    g.id=uid();g.pid=META.active;g.created=Date.now();g.wrong=0;if(opt.quick)g.quick=true;if(opt.set){g.set=opt.set;const r=curSet();if(r&&r.run===opt.set.run){r.gid=g.id;putSet(r)}}g.tm=look.timer==='show'||look.timer==='off'?look.timer:'hide';G=g;saveGame();enterGame();
     if(g.words.length<st.count&&!g.set)setTimeout(()=>toast(`Fit ${g.words.length.toLocaleString()} of ${st.count.toLocaleString()} words in this grid`),300);
   },30);
 }
@@ -2960,7 +2980,7 @@ $('#navHelp').onclick=()=>showPage('pgHelp');
 
 
 /* ---------- stats and best times: one record per player, KV key stats:<player id> ---------- */
-const STATS_BASE={setsDone:0,words:0,shields:0,playSec:0,hints:0,quick:0,frenzy:0,lastDay:'',streak:0,bestStreak:0};
+const STATS_BASE={perfect:0,setsDone:0,words:0,shields:0,playSec:0,hints:0,quick:0,frenzy:0,lastDay:'',streak:0,bestStreak:0};
 const STATS_EMPTY=()=>({...STATS_BASE,best:{},ach:{},themes:[],levels:[]});
 let STATS=STATS_EMPTY();
 function cleanStats(o){
@@ -3030,6 +3050,8 @@ const ACH=[
   {id:'custom_list',g:'Exploration',n:'Wordsmith',d:'Finish a puzzle with your own words',e:x=>x.win&&x.custom},
   {id:'full_dict',g:'Exploration',n:'Bookworm',d:'Finish a puzzle from the full dictionary',e:x=>x.win&&x.fullDict},
   {id:'levels_all',g:'Exploration',n:'Climber',d:'Finish a puzzle at every difficulty level, 1 to 10',p:()=>[STATS.levels.length,10]},
+  {id:'perfect_1',g:'Skill',n:'Flawless',d:'Finish a 10×10 or larger puzzle without a single wrong guess',e:x=>x.win&&x.perfect&&x.N>=10},
+  {id:'perfect_10',g:'Skill',n:'Perfectionist',d:'Have 10 perfect games',c:'perfect',t:10},
   {id:'set_milk',g:'Puzzle sets',n:'Coffee Break',d:'Finish the Coffee Break set',e:x=>x.setDone==='milk'},
   {id:'set_coffee',g:'Puzzle sets',n:'Milk Run',d:'Finish the Milk Run set',e:x=>x.setDone==='coffee'},
   {id:'set_uphill',g:'Puzzle sets',n:'Summit',d:'Finish the Uphill Hike set',e:x=>x.setDone==='uphill'},
@@ -3059,7 +3081,7 @@ function showAchPop(){
   $('#achPopName').textContent=a.n;$('#achPopDesc').textContent=a.d;el.hidden=false;el.classList.remove('out');
   setTimeout(()=>{el.classList.add('out');setTimeout(()=>{el.hidden=true;achShowing=false;showAchPop()},300)},2600);
 }
-function winContext(){const st=G.setup||{};return{...(setCtx||{}),win:true,N:G.N,t:timed()?G.elapsed:Infinity,hints:(G.hints||0)+(G.nudges||0),words:G.words.length,frenzy:st.mode==='frenzy',allCopies:!!st.allCopies,custom:st.src==='subject'&&st.theme==='Custom',fullDict:st.src==='dict'&&st.dict==='full',penalty:(st.penalty|0)>0,pen:G.pen||0,hour:new Date().getHours()}}
+function winContext(){const st=G.setup||{};return{...(setCtx||{}),perfect:G.wrong===0,win:true,N:G.N,t:timed()?G.elapsed:Infinity,hints:(G.hints||0)+(G.nudges||0),words:G.words.length,frenzy:st.mode==='frenzy',allCopies:!!st.allCopies,custom:st.src==='subject'&&st.theme==='Custom',fullDict:st.src==='dict'&&st.dict==='full',penalty:(st.penalty|0)>0,pen:G.pen||0,hour:new Date().getHours()}}
 function logFind(){if(!timed())return;foundLog.push(G.elapsed);const n=foundLog.length,l=foundLog[n-1];checkAch({hat:n>=3&&l-foundLog[n-3]<=10,combo:n>=5&&l-foundLog[n-5]<=30})}
 const MEDAL='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="7"/><path d="M8.5 2.5L12 7l3.5-4.5M12 10.5l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z"/></svg>';
 function renderAch(){
