@@ -1468,7 +1468,7 @@ function render(){
   if(pulse||miss||areaHint||parts.length||rings.length||sweeps.size)req();else lastFrame=0;
 }
 const fitScale=()=>Math.max(.0001,Math.min((W-16)/(G.nx*C),(H-BOT-16)/(G.ny*C)));
-const clampS=s=>{const f=fitScale();return Math.max(f*.5,Math.min(Math.max(f*1.5,150/C),s))};
+const clampS=s=>{const f=fitScale();return Math.max(f,Math.min(Math.max(f*1.5,150/C),s))};
 /* the puzzle's edges stop at the screen edges (with a small margin): bigger than the screen -> its edge can't come inside; smaller -> it stays fully on screen */
 function clampAxis(o,size,view_,pad){if(size<=view_)return (view_-size)/2;const lo=view_-size-pad,hi=pad;return Math.min(Math.max(o,Math.min(lo,hi)),Math.max(lo,hi))}
 /* can the puzzle move at all? Only when it is bigger than the screen on some side, which means the player zoomed in */
@@ -1483,9 +1483,9 @@ function resize(){
   req();
 }
 const ro=new ResizeObserver(resize);ro.observe(wrap);
-function flyTo(wx,wy,s){
+function flyTo(wx,wy,s,dur){
   s=clampS(s);const a={s:view.s,cx:(W/2-view.ox)/view.s,cy:((H-BOT)/2-view.oy)/view.s},t0=performance.now();
-  const D=look.anim==='off'||reduceMQ.matches?0:520;
+  const D=look.anim==='off'||reduceMQ.matches?0:dur||520;
   const step=()=>{
     const k=D?Math.min(1,(performance.now()-t0)/D):1,e=.5-Math.cos(Math.PI*k)/2; /* gentle ease in and out */
     const ls=Math.exp(Math.log(a.s)+(Math.log(s)-Math.log(a.s))*e),cx=a.cx+(wx-a.cx)*e,cy=a.cy+(wy-a.cy)*e;
@@ -1648,9 +1648,11 @@ cv.addEventListener('pointermove',e=>{
   if(!P.has(e.pointerId)||!gm)return;
   const p=pt(e);P.set(e.pointerId,p);
   if(gm.mode==='pinch'){
-    if(P.size<2)return;const [a,b]=[...P.values()],m=mid(a,b),s=clampS(gm.s0*dist(a,b)/gm.d0);
+    if(P.size<2)return;const [a,b]=[...P.values()],m=mid(a,b),raw=gm.s0*dist(a,b)/gm.d0,f=fitScale();
+    /* zooming out past the full puzzle stretches a little, with resistance, then springs back when you let go */
+    const s=raw<f?Math.max(f*.72,f*Math.pow(raw/f,.35)):clampS(raw);
     const wx=(gm.m0.x-gm.ox0)/gm.s0,wy=(gm.m0.y-gm.oy0)/gm.s0;
-    view.s=s;view.ox=m.x-wx*s;view.oy=m.y-wy*s;clampView();req();return;
+    view.s=s;view.ox=m.x-wx*s;view.oy=m.y-wy*s;if(s>=f)clampView();req();return;
   }
   if(gm.mode==='pan'){cv.style.cursor='grabbing';view.ox+=p.x-gm.lx;view.oy+=p.y-gm.ly;gm.lx=p.x;gm.ly=p.y;gm.moved=Math.max(gm.moved,Math.hypot(p.x-gm.sx,p.y-gm.sy));clampView();req();return}
   gm.lx=p.x;gm.ly=p.y;
@@ -1668,6 +1670,7 @@ function endPtr(e,cancel){
   if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(!gm)return;
   holdEnd(false);
   if(gm.mode==='pinch'){
+    if(view.s<fitScale()*.999)flyTo(G.nx*C/2,G.ny*C/2,fitScale(),300);
     if(P.size===1){const p=[...P.values()][0];gm={mode:'pan',sx:p.x,sy:p.y,lx:p.x,ly:p.y,moved:99}}else if(!P.size)gm=null;
     return;
   }
