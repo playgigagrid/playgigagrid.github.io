@@ -138,7 +138,7 @@ textarea{width:100%;min-height:110px;margin-top:10px;padding:10px;border:1.5px s
 .cAll small{font-size:13px;color:var(--mute);line-height:1.25}
 </style>
 <style>
-:root{--c-more:#9a9a9a;--c-stats:#ff4d8d;--c-new:light-dark(#0ea5e9,#38bdf8);--c-quick:#ffd60a;--c-sets:light-dark(#ea580c,#fb923c);--c-saves:light-dark(#16a34a,#2ecc71);--c-players:#1fb26b;--c-look:#a259ff;--c-help:#ff7a1a}
+:root{--c-more:#9a9a9a;--c-stats:#ff4d8d;--c-new:light-dark(#0ea5e9,#38bdf8);--c-quick:#ffd60a;--c-sets:light-dark(#ea580c,#fb923c);--c-daily:light-dark(#7c3aed,#a78bfa);--c-saves:light-dark(#16a34a,#2ecc71);--c-players:#1fb26b;--c-look:#a259ff;--c-help:#ff7a1a}
 .page[data-ac=new]{--ac:var(--c-new)}.page[data-ac=saves]{--ac:var(--c-saves)}.page[data-ac=help]{--ac:var(--c-help)}.page[data-ac=stats]{--ac:var(--c-stats)}.page[data-ac=more]{--ac:var(--c-more)}
 #archCard .note,#guCard .note{margin:0 0 8px}
 .wach{display:flex;flex-direction:column;gap:2px;margin:-6px 0 14px;padding:10px 12px;border-radius:12px;border:1.5px solid #ff4d8d;background:color-mix(in srgb,#ff4d8d 14%,transparent);text-align:center}
@@ -243,6 +243,7 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 </div>
 <nav class="nav" aria-label="Main menu">
 <button id="navQuick" class="nb big" style="--ac:var(--c-quick)" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span><span class="tx"><b>Quick play</b><span>A random subject at an easy size, right away</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+<button id="navDaily" class="nb" style="--ac:var(--c-daily)" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><span class="tx"><b id="navDailyT">Puzzle of the day</b><span id="navDailyS">A new puzzle every day</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
 <button id="navSet" class="nb" style="--ac:var(--c-sets)" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M17 3v18M7 7h10M7 12h10M7 17h10"/></svg></span><span class="tx"><b id="navSetT">Puzzle sets</b><span id="navSetS">Climb from 5×5 up, one game at a time</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
 <button id="navBig" class="nb" style="--ac:var(--c-new)" type="button" hidden><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/></svg></span><span class="tx"><b>Try a bigger grid</b><span>Up to 50×50, with shields. Pick the size and subject</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
 <div id="demoNote" class="demoNote" hidden><b>Free demo</b><span>Enjoy Quick play and bigger grids up to 50×50 here for free. The full game, with custom games, Shield Frenzy, challenges, presets and the giant 200×200 Gigagrid, is coming soon to Google Play.</span></div>
@@ -262,6 +263,12 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 </nav>
 </section>
 
+<section class="page" id="pgDaily" data-ac="daily" hidden>
+<header class="pgh"><button class="pgback" type="button" data-back>‹ <span>Home</span></button><h2 tabindex="-1">Puzzle of the day</h2></header>
+<section class="card" id="dToday"></section>
+<section class="card"><div class="dcalh"><button type="button" class="ghost dnav" id="dPrev" aria-label="Previous month">‹</button><h3 id="dMonth"></h3><button type="button" class="ghost dnav" id="dNext" aria-label="Next month">›</button></div><div id="dCal" class="dcal"></div><p class="note" id="dNote"></p></section>
+<p class="note">Everyone gets the same puzzle each day. It starts small on Monday and grows through the week to a big one on Sunday.</p>
+</section>
 <section class="page" id="pgSets" data-ac="sets" hidden>
 <header class="pgh"><button class="pgback" type="button" data-back>‹ <span>Home</span></button><h2 tabindex="-1">Puzzle sets</h2></header>
 <section class="card" id="setNow" hidden></section>
@@ -823,6 +830,17 @@ details.cgrp .cbody{padding-bottom:8px;animation:cOpen .2s ease-out}
 .cpSw{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:6px;margin-bottom:14px}
 .cpSw button{aspect-ratio:1;min-height:34px;border-radius:50%;border:2px solid var(--line);padding:0}
 #presetDlg{z-index:45}
+#dToday h3{margin:0 0 2px;font-size:22px}#dToday p{margin:0;color:var(--mute)}#dToday .row2{display:flex;gap:8px;margin-top:12px}#dToday .row2 button{flex:1}
+.dcalh{display:flex;align-items:center;justify-content:space-between;gap:8px}.dcalh h3{margin:0;font-size:18px}.dnav{min-width:44px;min-height:40px;padding:0;font-size:22px}
+.dcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
+.dcal i{font-style:normal;text-align:center;font-size:12px;font-weight:700;color:var(--mute);padding:2px 0}
+.dcal button{aspect-ratio:1;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:700;display:grid;place-items:center;padding:0;position:relative}
+.dcal button[disabled]{opacity:.35;border-style:dashed}
+.dcal button.today{border-color:var(--c-daily);box-shadow:inset 0 0 0 1.5px var(--c-daily)}
+.dcal button.ok{background:color-mix(in srgb,var(--c-daily) 22%,var(--card))}
+.dcal button.ok::after{content:"✓";position:absolute;right:3px;bottom:1px;font-size:10px;color:var(--c-daily)}
+.dcal button.pf::after{content:"✨"}.dcal button.gu::after{content:"👀";font-size:9px}
+.dcal span{visibility:hidden}
 #setList{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .setOpt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
 .setOpt[aria-checked=true]{border-color:var(--c-sets);background:color-mix(in srgb,var(--c-sets) 14%,var(--card));box-shadow:inset 0 0 0 1px var(--c-sets)}
@@ -978,7 +996,7 @@ summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px}
 <h3><i>4</i>Shields</h3>
 <ul><li>With <b>Find every copy</b> on, words hidden in more than one place show a shield with the number of copies left.</li><li>Find every copy to break the shield and cross the word off.</li><li><b>Shield Frenzy</b> mode hides every word the same number of times, all behind shields, with tricky filler to camouflage them.</li></ul>
 <h3><i>5</i>Saving and players</h3>
-<ul><li>Tap the <b>word count</b> at the top (with the pause sign) to pause. The puzzle is hidden until you tap Resume, and the game also pauses by itself when you leave the app.</li><li><b>Puzzle sets</b> are a ladder of quick games: each starts at 5×5, you play 3 games per tier, and every tier's grid jumps a little more than the last (5, 6, 8, 11, 15…), with more words and shields. Choose Coffee Break (3 tiers) up to the Gigagrid Epic (15 tiers, ending at 110×110). Your place is saved, and giving up starts the climb over.</li><li><b>Power-ups</b> (the round ✨ button in a game): Lantern glows softly where a few hidden words are, Spotlight flashes their first letters, Shield breaker finds a copy of a shielded word, and Freeze stops the timer for a while. Lantern and Spotlight last a few seconds and work on what's on your screen. Bigger puzzles get stronger power-ups: more words lit, for longer, more shields broken and a longer freeze. You get one as a gift each day you play, and more for finishing Puzzle sets. You can hold up to 5 of each. Games where you use one don't set best times.</li><li>Stuck for good? On the Paused screen, <b>Give up and show the answers</b> reveals every remaining word (after three confirmations). That game doesn’t count toward your time, stats or achievements.</li><li>Every puzzle <b>saves automatically.</b> Tap <b>Continue</b> on the home screen to jump back in, or open <b>Saved games</b> for older puzzles. Finished puzzles are kept under <b>Options › Stats and achievements</b>.</li><li>Each player has their own games and settings. Open <b>Options › Players and backup</b> to add players or back them up.</li></ul>
+<ul><li>Tap the <b>word count</b> at the top (with the pause sign) to pause. The puzzle is hidden until you tap Resume, and the game also pauses by itself when you leave the app.</li><li><b>Puzzle of the day</b> is the same for everyone, wherever they play. It's small on Monday and grows each day to a big Sunday puzzle. Solve it to stamp your calendar, then share how it went.</li><li><b>Puzzle sets</b> are a ladder of quick games: each starts at 5×5, you play 3 games per tier, and every tier's grid jumps a little more than the last (5, 6, 8, 11, 15…), with more words and shields. Choose Coffee Break (3 tiers) up to the Gigagrid Epic (15 tiers, ending at 110×110). Your place is saved, and giving up starts the climb over.</li><li><b>Power-ups</b> (the round ✨ button in a game): Lantern glows softly where a few hidden words are, Spotlight flashes their first letters, Shield breaker finds a copy of a shielded word, and Freeze stops the timer for a while. Lantern and Spotlight last a few seconds and work on what's on your screen. Bigger puzzles get stronger power-ups: more words lit, for longer, more shields broken and a longer freeze. You get one as a gift each day you play, and more for finishing Puzzle sets. You can hold up to 5 of each. Games where you use one don't set best times.</li><li>Stuck for good? On the Paused screen, <b>Give up and show the answers</b> reveals every remaining word (after three confirmations). That game doesn’t count toward your time, stats or achievements.</li><li>Every puzzle <b>saves automatically.</b> Tap <b>Continue</b> on the home screen to jump back in, or open <b>Saved games</b> for older puzzles. Finished puzzles are kept under <b>Options › Stats and achievements</b>.</li><li>Each player has their own games and settings. Open <b>Options › Players and backup</b> to add players or back them up.</li></ul>
 <h3><i>6</i>Make it yours</h3>
 <ul><li>Open <b>Options › Appearance and sound</b> for colors, fonts, the word list layout, hints, animations and sound.</li><li>Changed something by mistake? Use <b>Undo</b> at the top of the Appearance menu.</li></ul>
 <button id="helpGo" class="primary" type="button">Got it</button>
@@ -2205,7 +2223,7 @@ const pwList=got=>{const c={};got.forEach(k=>c[k]=(c[k]||0)+1);return Object.key
 /* one gift a day, the first time the game is opened that day; nothing is lost on days you don't play */
 function dailyGift(){if(!META||!STATS)return;const k=dayKey();if(STATS.giftDay===k)return;STATS.giftDay=k;const got=grantPw(1);saveStats();
   if(got.length)toast(`🎁 Daily gift: ${pwList(got)}. Find your power-ups in the ✨ button during a game.`,4500)}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(dailyGift,800)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){setTimeout(dailyGift,800);updDailyBtn()}});
 function updPw(){const box=$('#pw');if(!box)return;const on=G&&!G.done&&!$('#game').hidden&&$('#ready').hidden&&$('#viewBar').hidden;box.hidden=!on;if(!on){closePwTray();return}
   const n=pwTotal();$('#pwN').textContent=n?n:'';if(!$('#pwTray').hidden)renderPwTray()}
 const shieldLeft=()=>G&&G.words.some(w=>!w.f&&w.all&&w.all.length>1&&w.hit.length<w.all.length);
@@ -2269,7 +2287,8 @@ $('#giveUp').onclick=async()=>{
 /* the finish card for set games: next game, set complete, or the climb ends */
 let lastSR=null;
 function setCard(sr){
-  sr=sr||lastSR;lastSR=null;if(!sr){$('#again').firstChild.textContent='Play again';return}
+  sr=sr||lastSR;lastSR=null;if(!sr&&G&&G.daily){$('#winPreset').hidden=true;if(!G.gaveUp)$('#winH').textContent=look.fxStyle==='pixel'?'DAILY CLEAR!':'Daily puzzle solved!';$('#again').firstChild.textContent='Share result';$('#againSub').textContent='A new puzzle tomorrow';return}
+  if(!sr){$('#again').firstChild.textContent='Play again';return}
   const d=sr.d,a=$('#again');$('#winPreset').hidden=true;
   if(sr.next){const tEnd=sr.k%TIER===0;$('#winH').textContent=look.fxStyle==='pixel'?(tEnd?`TIER ${tierOf(sr.k-1)+1} CLEAR!`:`STAGE ${sr.k} CLEAR!`):(tEnd?`Tier ${tierOf(sr.k-1)+1} complete!`:`Game ${(sr.k-1)%TIER+1} of ${TIER} done!`);a.firstChild.textContent=tEnd?'Next tier':'Next game';$('#againSub').textContent=`${setPos(d,sr.k)} · ${setSz(sr.k)}`;$('#winTxt').insertAdjacentHTML('beforeend',setBarHTML(d.len,sr.k,false))}
   else if(sr.complete){const R=sr.run;$('#winH').textContent=look.fxStyle==='pixel'?'SET COMPLETE!':'Set complete!';
@@ -2280,7 +2299,7 @@ function setCard(sr){
 function revealAll(){$('#pw').hidden=true;
   tickClock();clearInterval(timer);clockLast=0;
   for(const w of G.words){if(w.f)continue;w.rv=1;if(w.all){w.rvc=w.all.map((_,ci)=>ci).filter(ci=>!w.hit.includes(ci));w.hit=w.all.map((_,ci)=>ci)}w.f=1}
-  const sr=G.set?setResult(false):null;G.gaveUp=true;G.done=true;saveGame();
+  if(G.daily)dailyDone(false,true);const sr=G.set?setResult(false):null;G.gaveUp=true;G.done=true;saveGame();
   $('#ready').hidden=true;renderChips();updateMeta();req();
   const f=G.words.filter(w=>!w.rv).length,n=G.words.length;
   $('#winH').textContent='Answers shown';
@@ -2289,6 +2308,7 @@ function revealAll(){$('#pw').hidden=true;
   $('#again').firstChild.textContent='Play again';
   if(sr&&sr.ended){$('#winTxt').textContent=`This climb ends at ${setPos(sr.d,sr.k).toLowerCase()} in ${sr.d.name}. Every ladder gets easier the second time up. Give it another go!`}
   setTimeout(()=>{updPresetBtns();setCard(sr);$('#win').hidden=false},700);
+  if(G.daily){$('#winTxt').insertAdjacentHTML('beforeend',' The puzzle of the day is the same for everyone, so you can still share how it went.')}
 }
 /* choose the timer for this game: all three before it starts; once started, hidden or shown (a relaxed game stays relaxed, and a timed one can't become relaxed) */
 function syncRdyTm(started){
@@ -2324,6 +2344,7 @@ function win(){$('#pw').hidden=true;closePwTray();
   tickClock();applyBonus();G.done=true;$('#againSub').textContent=G.quick?'Another quick game, new subject':'New puzzle, same settings';saveGame();
   const sr=G.set?setResult(true):null;
   const perf=G.wrong===0;if(perf)STATS.perfect=(STATS.perfect||0)+1;
+  if(G.daily)dailyDone(true);
   lastSR=sr;const rb=recordWin();checkAch(winContext());setCtx=null;
   $('#winBest').hidden=!rb;
   $('#winAch').innerHTML=achThisGame.length?`<b>🏅 Unlocked</b><span>${achThisGame.map(a=>esc(a.n)).join(' · ')}</span>`:'';$('#winAch').hidden=!achThisGame.length;
@@ -2350,6 +2371,57 @@ function newGame(st,opt={}){
 }
 $('#start').onclick=()=>newGame(setup);
 /* Quick play: a random subject at an easy, relaxed size, without touching the player's New game settings */
+/* ---------- puzzle of the day: built from the date, so every player and device gets the same puzzle ---------- */
+const DAILY_WEEK=[ /* Sunday first, like Date.getDay() */
+  {n:22,c:20,sh:3,diag:true,back:true},{n:8,c:6,sh:0,diag:true,back:false},{n:10,c:8,sh:0,diag:true,back:true},{n:12,c:10,sh:1,diag:true,back:true},
+  {n:14,c:12,sh:1,diag:true,back:true},{n:16,c:14,sh:2,diag:true,back:true},{n:18,c:16,sh:2,diag:true,back:true}];
+const DAY_NAMES=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const dayOf=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const dailyFirst='2026-12-14'; /* the first puzzle of the day */
+let dailyOffset=0; /* the tester can step to other days */
+const todayKey=()=>{const d=new Date();d.setDate(d.getDate()+dailyOffset);return dayKey(d)};
+/* a tiny seeded random generator (mulberry32) so the same date always makes the same puzzle */
+function seeded(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}
+  let a=h>>>0;return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
+function dailySt(k){const W=DAILY_WEEK[dayOf(k).getDay()],r=seeded('gigagrid-daily-'+k),subs=SUBJECTS.filter(t=>t!=='Custom'&&THEMES[t]).sort();
+  return {...setup,mode:'classic',src:'subject',theme:subs[Math.floor(r()*subs.length)],ui:'simple',size:W.n,count:W.c,minLen:3,maxLen:Math.min(W.n,10),diag:W.diag,back:W.back,tricky:false,hints:true,hintMode:'letter',allCopies:W.sh>0,shieldWords:W.sh,penalty:0,bonus:0,extra:0}}
+function buildDaily(k){const st=dailySt(k),old=Math.random;Math.random=seeded('gigagrid-grid-'+k);let g;try{g=generate(st)}finally{Math.random=old}return g}
+function playDaily(k){k=k||todayKey();const rec=STATS.daily[k];
+  if(rec&&rec.gid&&SAVES.some(x=>x.id===rec.gid)){openSave(rec.gid);return}
+  const g=buildDaily(k);if(!g.words.length){toast('That puzzle could not be built');return}
+  g.id=uid();g.pid=META.active;g.created=Date.now();g.wrong=0;g.daily=k;g.label=`${dayOf(k).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})} · ${g.label}`;
+  g.tm=look.timer==='show'||look.timer==='off'?look.timer:'hide';
+  STATS.daily[k]={...(rec||{}),gid:g.id};saveStats();G=g;saveGame();enterGame()}
+function dailyDone(ok,gu){const k=G&&G.daily;if(!k)return;const r=STATS.daily[k]||{};if(r.done||r.gu)return;
+  STATS.daily[k]={...r,gid:G.id,done:ok,gu:!!gu,pf:ok&&G.wrong===0,t:G.elapsed||0,n:G.words.length};if(ok)STATS.dailyDone=(STATS.dailyDone||0)+1;saveStats()}
+function shareText(k){const r=STATS.daily[k]||{},W=DAILY_WEEK[dayOf(k).getDay()],d=dayOf(k).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+  return `Gigagrid · Puzzle of the day · ${d} · ${W.n}×${W.n}\n${r.gu?'👀 Peeked at the answers':`✅ ${r.n}/${r.n} words`}${r.pf?' ✨ Perfect':''}${r.done&&look.timer==='show'?' · '+fmt(r.t):''}\nplaygigagrid.github.io`}
+async function shareDaily(k){const t=shareText(k);const CP=window.Capacitor&&window.Capacitor.Plugins;
+  try{if(CP&&CP.Share){await CP.Share.share({text:t,dialogTitle:'Share your result'});return}if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(t);toast('Result copied. Paste it anywhere!')}catch(e){toast(t,6000)}}
+let calMonth=null;
+function renderDaily(){const k=todayKey(),W=DAILY_WEEK[dayOf(k).getDay()],r=STATS.daily[k]||{},st=dailySt(k);
+  const status=r.done?(r.pf?'✨ Solved perfectly':'✓ Solved'):r.gu?'👀 You peeked at the answers':r.gid?'In progress':'Not started';
+  $('#dToday').innerHTML=`<h3>${DAY_NAMES[dayOf(k).getDay()]}, ${dayOf(k).toLocaleDateString(undefined,{month:'long',day:'numeric'})}</h3><p>${W.n}×${W.n} · ${W.c} words · ${esc(st.theme)}${W.sh?` · ${W.sh} shield${W.sh>1?'s':''}`:''}</p><p>${status}</p>
+  <div class="row2">${r.done||r.gu?`<button class="primary" type="button" id="dShare">Share result</button><button class="ghost" type="button" id="dLook">Look at it</button>`:`<button class="primary" type="button" id="dPlay">${r.gid?'Continue':'Play'}</button>`}</div>
+  ${isTester()?`<div class="row2"><button class="ghost" type="button" id="dBack">🧪 Day before</button><button class="ghost" type="button" id="dFwd">🧪 Day after</button></div>`:''}`;
+  const m=calMonth||dayOf(k);calMonth=new Date(m.getFullYear(),m.getMonth(),1);
+  $('#dMonth').textContent=calMonth.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+  const first=calMonth.getDay(),days=new Date(calMonth.getFullYear(),calMonth.getMonth()+1,0).getDate();let h=['S','M','T','W','T','F','S'].map(x=>`<i>${x}</i>`).join('');let solved=0;
+  for(let i=0;i<first;i++)h+='<span></span>';
+  for(let d=1;d<=days;d++){const dk=dayKey(new Date(calMonth.getFullYear(),calMonth.getMonth(),d)),v=STATS.daily[dk]||{},fut=dk>k||dk<dailyFirst;if(v.done)solved++;
+    h+=`<button type="button" data-k="${dk}" class="${dk===k?'today ':''}${v.done?'ok ':''}${v.pf?'pf ':''}${v.gu?'gu ':''}"${fut||dk!==k&&!v.gid?' disabled':''} aria-label="${dk}${v.done?', solved':''}">${d}</button>`}
+  $('#dCal').innerHTML=h;$('#dNote').textContent=solved?`${solved} solved this month. Tap a stamped day to look at it again.`:'Solve today\'s puzzle to get your first stamp.';
+  $('#dPrev').disabled=calMonth<=dayOf(dailyFirst);$('#dNext').disabled=calMonth.getFullYear()===dayOf(k).getFullYear()&&calMonth.getMonth()>=dayOf(k).getMonth();
+}
+function updDailyBtn(){if(!$('#navDailyT')||!META)return;const k=todayKey(),W=DAILY_WEEK[dayOf(k).getDay()],r=STATS.daily[k]||{};
+  $('#navDailyT').textContent=r.done?'Puzzle of the day ✓':'Puzzle of the day';$('#navDailyS').textContent=`${DAY_NAMES[dayOf(k).getDay()]} · ${W.n}×${W.n}${r.done?' · solved, see you tomorrow':r.gid?' · in progress':''}`}
+$('#navDaily').onclick=()=>{calMonth=null;showPage('pgDaily')};
+$('#pgDaily').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=todayKey();
+  if(b.id==='dPlay')playDaily(k);else if(b.id==='dShare')shareDaily(k);else if(b.id==='dLook')playDaily(k);
+  else if(b.id==='dPrev'){calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()-1,1);renderDaily()}else if(b.id==='dNext'){calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+1,1);renderDaily()}
+  else if(b.id==='dBack'){dailyOffset--;calMonth=null;renderDaily();updDailyBtn()}else if(b.id==='dFwd'){dailyOffset++;calMonth=null;renderDaily();updDailyBtn()}
+  else if(b.dataset.k){const v=STATS.daily[b.dataset.k];if(v&&v.gid)playDaily(b.dataset.k)}});
 /* ---------- puzzle sets: a ladder of quick games, each a little bigger and harder ---------- */
 const SETS=[
   {id:'milk',len:9,name:'Coffee Break',blurb:'Just long enough for a cup'},
@@ -2416,7 +2488,7 @@ function quickPlay(){
 }
 $('#navQuick').onclick=quickPlay;
 $('#backBtn').onclick=goHome;
-$('#again').onclick=()=>{$('#win').hidden=true;
+$('#again').onclick=()=>{if(G&&G.daily){shareDaily(G.daily);return}$('#win').hidden=true;
   if(G&&G.set){const t=$('#again').firstChild.textContent;if(t==='Next game'||t==='Next tier'){goHome({quiet:true});startSetGame();return}
     if(t.startsWith('Try ')){const id=G.set.id;goHome({quiet:true});beginSet(id);return}goHome({quiet:true});showPage('pgSets');return}
   if(G&&G.quick){goHome();quickPlay();return}Object.assign(setup,G.setup);syncSetup();goHome();newGame(setup)};
@@ -2994,7 +3066,7 @@ $('#bgGo').onclick=()=>{
 function showPage(id,o={}){
   if(DEMO&&DEMO_BLOCK.includes(id))id='pgHome';
   if(id==='pgStats'){renderStats();renderAch()}
-  if(id==='pgSets')renderSets();if(id==='pgHome')updSetBtn(); /* always fresh, also when the page is restored on return */
+  if(id==='pgSets')renderSets();if(id==='pgHome'){updSetBtn();updDailyBtn()}if(id==='pgDaily')renderDaily(); /* always fresh, also when the page is restored on return */
   const prev=curPage;$$('#home .page').forEach(p=>p.hidden=p.id!==id);curPage=id;stepNav();scrollTo(0,0);if(id==='pgDiff')startTex();
   if(o.anim!==false&&(prev!==id||o.back))animPage(id,o.back?true:pageDepth(id)<pageDepth(prev));
 }
@@ -3033,11 +3105,11 @@ function renderPresets(){
   const L=getPresets();$('#navPresets').hidden=!L.length||DEMO;$('#navPresetsN').textContent=L.length?L.length:'';
   if(!L.length&&curPage==='pgPresets')showPage('pgHome');
   $('#presetList').innerHTML=L.map(x=>`<div class="sv pre" data-id="${esc(x.id)}"><button class="svm" data-act="play"><b>${esc(x.name)}</b><span>${esc(subjLabel(x.setup))} · ${esc(levelSummary(x.setup))}</span></button><button class="svd" data-act="ren" aria-label="Rename ${esc(x.name)}">${PEN_SVG}</button><button class="svd" data-act="del" aria-label="Delete ${esc(x.name)}">${TRASH}</button></div>`).join('');
-  updPresetBtns();updSetBtn();
+  updPresetBtns();updSetBtn();updDailyBtn();
 }
 function updPresetBtns(){
   const sb=$('#savePreset');if(sb){const f=findPreset(setup);sb.classList.toggle('on',!!f);sb.lastChild.textContent=f?`Saved as “${f.name}”`:'Save this setup as a preset'}
-  const wb=$('#winPreset');if(wb&&G&&G.setup){wb.hidden=!!G.quick||!!G.set;const f=findPreset(G.setup);wb.classList.toggle('on',!!f);wb.lastChild.textContent=f?`Saved as “${f.name}”`:'Save these settings as a preset'}
+  const wb=$('#winPreset');if(wb&&G&&G.setup){wb.hidden=!!G.quick||!!G.set||!!G.daily;const f=findPreset(G.setup);wb.classList.toggle('on',!!f);wb.lastChild.textContent=f?`Saved as “${f.name}”`:'Save these settings as a preset'}
 }
 let prDlg=null;
 function openPresetDlg(mode,t,id){
@@ -3068,7 +3140,7 @@ $('#presetList').addEventListener('click',e=>{
   else if(act==='yes'){putPresets(L.filter(p=>p.id!==id));toast('Preset deleted')}
   else if(act==='no')renderPresets();
 });
-const PAGE_PARENT={pgStats:'pgMore',pgHelp:'pgMore',pgSets:'pgHome'};
+const PAGE_PARENT={pgStats:'pgMore',pgHelp:'pgMore',pgSets:'pgHome',pgDaily:'pgHome'};
 function pageBack(){const L=stepList(),i=L.indexOf(curPage);showPage(i>0?L[i-1]:PAGE_PARENT[curPage]||'pgHome')}
 $$('[data-back]').forEach(b=>b.onclick=()=>showPage(b.dataset.back||'pgHome'));
 $('#navMore').onclick=()=>showPage('pgMore');
@@ -3080,9 +3152,9 @@ $('#navHelp').onclick=()=>showPage('pgHelp');
 
 
 /* ---------- stats and best times: one record per player, KV key stats:<player id> ---------- */
-const STATS_BASE={puzzles:0,perfect:0,setsDone:0,giftDay:'',words:0,shields:0,playSec:0,hints:0,quick:0,frenzy:0,lastDay:'',streak:0,bestStreak:0};
+const STATS_BASE={dailyDone:0,puzzles:0,perfect:0,setsDone:0,giftDay:'',words:0,shields:0,playSec:0,hints:0,quick:0,frenzy:0,lastDay:'',streak:0,bestStreak:0};
 const PW_KINDS=['lantern','spot','shield','freeze'],PW_CAP=5;
-const STATS_EMPTY=()=>({...STATS_BASE,best:{},ach:{},themes:[],levels:[],setDone:{},pw:{lantern:0,spot:0,shield:0,freeze:0},pwKinds:[]});
+const STATS_EMPTY=()=>({...STATS_BASE,daily:{},best:{},ach:{},themes:[],levels:[],setDone:{},pw:{lantern:0,spot:0,shield:0,freeze:0},pwKinds:[]});
 let STATS=STATS_EMPTY();
 function cleanStats(o){
   const st=pick(o,STATS_BASE);st.best={};const b=o&&o.best;
@@ -3094,6 +3166,7 @@ function cleanStats(o){
   st.setDone={};const sd=o&&o.setDone;if(sd&&typeof sd==='object')for(const k in sd)if(/^[a-z]{1,12}$/.test(k)&&Number.isInteger(sd[k])&&sd[k]>0)st.setDone[k]=sd[k];
   st.pw={};const pw=o&&o.pw;for(const k of PW_KINDS)st.pw[k]=Math.max(0,Math.min(PW_CAP,(pw&&Number.isInteger(pw[k]))?pw[k]:0));
   st.pwKinds=Array.isArray(o&&o.pwKinds)?o.pwKinds.filter(k=>PW_KINDS.includes(k)):[];
+  st.daily={};const dl=o&&o.daily;if(dl&&typeof dl==='object')for(const k of Object.keys(dl).sort().slice(-400)){const v=dl[k];if(/^\d{4}-\d\d-\d\d$/.test(k)&&v&&typeof v==='object')st.daily[k]={gid:typeof v.gid==='string'?v.gid:'',done:!!v.done,pf:!!v.pf,gu:!!v.gu,t:+v.t||0,n:+v.n||0}}
   return st;
 }
 async function loadStats(){STATS=cleanStats(await KV.get('stats:'+META.active));checkAch({silent:true});setTimeout(dailyGift,1200);setTimeout(testerFill,1300)}
@@ -3158,6 +3231,10 @@ const ACH=[
   {id:'perfect_1',g:'Skill',n:'Flawless',d:'Finish a 10×10 or larger puzzle without a single wrong guess',e:x=>x.win&&x.perfect&&x.N>=10},
   {id:'perfect_10',g:'Skill',n:'Perfectionist',d:'Have 10 perfect games',c:'perfect',t:10},
   {id:'pw_all',g:'Skill',n:'Toolbox',d:'Use every kind of power-up at least once',p:()=>[STATS.pwKinds.length,PW_KINDS.length]},
+  {id:'daily_1',g:'Puzzle of the day',n:'Good Morning',d:'Solve a puzzle of the day',e:x=>x.daily},
+  {id:'daily_7',g:'Puzzle of the day',n:'Week of Words',d:'Solve 7 puzzles of the day',c:'dailyDone',t:7},
+  {id:'daily_30',g:'Puzzle of the day',n:'Daily Regular',d:'Solve 30 puzzles of the day',c:'dailyDone',t:30},
+  {id:'daily_sun',g:'Puzzle of the day',n:'Sunday Best',d:'Solve a Sunday puzzle of the day',e:x=>x.daily&&x.dailySun},
   {id:'set_milk',g:'Puzzle sets',n:'Coffee Break',d:'Finish the Coffee Break set',e:x=>x.setDone==='milk'},
   {id:'set_coffee',g:'Puzzle sets',n:'Milk Run',d:'Finish the Milk Run set',e:x=>x.setDone==='coffee'},
   {id:'set_uphill',g:'Puzzle sets',n:'Summit',d:'Finish the Uphill Hike set',e:x=>x.setDone==='uphill'},
@@ -3187,7 +3264,7 @@ function showAchPop(){
   $('#achPopName').textContent=a.n;$('#achPopDesc').textContent=a.d;el.hidden=false;el.classList.remove('out');
   setTimeout(()=>{el.classList.add('out');setTimeout(()=>{el.hidden=true;achShowing=false;showAchPop()},300)},2600);
 }
-function winContext(){const st=G.setup||{};return{...(setCtx||{}),perfect:G.wrong===0,win:true,N:G.N,t:timed()?G.elapsed:Infinity,hints:(G.hints||0)+(G.nudges||0),words:G.words.length,frenzy:st.mode==='frenzy',allCopies:!!st.allCopies,custom:st.src==='subject'&&st.theme==='Custom',fullDict:st.src==='dict'&&st.dict==='full',penalty:(st.penalty|0)>0,pen:G.pen||0,hour:new Date().getHours()}}
+function winContext(){const st=G.setup||{};return{...(setCtx||{}),daily:!!G.daily,dailySun:!!G.daily&&dayOf(G.daily).getDay()===0,perfect:G.wrong===0,win:true,N:G.N,t:timed()?G.elapsed:Infinity,hints:(G.hints||0)+(G.nudges||0),words:G.words.length,frenzy:st.mode==='frenzy',allCopies:!!st.allCopies,custom:st.src==='subject'&&st.theme==='Custom',fullDict:st.src==='dict'&&st.dict==='full',penalty:(st.penalty|0)>0,pen:G.pen||0,hour:new Date().getHours()}}
 function logFind(){if(!timed())return;foundLog.push(G.elapsed);const n=foundLog.length,l=foundLog[n-1];checkAch({hat:n>=3&&l-foundLog[n-3]<=10,combo:n>=5&&l-foundLog[n-5]<=30})}
 const MEDAL='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="7"/><path d="M8.5 2.5L12 7l3.5-4.5M12 10.5l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z"/></svg>';
 function renderAch(){
