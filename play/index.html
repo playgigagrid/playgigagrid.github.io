@@ -655,6 +655,7 @@ details.cgrp .cbody{padding-bottom:8px;animation:cOpen .2s ease-out}
 </div></details>
 <details class="grp cgrp" style="--hc:#a3e635"><summary><h3>Grid</h3></summary><div class="cbody">
 <div class="row"><label for="kmini">Mini-map on big grids<small class="rsub">For 50×50 and larger, while zoomed in.</small></label><select id="kmini" data-k="mini"><option value="auto">While moving</option><option value="always">Always</option><option value="off">Off</option></select></div>
+<div class="row" data-show="mini:auto,always"><label for="kheat">Heatmap on the mini-map<small class="rsub">Shows where you’ve spent the most time (red) and the least (blue). Places you haven’t looked stay clear.</small></label><input id="kheat" type="checkbox" data-k="miniHeat"></div>
 <div class="row"><label for="k11">Panel color</label><input id="k11" type="color" data-k="board"></div>
 <div class="row"><label for="k12">Panel opacity</label><input id="k12" type="range" min="0" max="1" step="0.05" data-k="boardAlpha"></div>
 <div class="row"><label for="k13">Grid lines</label><input id="k13" type="checkbox" data-k="lines"></div>
@@ -911,7 +912,7 @@ summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px}
 <h3><i>1</i>Select a word</h3>
 <ul><li><b>Touch the first letter and drag</b> to the other end of the word. Either end works: selecting a word backwards still counts.</li><li>Or <b>tap the first letter, then the last.</b></li><li>Prefer another way? <b>Selecting words</b> in Options › Appearance and sound offers Drag, Hold then drag, or Tap first and last.</li><li>Tap the <b>hand button</b> at the top for Move mode, where one finger moves a zoomed-in puzzle and taps select.</li><li>The letters you select are <b>spelled out at the top</b> of the screen, so you can check before you finish. Found words turn green.</li></ul>
 <h3><i>2</i>Move around the grid</h3>
-<ul><li>The puzzle stays still until you zoom in. <b>Pinch</b> to zoom, then <b>drag with two fingers</b> to move around (or one finger in Move mode, or on a blank edge).</li><li>On big grids, a <b>mini-map</b> appears in the corner while you move. Tap it to jump to that spot.</li><li><b>Double-tap</b> to zoom in on a spot, and double-tap again to see the whole puzzle.</li><li>Tap the <b>corners button</b> to see the whole puzzle again.</li><li>Drag toward the screen's edge while selecting and the grid scrolls with you.</li></ul>
+<ul><li>The puzzle stays still until you zoom in. <b>Pinch</b> to zoom, then <b>drag with two fingers</b> to move around (or one finger in Move mode, or on a blank edge).</li><li>On big grids, a <b>mini-map</b> appears in the corner while you move. Its lines split the puzzle into screen-sized sections at your zoom: tap one to go straight there, or drag on the mini-map to move freely. The colors show where you’ve spent the most time (red) and the least (blue).</li><li><b>Double-tap</b> to zoom in on a spot, and double-tap again to see the whole puzzle.</li><li>Tap the <b>corners button</b> to see the whole puzzle again.</li><li>Drag toward the screen's edge while selecting and the grid scrolls with you.</li></ul>
 <p class="pc">On a computer: mouse wheel to zoom; <kbd>Shift</kbd> or <kbd>Space</kbd> + drag, or right-drag, to move; arrow keys to pan; <kbd>+</kbd> <kbd>−</kbd> to zoom; <kbd>F</kbd> to fit; <kbd>P</kbd> to pause.</p>
 <h3><i>3</i>Use the word list</h3>
 <ul><li>Found words are crossed out. Use <b>Search</b> or <b>Hide found</b> on long lists.</li><li><b>Tap a word</b> you haven't found for a hint (if hints are on), or a found word to jump to it.</li><li>The <b>list button</b> moves the list to the right, left, bottom, or a pop-up.</li></ul>
@@ -1047,7 +1048,7 @@ Paper:{bgMode:'solid',bg1:'#ffffff',bg2:'#ffffff',bgAngle:0,lMode:'solid',l1:'#1
 const GRAD_DEF={bgBal:0,bgBlend:100,lBal:0,lBlend:100};
 for(const k in PRESETS)PRESETS[k]={...GRAD_DEF,...PRESETS[k]};
 const LAYOUT={panelPos:'auto',panelCols:'2',panelH:28,panelFs:'m',fx:'full',sound:true,vol:0.6,
-  moveMode:false,selHold:true,selMode:'drag',foundEnd:true,timer:'hide',theme:'auto',anim:'slide',away:'30',mini:'auto',hap:true,hapLetter:'tick',hapFound:'medium',hapMiss:'error',hapCrack:'medium',hapShatter:'heavy',hapWin:'success'};
+  moveMode:false,selHold:true,selMode:'drag',foundEnd:true,timer:'hide',theme:'auto',anim:'slide',away:'30',mini:'auto',miniHeat:true,hap:true,hapLetter:'tick',hapFound:'medium',hapMiss:'error',hapCrack:'medium',hapShatter:'heavy',hapWin:'success'};
 const LOOK_BASE={...PRESETS.Classic,...LAYOUT};
 const layoutOf=l=>{const o={};for(const k in LAYOUT)o[k]=l[k]??LAYOUT[k];return o};
 const FONTS={sans:'system-ui,Roboto,Arial,sans-serif',serif:'Georgia,"Times New Roman",serif',mono:'"Roboto Mono",ui-monospace,Menlo,monospace',round:'ui-rounded,"SF Pro Rounded","Nunito","Varela Round",system-ui,sans-serif'};
@@ -1448,9 +1449,13 @@ function updMini(){
   if(el.width!==Math.round(w*dpr)){el.width=Math.round(w*dpr);el.height=Math.round(h*dpr);el.style.width=w+'px';el.style.height=h+'px'}
   const c=el.getContext('2d');c.setTransform(dpr*k,0,0,dpr*k,0,0);
   c.fillStyle=paint(c,look.bgMode,look.bg1,look.bg2,look.bgAngle,0,0,gw,gh,82,look.bgBal,look.bgBlend);c.fillRect(0,0,gw,gh);
-  /* faint lines every 10 letters for orientation */
-  c.strokeStyle=rgba(look.l1,.16);c.lineWidth=1/k;c.beginPath();
-  for(let x=10;x<gw;x+=10){c.moveTo(x,0);c.lineTo(x,gh)}for(let y=10;y<gh;y+=10){c.moveTo(0,y);c.lineTo(gw,y)}c.stroke();
+  /* heatmap: where the player has spent time (blue = a little, red = the most) */
+  if(look.miniHeat&&G.heat&&G.heat.d){const H_=G.heat,b=H_.b;let mx=0;for(const v of H_.d)if(v>mx)mx=v;
+    if(mx>0)for(let j=0;j<H_.h;j++)for(let i=0;i<H_.w;i++){const v=H_.d[j*H_.w+i];if(!v)continue;const r=Math.pow(v/mx,.6);
+      c.fillStyle=`hsla(${Math.round(220-220*r)},90%,55%,${(.22+.3*r).toFixed(2)})`;c.fillRect(i*b,j*b,b,b)}}
+  /* sections: each one screen's worth at the current zoom, overlapping by 2 letters; tap one to go there */
+  const sc=miniSecs();c.strokeStyle=rgba(look.l1,.32);c.lineWidth=1/k;c.beginPath();
+  for(const x of sc.bx){c.moveTo(x,0);c.lineTo(x,gh)}for(const y of sc.by){c.moveTo(0,y);c.lineTo(gw,y)}c.stroke();
   c.lineCap='round';c.lineWidth=Math.max(1/k*1.6,.9);
   G.words.forEach((w,i)=>{const lines=w.all?w.hit.map(ci=>w.all[ci]).filter(Boolean):w.f?[[w.x,w.y,w.dx,w.dy]]:[];const L=w.g.length-1;
     c.strokeStyle=hlColor(i,.95);for(const a of lines){c.beginPath();c.moveTo(a[0]+.5,a[1]+.5);c.lineTo(a[0]+a[2]*L+.5,a[1]+a[3]*L+.5);c.stroke()}});
@@ -1458,12 +1463,21 @@ function updMini(){
   c.lineWidth=2/k;c.strokeStyle='#ffd60a';c.strokeRect(Math.max(0,vx),Math.max(0,vy),Math.min(gw,vx+vw)-Math.max(0,vx),Math.min(gh,vy+vh)-Math.max(0,vy));
   c.lineWidth=1/k;c.strokeStyle='#0a0a0a';c.strokeRect(Math.max(0,vx)-1/k,Math.max(0,vy)-1/k,Math.min(gw,vx+vw)-Math.max(0,vx)+2/k,Math.min(gh,vy+vh)-Math.max(0,vy)+2/k);
 }
-{const el=$('#mini');
-  const jump=e=>{const r=el.getBoundingClientRect(),gx=(e.clientX-r.left)/r.width*G.nx,gy=(e.clientY-r.top)/r.height*G.ny;
-    view.ox=W/2-gx*C*view.s;view.oy=(H-BOT)/2-gy*C*view.s;clampView();req()};
-  el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();miniHold=true;try{el.setPointerCapture(e.pointerId)}catch(_){}jump(e)});
-  el.addEventListener('pointermove',e=>{if(miniHold)jump(e)});
-  const up=()=>{if(!miniHold)return;miniHold=false;miniSeen=performance.now();updMini()};
+/* section starts (in letters) along each side; the last section lines up with the far edge */
+/* sections are spread evenly from edge to edge, each overlapping its neighbour by at least 2 letters;
+   b holds the dividing lines drawn on the mini-map (halfway through each overlap) */
+function miniSecs(){const ov=2,vw=W/view.s/C,vh=(H-BOT)/view.s/C,f=(n,v)=>{if(v>=n)return [0];const k=Math.ceil((n-ov)/Math.max(1,v-ov)),st=(n-v)/Math.max(1,k-1),out=[];for(let i=0;i<k;i++)out.push(i*st);return out},
+  bd=(a,v)=>a.slice(1).map((x,i)=>(a[i]+v+x)/2),xs=f(G.nx,vw),ys=f(G.ny,vh);
+  return {vw,vh,xs,ys,bx:bd(xs,vw),by:bd(ys,vh)}}
+{const el=$('#mini');let down=null;
+  const gpos=e=>{const r=el.getBoundingClientRect();return [(e.clientX-r.left)/r.width*G.nx,(e.clientY-r.top)/r.height*G.ny]};
+  const jump=e=>{const [gx,gy]=gpos(e);view.ox=W/2-gx*C*view.s;view.oy=(H-BOT)/2-gy*C*view.s;clampView();req()};
+  /* a tap goes to the section under the finger; a drag moves the view as before */
+  const tapSec=e=>{const [gx,gy]=gpos(e),sc=miniSecs(),pick=(a,bd,v)=>{let i=0;while(i<bd.length&&v>=bd[i])i++;return a[i]};
+    const x=pick(sc.xs,sc.bx,gx),y=pick(sc.ys,sc.by,gy);flyTo((x+Math.min(sc.vw,G.nx)/2)*C,(y+Math.min(sc.vh,G.ny)/2)*C,view.s,320)};
+  el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();miniHold=true;down={x:e.clientX,y:e.clientY,drag:false};try{el.setPointerCapture(e.pointerId)}catch(_){}});
+  el.addEventListener('pointermove',e=>{if(!miniHold||!down)return;if(!down.drag&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>6)down.drag=true;if(down.drag)jump(e)});
+  const up=e=>{if(!miniHold)return;miniHold=false;if(down&&!down.drag&&e&&e.type==='pointerup')tapSec(e);down=null;miniSeen=performance.now();updMini()};
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
 }
 /* one-time tip the first time someone zooms in during a game */
@@ -1483,7 +1497,8 @@ function render(){
   if(pulse||miss||areaHint||parts.length||rings.length||sweeps.size)req();else lastFrame=0;
 }
 const fitScale=()=>Math.max(.0001,Math.min((W-16)/(G.nx*C),(H-BOT-16)/(G.ny*C)));
-const clampS=s=>{const f=fitScale();return Math.max(f,Math.min(Math.max(f*1.5,150/C),s))};
+const maxScale=()=>Math.max(fitScale(),Math.min(W,H-BOT)/(10*C)); /* zoom in no further than about 10 letters across the narrower side */
+const clampS=s=>{const f=fitScale();return Math.max(f,Math.min(maxScale(),s))};
 /* the puzzle's edges stop at the screen edges (with a small margin): bigger than the screen -> its edge can't come inside; smaller -> it stays fully on screen */
 function clampAxis(o,size,view_,pad){if(size<=view_)return (view_-size)/2;const lo=view_-size-pad,hi=pad;return Math.min(Math.max(o,Math.min(lo,hi)),Math.max(lo,hi))}
 /* can the puzzle move at all? Only when it is bigger than the screen on some side, which means the player zoomed in */
@@ -1980,7 +1995,14 @@ function toast(t,ms){const el=$('#toast');if(!$('#game').hidden)document.documen
 let clockLast=0;
 const clockOn=()=>!document.hidden&&G&&!G.done&&!$('#game').hidden&&$('#sheet').hidden&&$('#help').hidden&&$('#ready').hidden&&!(gm&&gm.hold);
 /* Adds the exact time since the last reading. Called often, and once more at the moment a puzzle is finished. */
-function tickClock(){const n=performance.now();if(clockOn()&&clockLast){const dt=(n-clockLast)/1000;G.elapsed+=dt;STATS.playSec+=dt;if(G.bonusPend)applyBonus();topTime()}clockLast=n}
+function tickClock(){const n=performance.now();if(clockOn()&&clockLast){const dt=(n-clockLast)/1000;heatTick(dt);G.elapsed+=dt;STATS.playSec+=dt;if(G.bonusPend)applyBonus();topTime()}clockLast=n}
+function heatTick(dt){
+  if(!G||Math.max(G.nx,G.ny)<50||!(dt>0&&dt<1)||view.s<=fitScale()*1.05)return;
+  if(!G.heat||!Array.isArray(G.heat.d)){const b=Math.max(1,Math.ceil(Math.max(G.nx,G.ny)/40)),w=Math.ceil(G.nx/b),h=Math.ceil(G.ny/b);G.heat={b,w,h,d:new Array(w*h).fill(0)}}
+  const H_=G.heat,b=H_.b,x0=Math.max(0,Math.floor(-view.ox/view.s/C/b)),y0=Math.max(0,Math.floor(-view.oy/view.s/C/b)),
+    x1=Math.min(H_.w-1,Math.floor((W-view.ox)/view.s/C/b)),y1=Math.min(H_.h-1,Math.floor((H-BOT-view.oy)/view.s/C/b));
+  for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++)H_.d[j*H_.w+i]=Math.round((H_.d[j*H_.w+i]+dt)*100)/100;
+}
 function startTimer(){
   clearInterval(timer);clockLast=performance.now();saveTick=0;
   timer=setInterval(()=>{const was=clockOn();tickClock();if(was&&++saveTick%450===0)saveGame()},33);
