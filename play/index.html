@@ -2440,7 +2440,7 @@ function renderDaily(){const k=todayKey(),W=DAILY_WEEK[dayOf(k).getDay()],r=STAT
   const status=r.done?(r.pf?'✨ Solved perfectly':'✓ Solved'):r.gu?'👀 You peeked at the answers':r.gid?'In progress':'Not started';
   $('#dToday').innerHTML=`<h3>${DAY_NAMES[dayOf(k).getDay()]}, ${dayOf(k).toLocaleDateString(undefined,{month:'long',day:'numeric'})}</h3><p>${dailyPack(k)?dailyPack(k).icon+' ':''}${W.n}×${W.n} · ${W.c} words · ${esc(st.theme)}${W.sh?` · ${W.sh} shield${W.sh>1?'s':''}`:''}</p><p>${status}</p>
   <div class="row2">${r.done||r.gu?`<button class="primary" type="button" id="dShare">Share result</button><button class="ghost" type="button" id="dLook">Look at it</button>`:`<button class="primary" type="button" id="dPlay">${r.gid?'Continue':'Play'}</button>`}</div>
-  ${isTester()?`<div class="row2"><button class="ghost" type="button" id="dBack">🧪 Day before</button><button class="ghost" type="button" id="dFwd">🧪 Day after</button></div><div class="row2"><button class="ghost" type="button" id="dBackM">🧪 Month before</button><button class="ghost" type="button" id="dFwdM">🧪 Month after</button></div>`:''}`;
+  ${isTester()?`<div class="row2"><button class="ghost" type="button" id="dBack">🧪 Day before</button><button class="ghost" type="button" id="dFwd">🧪 Day after</button></div><div class="row2"><button class="ghost" type="button" id="dBackM">🧪 Month before</button><button class="ghost" type="button" id="dFwdM">🧪 Month after</button></div>${STATS.daily[k]?`<button class="ghost" type="button" id="dReset">🧪 Reset this day so it can be played again</button>`:''}`:''}`;
   const m=calMonth||dayOf(k);calMonth=new Date(m.getFullYear(),m.getMonth(),1);
   $('#dMonth').textContent=calMonth.toLocaleDateString(undefined,{month:'long',year:'numeric'});
   const first=calMonth.getDay(),days=new Date(calMonth.getFullYear(),calMonth.getMonth()+1,0).getDate();let h=['S','M','T','W','T','F','S'].map(x=>`<i>${x}</i>`).join('');let solved=0;
@@ -2457,6 +2457,7 @@ $('#pgDaily').addEventListener('click',e=>{const b=e.target.closest('button');if
   if(b.id==='dPlay')playDaily(k);else if(b.id==='dShare')shareDaily(k);else if(b.id==='dLook')playDaily(k);
   else if(b.id==='dPrev'){calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()-1,1);renderDaily()}else if(b.id==='dNext'){calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+1,1);renderDaily()}
   else if(b.id==='dBack'){dailyOffset--;calMonth=null;renderDaily();updDailyBtn()}else if(b.id==='dFwd'){dailyOffset++;calMonth=null;renderDaily();updDailyBtn()}
+  else if(b.id==='dReset'){const k=todayKey(),r=STATS.daily[k];if(r){if(r.done)STATS.dailyDone=Math.max(0,(STATS.dailyDone||0)-1);delete STATS.daily[k];saveStats();renderDaily();updDailyBtn();toast('This day is reset. It will be built fresh when you play it.')}}
   else if(b.id==='dBackM'||b.id==='dFwdM'){dailyOffset+=b.id==='dFwdM'?30:-30;calMonth=null;renderDaily();updDailyBtn()}
   else if(b.dataset.k){const v=STATS.daily[b.dataset.k];if(v&&v.gid)playDaily(b.dataset.k)}});
 /* ---------- puzzle sets: a ladder of quick games, each a little bigger and harder ---------- */
