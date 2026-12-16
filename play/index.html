@@ -1522,7 +1522,9 @@ function resize(){
 }
 const ro=new ResizeObserver(resize);ro.observe(wrap);
 function flyTo(wx,wy,s,dur){
-  s=clampS(s);const a={s:view.s,cx:(W/2-view.ox)/view.s,cy:((H-BOT)/2-view.oy)/view.s},t0=performance.now();
+  s=clampS(s);
+  /* aim for a spot the puzzle is allowed to rest at, so it never glides past its edges and then jumps back */
+  {const gw=G.nx*C*s,gh=G.ny*C*s,ox=clampAxis(W/2-wx*s,gw,W,24),oy=clampAxis((H-BOT)/2-wy*s,gh,H-BOT,24);wx=(W/2-ox)/s;wy=((H-BOT)/2-oy)/s}const a={s:view.s,cx:(W/2-view.ox)/view.s,cy:((H-BOT)/2-view.oy)/view.s},t0=performance.now();
   const D=look.anim==='off'||reduceMQ.matches?0:dur||520;
   const step=()=>{
     const k=D?Math.min(1,(performance.now()-t0)/D):1,e=.5-Math.cos(Math.PI*k)/2; /* gentle ease in and out */
