@@ -357,6 +357,11 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 <h2>Copies of each word <output id="copiesOut"></output></h2>
 <div class="rng"><input type="range" id="copies" min="2" max="10" aria-label="Copies of each word"><input type="number" id="copiesN" min="2" max="10" inputmode="numeric" aria-label="Copies of each word number"></div>
 </div>
+<div id="extraBox" hidden>
+<h2>Extra copies <output id="extraOut"></output></h2>
+<div class="rng"><input type="range" id="extra" min="0" aria-label="Extra copies of words"><input type="number" id="extraN" min="0" inputmode="numeric" aria-label="Extra copies of words number"></div>
+<p class="note" id="extraNote">Fill a big grid with more to find: words are hidden again in other places, and each one carries a shield until you find every copy.</p>
+</div>
 <p id="fitNote" class="note"></p>
 <div id="lenBox">
 <h2>Word length <output id="lenOut"></output></h2>
@@ -1174,7 +1179,7 @@ function drawPreview(cv){
 const drawPreviews=()=>{if(!$('#sheet').hidden)drawPreview($('#pv'))};
 
 /* ---------- setup screen ---------- */
-const DEFAULT_SETUP={bonus:0,penalty:0,ui:'simple',level:4,mode:'classic',copies:3,hintMode:'letter',allCopies:false,minLen:3,maxLen:14,src:'subject',dict:'common',theme:'Animals',custom:'',size:15,count:20,diag:true,back:true,tricky:false,hints:true};
+const DEFAULT_SETUP={extra:0,bonus:0,penalty:0,ui:'simple',level:4,mode:'classic',copies:3,hintMode:'letter',allCopies:false,minLen:3,maxLen:14,src:'subject',dict:'common',theme:'Animals',custom:'',size:15,count:20,diag:true,back:true,tricky:false,hints:true};
 const setup={...DEFAULT_SETUP};
 function parseCustom(t){const seen=new Set();return t.toUpperCase().split(/[,\n;]+/).map(s=>s.trim().replace(/[^A-Z ]/g,'').replace(/\s+/g,' ')).filter(Boolean).map(d=>({g:d.replace(/ /g,''),d})).filter(w=>w.g.length>=2&&!seen.has(w.g)&&seen.add(w.g))}
 function sourceWords(st=setup){
@@ -1204,6 +1209,11 @@ function syncSetup(){
   $('#lenWarn').hidden=fz||setup.minLen>2;$('#copyWarn').hidden=fz||setup.minLen>2||!setup.allCopies;
   $('#copiesBox').hidden=!fz;$('#lenBox').hidden=fz;$('#copies').value=$('#copiesN').value=setup.copies;$('#copiesOut').textContent=`${setup.copies} each`;
   $('#countHead').textContent=fz?'Different words':'Hidden words';
+  /* extra copies (Classic): fill big grids by hiding words again; room is roughly 40% of the grid's letters */
+  {const avg=(lo+Math.max(lo,hi))/2,room=Math.floor(n*n*.4/Math.max(2,avg)),xmax=Math.max(0,Math.min(MAXW,room-setup.count));
+    setup.extra=Math.max(0,Math.min(xmax,Math.round(+setup.extra)||0));$('#extraBox').hidden=fz||xmax<1;
+    $('#extra').max=$('#extraN').max=xmax;$('#extra').value=$('#extraN').value=setup.extra;
+    $('#extraOut').textContent=setup.extra?`${setup.extra.toLocaleString()} · ${(setup.count+setup.extra).toLocaleString()} to find in all`:'off';}
   $$('.quick[data-for=count] button').forEach(b=>b.disabled=+b.dataset.v>max);
   $$('.quick[data-for] button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===setup[b.parentNode.dataset.for]));
   $$('#lenQuick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===`${setup.minLen},${setup.maxLen}`));
@@ -1220,6 +1230,7 @@ function syncSetup(){
   $('#custom').hidden=!(setup.src==='subject'&&setup.theme==='Custom');
   for(const k of ['diag','back','tricky','hints','allCopies'])$('#'+k).checked=setup[k];
   for(const k of ['tricky','allCopies']){const el=$('#'+k);el.disabled=fz;if(fz)el.checked=true;el.closest('label').style.opacity=fz?.55:1}
+  if(setup.extra&&!fz){$('#allCopies').checked=true;$('#allCopies').disabled=true;$('#allCopies').closest('label').style.opacity=.55} /* extra copies need Find every copy */
   if(!/^(letter|a5|a10|a20|a40)$/.test(setup.hintMode))setup.hintMode='letter';$('#hintMode').value=setup.hintMode;$('#hintMode2').value=setup.hintMode;$('#hintRow').hidden=!setup.hints;
   $$('#penBtns button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===(setup.penalty|0)));
   $$('#bonusBtns button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.b===(setup.bonus|0)));
@@ -1251,6 +1262,8 @@ $('#uiSimple').onclick=()=>{setup.ui='simple';applyLevel();syncSetup()};
 $('#uiCustom').onclick=()=>{setup.ui='custom';syncSetup()};
 $('#lvl').addEventListener('input',e=>{setup.level=+e.target.value;applyLevel();syncSetup()});
 $('#copies').addEventListener('input',e=>{setup.copies=+e.target.value;syncSetup()});
+$('#extra').addEventListener('input',e=>{setup.extra=+e.target.value;syncSetup()});
+$('#extraN').addEventListener('change',e=>{setup.extra=Math.round(+e.target.value)||0;syncSetup()});
 $('#copiesN').addEventListener('change',e=>{setup.copies=+e.target.value;syncSetup()});
 const setLen=(which,v)=>{v=Math.max(2,Math.min(20,Math.round(+v)||2));if(which==='min'){setup.minLen=v;if(setup.maxLen<v)setup.maxLen=v}else{setup.maxLen=v;if(setup.minLen>v)setup.minLen=v}syncSetup()};
 $('#minLen').addEventListener('input',e=>setLen('min',e.target.value));$('#maxLen').addEventListener('input',e=>setLen('max',e.target.value));
@@ -1449,10 +1462,12 @@ function generate(st){
   while(words.length<want&&rest.length&&performance.now()-t0<5000)place(rest.shift());
   /* shield showcase: hide a few words more than once (one of them three times), so they carry shields */
   if(st.shieldWords>0){const pick=shuffle(words.filter(w=>w.g.length>=4)).slice(0,st.shieldWords);pick.forEach((w,k)=>{for(let c=0;c<(k===0?2:1);c++)place(w,true)})}
+  /* extra copies (custom Classic): hide words again, spread evenly across the list, until the number is reached or the grid is full */
+  if(st.ui==='custom'&&st.extra>0&&words.length){const order=shuffle(words.slice());let placed=0,miss=0;for(let i=0;placed<st.extra&&miss<order.length*3&&performance.now()-t0<9000;i++){if(place(order[i%order.length],true)){placed++;miss=0}else miss++}}
   let pool=st.tricky?words.map(w=>w.g).join(''):'';
   if(!pool)pool='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   for(let i=0;i<cells.length;i++)if(!cells[i])cells[i]=pool.charCodeAt(rand(pool.length));
-  if(st.allCopies){const gg={nx:N,ny:N,cells};for(const w of words){w.all=[[w.x,w.y,w.dx,w.dy],...extrasFor(w,gg)];w.hit=[]}}
+  if(st.allCopies||(st.ui==='custom'&&st.extra>0)){st.allCopies=true;const gg={nx:N,ny:N,cells};for(const w of words){w.all=[[w.x,w.y,w.dx,w.dy],...extrasFor(w,gg)];w.hit=[]}}
   const label=st.src==='dict'?(st.dict==='full'?'Full dictionary':'Common words'):st.theme;
   return {N,nx:N,ny:N,cells,words,want,setup:{...st},label,elapsed:0,hints:0,done:false};
 }
