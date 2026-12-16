@@ -444,7 +444,9 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 .stat b{white-space:nowrap}
 .stat span{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #wrap{flex:1;position:relative;overflow:hidden}
-#viewBar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:5;min-height:46px;padding:0 22px;border-radius:999px;border:2px solid var(--ink);background:var(--surf);color:var(--ink);font:inherit;font-size:16px;font-weight:700;box-shadow:0 4px 18px rgb(0 0 0/.3)}
+#viewBar{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border-radius:14px;border:2px solid #0a0a0a;background:#ffd60a;color:#0a0a0a;font:inherit;font-size:16px;font-weight:800;white-space:nowrap}
+#game #viewBar svg{width:20px!important;height:20px!important;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#game.viewing #pauseBtn{display:none}
 #viewBar[hidden]{display:none}
 #wrap.crt::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:repeating-linear-gradient(to bottom,rgb(0 0 0/.22) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 60%,rgb(0 0 0/.35))}
 .pixfont #time,.pixfont #winH,.pixfont #rdyT{font-family:"Press Start 2P",ui-monospace,monospace;font-weight:400;letter-spacing:0}
@@ -525,7 +527,7 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 </style>
 <header id="bar">
 <button id="backBtn" class="ib" aria-label="Save and go to the menu" title="Save and go to the menu"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-<button class="stat" id="pauseBtn" type="button" aria-label="Pause" title="Pause"><svg class="pz" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span class="stt"><b id="time">0:00</b><span id="meta"></span></span></button>
+<button id="viewBar" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Done looking</button><button class="stat" id="pauseBtn" type="button" aria-label="Pause" title="Pause"><svg class="pz" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span class="stt"><b id="time">0:00</b><span id="meta"></span></span></button>
 <button id="panBtn" class="ib" aria-pressed="false" aria-label="Move mode: one finger moves the puzzle"><svg viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></button>
 <button id="listBtn" class="ib" aria-label="Move the word list"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM14 5v14M16.5 9h1.5M16.5 12h1.5M16.5 15h1.5"/></svg></button>
 <button id="fitBtn" class="ib" aria-label="Show the whole puzzle"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -533,7 +535,7 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 <button id="lookBtn2" class="ib" aria-label="Change appearance" title="Change appearance"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c1.2 0 1.8-.8 1.8-1.7 0-.9-.7-1.3-.7-2.2 0-1 .8-1.6 1.8-1.6H17a4 4 0 004-4c0-4.7-4-8.5-9-8.5z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button>
 </header>
 <div id="main">
-<div id="wrap"><button id="viewBar" type="button" hidden>Done looking</button><canvas id="cv" aria-label="Word search grid"></canvas><canvas id="mini" aria-label="Mini-map: tap to jump there"></canvas></div>
+<div id="wrap"><canvas id="cv" aria-label="Word search grid"></canvas><canvas id="mini" aria-label="Mini-map: tap to jump there"></canvas></div>
 <div id="ready" hidden role="dialog" aria-modal="true" aria-labelledby="rdyT">
 <div class="rdc">
 <h2 id="rdyT">Ready?</h2>
@@ -1703,7 +1705,7 @@ cv.addEventListener('pointerdown',e=>{
   if(P.size===1){
     const panBtn=e.pointerType==='mouse'&&(e.button!==0||e.shiftKey||spaceDown);
     if(panBtn)e.preventDefault();
-    gm={mode:panMode||panBtn?'pan':'pending',sx:p.x,sy:p.y,lx:p.x,ly:p.y,cell:cellAt(p.x,p.y,true),moved:0};
+    gm={mode:panMode||panBtn||G.done?'pan':'pending', /* a finished puzzle is only for looking: one finger moves it */sx:p.x,sy:p.y,lx:p.x,ly:p.y,cell:cellAt(p.x,p.y,true),moved:0};
     if(gm.mode==='pending'&&gm.cell&&e.pointerType!=='mouse'&&look.selMode==='hold'&&canPan()){
       tickClock();gm.hold=true;gm.t0=performance.now();const g0=gm;
       gm.holdTimer=setTimeout(()=>{if(gm!==g0||gm.mode!=='pending'||!gm.hold)return;
@@ -2142,7 +2144,7 @@ function enterGame(){
   panMode=typeof G.move==='boolean'?G.move:look.selMode==='tap';$('#panBtn').setAttribute('aria-pressed',panMode);
   $('#home').hidden=true;$('#game').hidden=false;$('#win').hidden=true;if(look.anim!=='off')animEl($('#game'),'anFade');
   {let ch=false;for(const w of G.words)if(w.f&&!w.all&&!Array.isArray(w.e)){w.e=extrasFor(w);ch=true}if(ch)saveGame()}
-  $('#viewBar').hidden=true;
+  $('#viewBar').hidden=true;$('#game').classList.remove('viewing');
   applyLayout();sel=anchor=pulse=miss=null;snap=null;W=0;setDrawer(false);$('#q').value='';
   renderChips();updateMeta();
   requestAnimationFrame(()=>{resize();fit();buildSnap();req()});
@@ -2151,7 +2153,7 @@ function enterGame(){
   if(!store.get('ws.seenHelp',false))setTimeout(openHelp,600);
   if(matchMedia('(pointer:fine)').matches&&store.get('ws.seenHelp',false)&&!store.get('ws.mouseTip',false)){store.set('ws.mouseTip',true);setTimeout(()=>toast('Mouse: drag letters to select. Wheel zooms. Shift-drag, Space-drag or right-drag moves.',5000),400)}
 }
-function goHome(o){const quiet=!!(o&&o.quiet),wasOn=G&&!G.done&&!$('#game').hidden;$('#viewBar').hidden=true;$('#selPop').hidden=true;tickClock();saveGame();clearInterval(timer);clockLast=0;if(wasOn&&!quiet)setTimeout(()=>toast('Game saved. Tap Continue to keep playing.',3000),50);$('#game').hidden=true;$('#win').hidden=true;$('#home').hidden=false;showPage('pgHome',{back:true});renderSaves();requestAnimationFrame(drawPreviews)}
+function goHome(o){const quiet=!!(o&&o.quiet),wasOn=G&&!G.done&&!$('#game').hidden;$('#viewBar').hidden=true;$('#game').classList.remove('viewing');$('#selPop').hidden=true;tickClock();saveGame();clearInterval(timer);clockLast=0;if(wasOn&&!quiet)setTimeout(()=>toast('Game saved. Tap Continue to keep playing.',3000),50);$('#game').hidden=true;$('#win').hidden=true;$('#home').hidden=false;showPage('pgHome',{back:true});renderSaves();requestAnimationFrame(drawPreviews)}
 function win(){
   $('#winH').textContent=look.fxStyle==='pixel'?'STAGE CLEAR!':'All found!';
   tickClock();applyBonus();G.done=true;$('#againSub').textContent=G.quick?'Another quick game, new subject':'New puzzle, same settings';saveGame();
@@ -2188,8 +2190,8 @@ $('#backBtn').onclick=goHome;
 $('#again').onclick=()=>{$('#win').hidden=true;if(G&&G.quick){goHome();quickPlay();return}Object.assign(setup,G.setup);syncSetup();goHome();newGame(setup)};
 $('#winHome').onclick=goHome;
 /* after finishing or giving up: close the card to look over the puzzle (zoom and pan freely), then bring the choices back */
-$('#winView').onclick=()=>{$('#win').hidden=true;$('#viewBar').hidden=false;fit();req()};
-$('#viewBar').onclick=()=>{$('#viewBar').hidden=true;$('#win').hidden=false};
+$('#winView').onclick=()=>{$('#win').hidden=true;$('#viewBar').hidden=false;$('#game').classList.add('viewing');fit();req()};
+$('#viewBar').onclick=()=>{$('#viewBar').hidden=true;$('#game').classList.remove('viewing');$('#win').hidden=false};
 
 /* ---------- storage: players and saved games (all on this device) ---------- */
 let storageWarned=false;
