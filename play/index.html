@@ -1000,7 +1000,7 @@ summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px}
 <h3><i>4</i>Shields</h3>
 <ul><li>With <b>Find every copy</b> on, words hidden in more than one place show a shield with the number of copies left.</li><li>Find every copy to break the shield and cross the word off.</li><li><b>Shield Frenzy</b> mode hides every word the same number of times, all behind shields, with tricky filler to camouflage them.</li></ul>
 <h3><i>5</i>Saving and players</h3>
-<ul><li>Tap the <b>word count</b> at the top (with the pause sign) to pause. The puzzle is hidden until you tap Resume, and the game also pauses by itself when you leave the app.</li><li><b>Puzzle of the day</b> is the same for everyone, wherever they play. It's small on Monday and grows each day to a big Sunday puzzle. Solve it to stamp your calendar, then share how it went.</li><li><b>Puzzle sets</b> are a ladder of quick games: each starts at 5×5, you play 3 games per tier, and every tier's grid jumps a little more than the last (5, 6, 8, 11, 15…), with more words and shields. Choose Coffee Break (3 tiers) up to the Gigagrid Epic (15 tiers, ending at 110×110). Your place is saved, and giving up starts the climb over.</li><li><b>Power-ups</b> (the round ✨ button in a game): Lantern glows softly where a few hidden words are, Spotlight flashes their first letters, Shield breaker finds a copy of a shielded word, and Freeze stops the timer for a while. Lantern and Spotlight last a few seconds and work on what's on your screen. Bigger puzzles get stronger power-ups: more words lit, for longer, more shields broken and a longer freeze. You get one as a gift each day you play, and more for finishing Puzzle sets. You can hold up to 5 of each. Games where you use one don't set best times.</li><li>Stuck for good? On the Paused screen, <b>Give up and show the answers</b> reveals every remaining word (after three confirmations). That game doesn’t count toward your time, stats or achievements.</li><li>Every puzzle <b>saves automatically.</b> Tap <b>Continue</b> on the home screen to jump back in, or open <b>Saved games</b> for older puzzles. Finished puzzles are kept under <b>Options › Stats and achievements</b>.</li><li>Each player has their own games and settings. Open <b>Options › Players and backup</b> to add players or back them up.</li></ul>
+<ul><li>Tap the <b>word count</b> at the top (with the pause sign) to pause. The puzzle is hidden until you tap Resume, and the game also pauses by itself when you leave the app.</li><li><b>Seasonal packs</b> switch on by themselves around holidays and seasons (New Year, Valentines, Spring, Summer, Autumn, Halloween, Thanksgiving, Winter and Winter holidays). The current one joins the subjects for Quick play, Puzzle sets and custom games, and the puzzle of the day uses it every day of a holiday and on weekends in a season.</li><li><b>Puzzle of the day</b> is the same for everyone, wherever they play. It's small on Monday and grows each day to a big Sunday puzzle. Solve it to stamp your calendar, then share how it went.</li><li><b>Puzzle sets</b> are a ladder of quick games: each starts at 5×5, you play 3 games per tier, and every tier's grid jumps a little more than the last (5, 6, 8, 11, 15…), with more words and shields. Choose Coffee Break (3 tiers) up to the Gigagrid Epic (15 tiers, ending at 110×110). Your place is saved, and giving up starts the climb over.</li><li><b>Power-ups</b> (the round ✨ button in a game): Lantern glows softly where a few hidden words are, Spotlight flashes their first letters, Shield breaker finds a copy of a shielded word, and Freeze stops the timer for a while. Lantern and Spotlight last a few seconds and work on what's on your screen. Bigger puzzles get stronger power-ups: more words lit, for longer, more shields broken and a longer freeze. You get one as a gift each day you play, and more for finishing Puzzle sets. You can hold up to 5 of each. Games where you use one don't set best times.</li><li>Stuck for good? On the Paused screen, <b>Give up and show the answers</b> reveals every remaining word (after three confirmations). That game doesn’t count toward your time, stats or achievements.</li><li>Every puzzle <b>saves automatically.</b> Tap <b>Continue</b> on the home screen to jump back in, or open <b>Saved games</b> for older puzzles. Finished puzzles are kept under <b>Options › Stats and achievements</b>.</li><li>Each player has their own games and settings. Open <b>Options › Players and backup</b> to add players or back them up.</li></ul>
 <h3><i>6</i>Make it yours</h3>
 <ul><li>Open <b>Options › Appearance and sound</b> for colors, fonts, the word list layout, hints, animations and sound.</li><li>Changed something by mistake? Use <b>Undo</b> at the top of the Appearance menu.</li></ul>
 <button id="helpGo" class="primary" type="button">Got it</button>
@@ -1127,6 +1127,29 @@ const THEMES={};
 for(const k in RAW){const seen=new Set();THEMES[k]=RAW[k].trim().split(/\s+/).map(mk).filter(w=>!seen.has(w.g)&&seen.add(w.g))}
 const SUBJECTS=[...Object.keys(RAW),'Custom'];
 const DICT={common:null,full:null};
+const dk0=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+/* ---------- seasonal and holiday packs: switch themselves on around their dates ---------- */
+/* holidays win over seasons; windows are [from, to] as month-day; Thanksgiving dates are worked out each year */
+const PACKS=[
+ {id:'newyear',name:'New Year',icon:'🎆',hol:true,win:[['12-30','12-31'],['01-01','01-03']],w:`CONFETTI FIREWORKS MIDNIGHT COUNTDOWN TOAST RESOLUTION CALENDAR PARTY CHEERS SPARKLER BALLOON STREAMER CELEBRATE JANUARY GOALS HOPE WISHES DANCE MUSIC CLOCK BELLS GLITTER NOISEMAKER HATS BUBBLES FUTURE MEMORIES FRIENDS FAMILY SPARKLE FRESH START BEGIN DREAMS PROMISE HUGS SINGING LAUGHTER TIMES SQUARE DAWN SUNRISE ANTHEM HORN DRUM FESTIVE CHAMPAGNE MASK RIBBON`},
+ {id:'valentine',name:'Valentines',icon:'💝',hol:true,win:[['02-07','02-14']],w:`HEART LOVE ROSES CARD CANDY CHOCOLATE CUPID ARROW HUG FRIEND SWEET DARLING VALENTINE RIBBON LACE PINK RED POEM ADMIRE CRUSH BOUQUET TEDDY KINDNESS CARE CUDDLE SWEETHEART LETTER ENVELOPE DOVE PETALS CANDLE DINNER DATE SMILE TREASURE BELOVED CHARM LOCKET BLUSH GIGGLE TULIP COOKIE CUPCAKE FRIENDSHIP AFFECTION HONEY DEAR`},
+ {id:'halloween',name:'Halloween',icon:'🎃',hol:true,win:[['10-20','10-31']],w:`PUMPKIN COSTUME CANDY GHOST BAT CAULDRON WITCH BROOM SPIDER COBWEB SKELETON MUMMY MONSTER LANTERN TREATS TRICK HAUNTED SPOOKY OWL MOON CAT CANDLE CAPE MASK POTION SCARECROW HAYRIDE OCTOBER SHADOW CREEPY GOBLIN ZOMBIE VAMPIRE FANGS BONES TOMBSTONE CACKLE EERIE WEREWOLF FULL_MOON JACK_O_LANTERN GOURD CORNSTALK SPELL HOWL MIDNIGHT FOG MYSTERY`},
+ {id:'thanks',name:'Thanksgiving',icon:'🦃',hol:true,win:'thanks',w:`THANKFUL GRATEFUL TURKEY FEAST HARVEST GRAVY STUFFING CRANBERRY PIE PUMPKIN POTATOES CORN SQUASH FAMILY FRIENDS TABLE GATHER PARADE NAPKIN CASSEROLE ROLLS BUTTER YAMS PECAN CORNUCOPIA APPLE CIDER ORCHARD AUTUMN LEAVES MAPLE ACORN WREATH CANDLES GOURD WHEAT BAKING OVEN DESSERT LEFTOVERS PLATTER TOGETHER SHARING THANKS DINNER WISHBONE`},
+ {id:'winterhol',name:'Winter holidays',icon:'🎄',hol:true,win:[['12-15','12-29']],w:`SNOWFLAKE COCOA MITTENS SCARF SLEIGH REINDEER CANDLE LIGHTS GARLAND WREATH TINSEL PRESENT RIBBON GIFT COOKIE GINGERBREAD SNOWMAN FIREPLACE CAROL BELLS STAR PINECONE HOLLY FROST ICICLE SLED SKATES BLANKET LANTERN FEAST FAMILY PARTY WRAPPING CHIMNEY STOCKING NUTMEG CINNAMON PEPPERMINT EGGNOG TOBOGGAN CELEBRATE MERRY JOLLY GLITTER SPARKLE ORNAMENT EVERGREEN MISTLETOE CANDY_CANE WINTER`},
+ {id:'winter',name:'Winter',icon:'❄️',win:[['01-04','03-19'],['12-01','12-14']],w:`SNOW BLIZZARD MITTENS PARKA SKATES HOCKEY SLED TOBOGGAN SNOWMAN IGLOO ICICLE FROST CHILL COCOA FIREPLACE BLANKET QUILT SOUP PENGUIN OWL PINE SKI SNOWBOARD BOOTS TOQUE SCARF FLURRY CRYSTAL SNOWFLAKE FROZEN SHOVEL SLUSH WOOL SWEATER HIBERNATE POLAR ARCTIC TUNDRA AURORA SLEET CHIMNEY CABIN LODGE MOOSE FOX CARDINAL EVERGREEN CHALET SNOWSHOE`},
+ {id:'spring',name:'Spring',icon:'🌷',win:[['03-20','06-20']],w:`BLOSSOM TULIP DAFFODIL BUD SPROUT SEEDS RAIN PUDDLE UMBRELLA RAINBOW ROBIN NEST EGGS BUNNY LAMB DUCKLING BUTTERFLY BREEZE GARDEN MEADOW CLOVER DAISY LILAC PICNIC KITE BLOOM GREEN SUNSHINE SHOWERS CHICK WORM BEE HONEY CATERPILLAR PETALS BLUEBELL CROCUS IRIS GROW BASKET BONNET BIRDSONG POLLEN DEW FOAL TADPOLE FROG MUD PLANTING ORCHARD`},
+ {id:'summer',name:'Summer',icon:'☀️',win:[['06-21','09-21']],w:`BEACH SAND WAVES OCEAN SUNSCREEN SANDALS SHELLS SURF SWIM POOL ICE_CREAM LEMONADE WATERMELON PICNIC CAMPING TENT CAMPFIRE HIKE CANOE KAYAK FIREFLY VACATION SUNHAT SUNGLASSES BARBECUE POPSICLE TOWEL BUCKET SHOVEL CRAB SEAGULL LIGHTHOUSE ISLAND BREEZE SUNSET DOCK LAKE FISHING SAILBOAT SNORKEL FLIPFLOPS HAMMOCK SANDCASTLE TIDE STARFISH COOLER FESTIVAL SPRINKLER`},
+ {id:'autumn',name:'Autumn',icon:'🍂',win:[['09-22','11-30']],w:`LEAVES MAPLE ACORN SQUIRREL HARVEST APPLE CIDER SWEATER SCARF PUMPKIN GOURD HAYRIDE ORCHARD RAKE CRISP CHESTNUT OWL CORN WHEAT BARN SCARECROW COZY BOOTS MUSHROOM FOG CRANBERRY PIE PINECONE OAK AMBER RUSSET GOLDEN BREEZE FLANNEL HAYSTACK MIGRATE GEESE BONFIRE CINNAMON NUTMEG PEAR PLAID CARDIGAN TWIG WALNUT HARVEST_MOON PIE_CRUST`}];
+/* Canadian Thanksgiving: second Monday of October; American: fourth Thursday of November; the pack shows for the few days around each */
+function thanksDays(y){const nth=(m,wd,n)=>{const d=new Date(y,m,1);const off=(wd-d.getDay()+7)%7;return new Date(y,m,1+off+7*(n-1))};const out=[];
+  for(const [d,b,a] of [[nth(9,1,2),3,1],[nth(10,4,4),4,1]])for(let i=-b;i<=a;i++){const x=new Date(d);x.setDate(x.getDate()+i);out.push(dk0(x))}return out}
+function packFor(k){const md=k.slice(5),y=+k.slice(0,4);const inWin=p=>p.win==='thanks'?thanksDays(y).includes(k):p.win.some(([a,b])=>md>=a&&md<=b);
+  return PACKS.find(p=>p.hol&&inWin(p))||PACKS.find(p=>!p.hol&&inWin(p))||null}
+for(const p of PACKS){const seen=new Set();THEMES[p.name]=p.w.trim().split(/\s+/).map(mk).filter(w=>!seen.has(w.g)&&seen.add(w.g))}
+const PACK_NOW=packFor(dk0()); /* today's pack joins the subjects (Quick play, sets, custom games) */
+if(PACK_NOW)SUBJECTS.unshift(PACK_NOW.name);
+const BASE_SUBJECTS=Object.keys(RAW).sort();
+
 
 /* ---------- looks ---------- */
 const PRESETS={
@@ -1307,7 +1330,7 @@ function syncSetup(){
   $$('.bigWarn').forEach(el=>{el.hidden=!big;if(big)el.innerHTML=`<b>Marathon puzzle:</b> about ${(setup.size*setup.size).toLocaleString()} letters with only ${wd} hidden. Expect a long search, maybe several sittings. Your progress saves on its own, so you can leave and come back any time.`});
   savePrefs();
 }
-const SUBJ_ICON={Animals:'🐾',Food:'🍎',Nature:'🌿',Space:'🚀',Sports:'⚽',Music:'🎵',Countries:'🌍',Science:'🔬',Colors:'🎨',Jobs:'💼',Home:'🏠',Custom:'✏️'};
+const SUBJ_ICON={...Object.fromEntries(PACKS.map(p=>[p.name,p.icon])),Animals:'🐾',Food:'🍎',Nature:'🌿',Space:'🚀',Sports:'⚽',Music:'🎵',Countries:'🌍',Science:'🔬',Colors:'🎨',Jobs:'💼',Home:'🏠',Custom:'✏️'};
 $('#themes').innerHTML=SUBJECTS.map(t=>`<button data-t="${t}" aria-pressed="false"><span class="si" aria-hidden="true">${SUBJ_ICON[t]||'•'}</span><b>${t==='Custom'?'Your own words':t}</b><small>${THEMES[t]?THEMES[t].length+' words':'Type a list'}</small></button>`).join('');
 $('#themes').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setup.src='subject';setup.theme=b.dataset.t;syncSetup();if(b.dataset.t==='Custom')setTimeout(()=>$('#custom').focus(),50)}});
 $('#dictSizes').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setup.src='dict';setup.dict=b.dataset.d;syncSetup()}});
@@ -2394,8 +2417,9 @@ const todayKey=()=>{const d=new Date();d.setDate(d.getDate()+dailyOffset);return
 /* a tiny seeded random generator (mulberry32) so the same date always makes the same puzzle */
 function seeded(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}
   let a=h>>>0;return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
-function dailySt(k){const W=DAILY_WEEK[dayOf(k).getDay()],r=seeded('gigagrid-daily-'+k),subs=SUBJECTS.filter(t=>t!=='Custom'&&THEMES[t]).sort();
-  return {...setup,mode:'classic',src:'subject',theme:subs[Math.floor(r()*subs.length)],ui:'simple',size:W.n,count:W.c,minLen:3,maxLen:Math.min(W.n,10),diag:W.diag,back:W.back,tricky:false,hints:true,hintMode:'letter',allCopies:W.sh>0,shieldWords:W.sh,penalty:0,bonus:0,extra:0}}
+function dailyPack(k){const p=packFor(k),wd=dayOf(k).getDay();return p&&(p.hol||wd===0||wd===6)?p:null}
+function dailySt(k){const W=DAILY_WEEK[dayOf(k).getDay()],r=seeded('gigagrid-daily-'+k),subs=BASE_SUBJECTS,pk=dailyPack(k);const pick=subs[Math.floor(r()*subs.length)];
+  return {...setup,mode:'classic',src:'subject',theme:pk?pk.name:pick,ui:'simple',size:W.n,count:W.c,minLen:3,maxLen:Math.min(W.n,10),diag:W.diag,back:W.back,tricky:false,hints:true,hintMode:'letter',allCopies:W.sh>0,shieldWords:W.sh,penalty:0,bonus:0,extra:0}}
 function buildDaily(k){const st=dailySt(k),old=Math.random;Math.random=seeded('gigagrid-grid-'+k);let g;try{g=generate(st)}finally{Math.random=old}return g}
 function playDaily(k){k=k||todayKey();const rec=STATS.daily[k];
   if(rec&&rec.gid&&SAVES.some(x=>x.id===rec.gid)){openSave(rec.gid);return}
@@ -2413,9 +2437,9 @@ async function shareDaily(k){const t=shareText(k);const CP=window.Capacitor&&win
 let calMonth=null;
 function renderDaily(){const k=todayKey(),W=DAILY_WEEK[dayOf(k).getDay()],r=STATS.daily[k]||{},st=dailySt(k);
   const status=r.done?(r.pf?'✨ Solved perfectly':'✓ Solved'):r.gu?'👀 You peeked at the answers':r.gid?'In progress':'Not started';
-  $('#dToday').innerHTML=`<h3>${DAY_NAMES[dayOf(k).getDay()]}, ${dayOf(k).toLocaleDateString(undefined,{month:'long',day:'numeric'})}</h3><p>${W.n}×${W.n} · ${W.c} words · ${esc(st.theme)}${W.sh?` · ${W.sh} shield${W.sh>1?'s':''}`:''}</p><p>${status}</p>
+  $('#dToday').innerHTML=`<h3>${DAY_NAMES[dayOf(k).getDay()]}, ${dayOf(k).toLocaleDateString(undefined,{month:'long',day:'numeric'})}</h3><p>${dailyPack(k)?dailyPack(k).icon+' ':''}${W.n}×${W.n} · ${W.c} words · ${esc(st.theme)}${W.sh?` · ${W.sh} shield${W.sh>1?'s':''}`:''}</p><p>${status}</p>
   <div class="row2">${r.done||r.gu?`<button class="primary" type="button" id="dShare">Share result</button><button class="ghost" type="button" id="dLook">Look at it</button>`:`<button class="primary" type="button" id="dPlay">${r.gid?'Continue':'Play'}</button>`}</div>
-  ${isTester()?`<div class="row2"><button class="ghost" type="button" id="dBack">🧪 Day before</button><button class="ghost" type="button" id="dFwd">🧪 Day after</button></div>`:''}`;
+  ${isTester()?`<div class="row2"><button class="ghost" type="button" id="dBack">🧪 Day before</button><button class="ghost" type="button" id="dFwd">🧪 Day after</button></div><div class="row2"><button class="ghost" type="button" id="dBackM">🧪 Month before</button><button class="ghost" type="button" id="dFwdM">🧪 Month after</button></div>`:''}`;
   const m=calMonth||dayOf(k);calMonth=new Date(m.getFullYear(),m.getMonth(),1);
   $('#dMonth').textContent=calMonth.toLocaleDateString(undefined,{month:'long',year:'numeric'});
   const first=calMonth.getDay(),days=new Date(calMonth.getFullYear(),calMonth.getMonth()+1,0).getDate();let h=['S','M','T','W','T','F','S'].map(x=>`<i>${x}</i>`).join('');let solved=0;
@@ -2426,12 +2450,13 @@ function renderDaily(){const k=todayKey(),W=DAILY_WEEK[dayOf(k).getDay()],r=STAT
   $('#dPrev').disabled=calMonth<=dayOf(dailyFirst);$('#dNext').disabled=calMonth.getFullYear()===dayOf(k).getFullYear()&&calMonth.getMonth()>=dayOf(k).getMonth();
 }
 function updDailyBtn(){if(!$('#navDailyT')||!META)return;const k=todayKey(),W=DAILY_WEEK[dayOf(k).getDay()],r=STATS.daily[k]||{};
-  $('#navDailyT').textContent=r.done?'Puzzle of the day ✓':'Puzzle of the day';$('#navDailyS').textContent=`${DAY_NAMES[dayOf(k).getDay()]} · ${W.n}×${W.n}${r.done?' · solved, see you tomorrow':r.gid?' · in progress':''}`}
+  $('#navDailyT').textContent=r.done?'Puzzle of the day ✓':'Puzzle of the day';$('#navDailyS').textContent=`${DAY_NAMES[dayOf(k).getDay()]} · ${W.n}×${W.n}${dailyPack(k)?` · ${dailyPack(k).icon} ${dailyPack(k).name}`:''}${r.done?' · solved, see you tomorrow':r.gid?' · in progress':''}`}
 $('#navDaily').onclick=()=>{calMonth=null;showPage('pgDaily')};
 $('#pgDaily').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=todayKey();
   if(b.id==='dPlay')playDaily(k);else if(b.id==='dShare')shareDaily(k);else if(b.id==='dLook')playDaily(k);
   else if(b.id==='dPrev'){calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()-1,1);renderDaily()}else if(b.id==='dNext'){calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+1,1);renderDaily()}
   else if(b.id==='dBack'){dailyOffset--;calMonth=null;renderDaily();updDailyBtn()}else if(b.id==='dFwd'){dailyOffset++;calMonth=null;renderDaily();updDailyBtn()}
+  else if(b.id==='dBackM'||b.id==='dFwdM'){dailyOffset+=b.id==='dFwdM'?30:-30;calMonth=null;renderDaily();updDailyBtn()}
   else if(b.dataset.k){const v=STATS.daily[b.dataset.k];if(v&&v.gid)playDaily(b.dataset.k)}});
 /* ---------- puzzle sets: a ladder of quick games, each a little bigger and harder ---------- */
 const SETS=[
@@ -2493,7 +2518,8 @@ function setResult(ok){
 }
 function quickPlay(){
   const pool=SUBJECTS.filter(t=>t!=='Custom'&&THEMES[t]);
-  const st={...setup,mode:'classic',src:'subject',theme:pool[Math.floor(Math.random()*pool.length)],ui:'simple',level:2+Math.floor(Math.random()*2),allCopies:DEMO,minLen:3,penalty:0,bonus:0};
+  const th=PACK_NOW&&Math.random()<(PACK_NOW.hol?.4:.25)?PACK_NOW.name:pool[Math.floor(Math.random()*pool.length)];
+  const st={...setup,mode:'classic',src:'subject',theme:th,ui:'simple',level:2+Math.floor(Math.random()*2),allCopies:DEMO,minLen:3,penalty:0,bonus:0};
   if(DEMO)st.shieldWords=3;
   applyLevel(st);newGame(st,{quick:true});
 }
