@@ -978,7 +978,7 @@ summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px}
 <h3><i>4</i>Shields</h3>
 <ul><li>With <b>Find every copy</b> on, words hidden in more than one place show a shield with the number of copies left.</li><li>Find every copy to break the shield and cross the word off.</li><li><b>Shield Frenzy</b> mode hides every word the same number of times, all behind shields, with tricky filler to camouflage them.</li></ul>
 <h3><i>5</i>Saving and players</h3>
-<ul><li>Tap the <b>word count</b> at the top (with the pause sign) to pause. The puzzle is hidden until you tap Resume, and the game also pauses by itself when you leave the app.</li><li><b>Puzzle sets</b> are a ladder of quick games: each starts at 5×5, you play 3 games per tier, and every tier's grid jumps a little more than the last (5, 6, 8, 11, 15…), with more words and shields. Choose Coffee Break (3 tiers) up to the Gigagrid Epic (15 tiers, ending at 110×110). Your place is saved, and giving up starts the climb over.</li><li><b>Power-ups</b> (the round ✨ button in a game): Lantern glows softly where a few hidden words are, Spotlight flashes their first letters, Shield breaker finds a copy of a shielded word, and Freeze stops the timer for 60 seconds. Lantern and Spotlight last a few seconds and work on what's on your screen. You get one as a gift each day you play, and more for finishing Puzzle sets. You can hold up to 5 of each. Games where you use one don't set best times.</li><li>Stuck for good? On the Paused screen, <b>Give up and show the answers</b> reveals every remaining word (after three confirmations). That game doesn’t count toward your time, stats or achievements.</li><li>Every puzzle <b>saves automatically.</b> Tap <b>Continue</b> on the home screen to jump back in, or open <b>Saved games</b> for older puzzles. Finished puzzles are kept under <b>Options › Stats and achievements</b>.</li><li>Each player has their own games and settings. Open <b>Options › Players and backup</b> to add players or back them up.</li></ul>
+<ul><li>Tap the <b>word count</b> at the top (with the pause sign) to pause. The puzzle is hidden until you tap Resume, and the game also pauses by itself when you leave the app.</li><li><b>Puzzle sets</b> are a ladder of quick games: each starts at 5×5, you play 3 games per tier, and every tier's grid jumps a little more than the last (5, 6, 8, 11, 15…), with more words and shields. Choose Coffee Break (3 tiers) up to the Gigagrid Epic (15 tiers, ending at 110×110). Your place is saved, and giving up starts the climb over.</li><li><b>Power-ups</b> (the round ✨ button in a game): Lantern glows softly where a few hidden words are, Spotlight flashes their first letters, Shield breaker finds a copy of a shielded word, and Freeze stops the timer for a while. Lantern and Spotlight last a few seconds and work on what's on your screen. Bigger puzzles get stronger power-ups: more words lit, for longer, more shields broken and a longer freeze. You get one as a gift each day you play, and more for finishing Puzzle sets. You can hold up to 5 of each. Games where you use one don't set best times.</li><li>Stuck for good? On the Paused screen, <b>Give up and show the answers</b> reveals every remaining word (after three confirmations). That game doesn’t count toward your time, stats or achievements.</li><li>Every puzzle <b>saves automatically.</b> Tap <b>Continue</b> on the home screen to jump back in, or open <b>Saved games</b> for older puzzles. Finished puzzles are kept under <b>Options › Stats and achievements</b>.</li><li>Each player has their own games and settings. Open <b>Options › Players and backup</b> to add players or back them up.</li></ul>
 <h3><i>6</i>Make it yours</h3>
 <ul><li>Open <b>Options › Appearance and sound</b> for colors, fonts, the word list layout, hints, animations and sound.</li><li>Changed something by mistake? Use <b>Undo</b> at the top of the Appearance menu.</li></ul>
 <button id="helpGo" class="primary" type="button">Got it</button>
@@ -2189,8 +2189,8 @@ function showReady(){closePwTray();$('#pw').hidden=true;
 /* ---------- power-ups ---------- */
 const PW={lantern:{n:'Lantern',i:'🏮',d:'Dims the puzzle and glows softly where a few hidden words are, for a moment'},
   spot:{n:'Spotlight',i:'🔦',d:'Flashes the first letter of the hidden words on your screen, briefly'},
-  shield:{n:'Shield breaker',i:'🔨',d:'Finds one copy of a shielded word for you'},
-  freeze:{n:'Freeze',i:'❄️',d:'Stops the timer for 60 seconds'}};
+  shield:{n:'Shield breaker',i:'🔨',d:'Finds a copy of a shielded word for you (more on big grids)'},
+  freeze:{n:'Freeze',i:'❄️',d:'Stops the timer for a while (longer on big grids)'}};
 /* tester profile: a player named "Gigatester" always has full power-ups and a button to finish a game instantly, for trying rewards quickly */
 const isTester=()=>{try{return !!prof()&&prof().name.trim().toLowerCase()==='gigatester'}catch(e){return false}};
 function testerFill(){if(!isTester())return;for(const k of PW_KINDS)STATS.pw[k]=PW_CAP;saveStats();updPw()}
@@ -2216,6 +2216,9 @@ $('#pwBtn').onclick=e=>{e.stopPropagation();const t=$('#pwTray');if(!t.hidden){c
   if(!pwTotal()){toast('No power-ups yet. You get one as a gift each day you play, and more for finishing Puzzle sets.',4000);return}
   renderPwTray();t.hidden=false;$('#pwBtn').setAttribute('aria-expanded','true')};
 $('#pwTray').addEventListener('click',e=>{const b=e.target.closest('.pwb');if(!b||b.disabled)return;usePw(b.dataset.pw)});
+/* power-ups grow with the puzzle: bigger grids light more words, for longer, break more shields and freeze the clock longer */
+function pwScale(){const N=Math.max(G.nx,G.ny),step=N<=10?0:N<=20?1:N<=40?2:N<=80?3:4;
+  return {lantern:1+step,spot:2+step*2,lDur:4500+step*500,sDur:3500+step*400,shields:N>=100?3:N>=50?2:1,freeze:[60,75,90,120,180][step]}}
 let pwFx=null; /* {kind, t0, dur, spots:[[x,y,r]] (screen px), letters:[[cx,cy]]} */
 function viewCells(){return {x0:-view.ox/view.s/C,y0:-view.oy/view.s/C,x1:(W-view.ox)/view.s/C,y1:(H-BOT-view.oy)/view.s/C}}
 function unfoundSpots(){const out=[];for(const w of G.words){if(w.f)continue;const L=w.g.length;
@@ -2223,18 +2226,19 @@ function unfoundSpots(){const out=[];for(const w of G.words){if(w.f)continue;con
 function inView(o,v){for(let i=0;i<o.L;i++){const x=o.x+o.dx*i+.5,y=o.y+o.dy*i+.5;if(x>=v.x0&&x<=v.x1&&y>=v.y0&&y<=v.y1)return true}return false}
 function usePw(k){if(!G||G.done||!(STATS.pw[k]>0))return;const v=viewCells(),all=unfoundSpots();
   if(k==='shield'){const c=all.filter(o=>o.w.all&&o.w.all.length>1);if(!c.length){toast('No shields left to break in this puzzle');return}
-    const vis=c.filter(o=>inView(o,v)),o=(vis.length?vis:c)[rand((vis.length?vis:c).length)];
-    spend(k);closePwTray();commit({x:o.x,y:o.y,dx:o.dx,dy:o.dy,len:o.L-1});req();return}
-  if(k==='freeze'){spend(k);closePwTray();tickClock();G.freezeUntil=G.elapsed+0;G.freezeLeft=60;toast('❄️ The timer is frozen for 60 seconds');topTime();return}
+    const vis=c.filter(o=>inView(o,v)),from=shuffle((vis.length?vis:c).slice()),n=pwScale().shields;
+    spend(k);closePwTray();for(const o of from.slice(0,n))commit({x:o.x,y:o.y,dx:o.dx,dy:o.dy,len:o.L-1});req();return}
+  if(k==='freeze'){const f=pwScale().freeze;spend(k);closePwTray();tickClock();G.freezeLeft=(G.freezeLeft||0)+f;toast(`❄️ The timer is frozen for ${f>=120?f/60+' minutes':f+' seconds'}`);topTime();return}
   if(!all.length)return;
   let pick=all.filter(o=>inView(o,v));const cx=(v.x0+v.x1)/2,cy=(v.y0+v.y1)/2;
   if(!pick.length)pick=[all.slice().sort((a,b)=>Math.hypot(a.x-cx,a.y-cy)-Math.hypot(b.x-cx,b.y-cy))[0]];
   spend(k);closePwTray();
   const scr=(x,y)=>[view.ox+(x*C+C/2)*view.s,view.oy+(y*C+C/2)*view.s],cell=C*view.s;
-  if(k==='lantern'){pick=shuffle(pick).slice(0,3);
+  const sc=pwScale();
+  if(k==='lantern'){pick=shuffle(pick).slice(0,sc.lantern);
     /* a soft glow over the area of each word, nudged off-centre so it hints at a place, not a line */
-    pwFx={kind:k,t0:performance.now(),dur:4500,spots:pick.map(o=>{const m=(o.L-1)/2,[sx,sy]=scr(o.x+o.dx*m+(Math.random()-.5)*1.2,o.y+o.dy*m+(Math.random()-.5)*1.2);return [sx,sy,cell*(o.L*.5+1.3)]})}}
-  else{pick=shuffle(pick).slice(0,8);pwFx={kind:k,t0:performance.now(),dur:3500,letters:pick.map(o=>[o.x,o.y])}}
+    pwFx={kind:k,t0:performance.now(),dur:sc.lDur,spots:pick.map(o=>{const m=(o.L-1)/2,[sx,sy]=scr(o.x+o.dx*m+(Math.random()-.5)*1.2,o.y+o.dy*m+(Math.random()-.5)*1.2);return [sx,sy,cell*(o.L*.5+1.3)]})}}
+  else{pick=shuffle(pick).slice(0,sc.spot);pwFx={kind:k,t0:performance.now(),dur:sc.sDur,letters:pick.map(o=>[o.x,o.y])}}
   req();
 }
 function spend(k){STATS.pw[k]--;if(isTester())STATS.pw[k]=PW_CAP;if(!STATS.pwKinds.includes(k))STATS.pwKinds.push(k);G.pwUsed=(G.pwUsed||0)+1;saveStats();saveGame();updPw();checkAch()}
@@ -2249,7 +2253,7 @@ function drawPwFx(ctx){if(!pwFx)return false;const k=(performance.now()-pwFx.t0)
     for(const [x,y] of pwFx.letters){ctx.fillStyle='rgba(255,214,10,.35)';ctx.beginPath();ctx.arc(x*C+C/2,y*C+C/2,C*.5,0,7);ctx.fill();ring(ctx,x,y,C*.5,'#ffd60a',view)}
     ctx.globalAlpha=1}
   ctx.setTransform(dpr,0,0,dpr,0,0);return true}
-function startPlay(){if($('#ready').hidden)return;$('#ready').hidden=true;setTimeout(updPw,0);
+function startPlay(){if($('#ready').hidden)return;$('#ready').hidden=true;testerFill();setTimeout(updPw,0);
   if(G.setup.allCopies&&G.words.some(w=>Array.isArray(w.all)&&w.all.length>1)&&!store.get('ws.shieldTip',false)){store.set('ws.shieldTip',true);setTimeout(()=>toast('🛡 Words with a shield are hidden more than once. Find every copy to cross them off.',5500),400)}markPlayedToday();startTimer();req()}
 $('#rdyGo').onclick=startPlay;
 /* give up: three confirmations, then every remaining word is shown (paler, with dashed list chips). No time, best time,
