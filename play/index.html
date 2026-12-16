@@ -464,8 +464,12 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 .stat span{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #wrap{flex:1;position:relative;overflow:hidden}
 /* power-ups: one round button in the corner of the puzzle; tap it for the round power-up buttons */
+/* the ✨ button sits in the word list's header, off the puzzle; its tray opens over the puzzle's corner only while open */
+#dhRow{display:flex;align-items:center;flex:none;gap:6px;padding:4px 14px 0 0}#dhRow #dh{flex:1;min-width:0}
 #pw{position:absolute;right:12px;bottom:12px;z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
 #pw[hidden],#pwTray[hidden]{display:none}
+#pwBtn{width:42px!important;height:42px!important;font-size:20px!important;flex:0 0 auto;box-shadow:none!important}
+#pwBtn[hidden]{display:none}
 #pwBtn,.pwb{position:relative;width:52px;height:52px;border-radius:50%;border:2px solid var(--ink);background:var(--card);color:var(--ink);display:grid;place-items:center;font-size:24px;line-height:1;box-shadow:0 4px 14px rgb(0 0 0/.3);padding:0}
 #pwBtn[aria-expanded=true]{background:#ffd60a;color:#0a0a0a;border-color:#0a0a0a}
 #pwBtn b,.pwb b{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#e11d48;color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;border:2px solid var(--surf)}
@@ -566,7 +570,7 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 <button id="lookBtn2" class="ib" aria-label="Change appearance" title="Change appearance"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c1.2 0 1.8-.8 1.8-1.7 0-.9-.7-1.3-.7-2.2 0-1 .8-1.6 1.8-1.6H17a4 4 0 004-4c0-4.7-4-8.5-9-8.5z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button>
 </header>
 <div id="main">
-<div id="wrap"><div id="pw" hidden><div id="pwTray" hidden></div><button id="pwBtn" type="button" aria-label="Power-ups" aria-expanded="false"><span class="pwi">✨</span><b id="pwN"></b></button></div><canvas id="cv" aria-label="Word search grid"></canvas><canvas id="mini" aria-label="Mini-map: tap to jump there"></canvas></div>
+<div id="wrap"><div id="pw" hidden><div id="pwTray" hidden></div></div><canvas id="cv" aria-label="Word search grid"></canvas><canvas id="mini" aria-label="Mini-map: tap to jump there"></canvas></div>
 <div id="ready" hidden role="dialog" aria-modal="true" aria-labelledby="rdyT">
 <div class="rdc">
 <h2 id="rdyT">Ready?</h2>
@@ -580,7 +584,7 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 </div>
 </div>
 <div id="drawer">
-<button id="dh" aria-expanded="false">Words <span id="cnt">0/0</span> <i>▴</i></button>
+<div id="dhRow"><button id="dh" aria-expanded="false">Words <span id="cnt">0/0</span> <i>▴</i></button><button id="pwBtn" type="button" aria-label="Power-ups" aria-expanded="false" hidden><span class="pwi">✨</span><b id="pwN"></b></button></div>
 <div id="dbody">
 <div class="dtools"><input id="q" type="search" placeholder="Search the list" aria-label="Search the word list"><label><input type="checkbox" id="hideF">Hide found</label></div>
 <div id="chips"></div>
@@ -2192,7 +2196,7 @@ document.addEventListener('visibilitychange',()=>{
   const ms=awayMs();if(hiddenAt&&ms&&Date.now()-hiddenAt>ms&&META&&META.profiles.length>1&&!freshStart()&&$('#files').hidden&&$('#welcome').hidden)toPlayerSelect();hiddenAt=0;
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden){saveGame();if(G&&!G.done&&!$('#game').hidden){showReady();try{render()}catch(e){}}}});
-function showReady(){closePwTray();$('#pw').hidden=true;
+function showReady(){closePwTray();$('#pw').hidden=true,$('#pwBtn').hidden=true;
   tickClock();
   if(!G||G.done){$('#ready').hidden=true;return}
   const f=G.words.reduce((a,w)=>a+(w.f?1:0),0),n=G.words.length;
@@ -2224,7 +2228,7 @@ const pwList=got=>{const c={};got.forEach(k=>c[k]=(c[k]||0)+1);return Object.key
 function dailyGift(){if(!META||!STATS)return;const k=dayKey();if(STATS.giftDay===k)return;STATS.giftDay=k;const got=grantPw(1);saveStats();
   if(got.length)toast(`🎁 Daily gift: ${pwList(got)}. Find your power-ups in the ✨ button during a game.`,4500)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){setTimeout(dailyGift,800);updDailyBtn()}});
-function updPw(){const box=$('#pw');if(!box)return;const on=G&&!G.done&&!$('#game').hidden&&$('#ready').hidden&&$('#viewBar').hidden;box.hidden=!on;if(!on){closePwTray();return}
+function updPw(){const box=$('#pw');if(!box)return;const on=G&&!G.done&&!$('#game').hidden&&$('#ready').hidden&&$('#viewBar').hidden;box.hidden=!on;$('#pwBtn').hidden=!on;if(!on){closePwTray();return}
   const n=pwTotal();$('#pwN').textContent=n?n:'';if(!$('#pwTray').hidden)renderPwTray()}
 const shieldLeft=()=>G&&G.words.some(w=>!w.f&&w.all&&w.all.length>1&&w.hit.length<w.all.length);
 function renderPwTray(){$('#pwTray').innerHTML=PW_KINDS.filter(pwUsable).map(k=>{const n=STATS.pw[k]||0,off=!n||(k==='shield'&&!shieldLeft());
@@ -2296,7 +2300,7 @@ function setCard(sr){
     a.firstChild.textContent='Choose another set';$('#againSub').textContent=`${(STATS.setsDone||0).toLocaleString()} set${STATS.setsDone===1?'':'s'} completed`}
   else if(sr.ended){a.firstChild.textContent=`Try ${d.name} again`;$('#againSub').textContent='Start over at 5×5'}
 }
-function revealAll(){$('#pw').hidden=true;
+function revealAll(){$('#pw').hidden=true,$('#pwBtn').hidden=true;
   tickClock();clearInterval(timer);clockLast=0;
   for(const w of G.words){if(w.f)continue;w.rv=1;if(w.all){w.rvc=w.all.map((_,ci)=>ci).filter(ci=>!w.hit.includes(ci));w.hit=w.all.map((_,ci)=>ci)}w.f=1}
   if(G.daily)dailyDone(false,true);const sr=G.set?setResult(false):null;G.gaveUp=true;G.done=true;saveGame();
@@ -2337,8 +2341,8 @@ function enterGame(){
   if(!store.get('ws.seenHelp',false))setTimeout(openHelp,600);
   if(matchMedia('(pointer:fine)').matches&&store.get('ws.seenHelp',false)&&!store.get('ws.mouseTip',false)){store.set('ws.mouseTip',true);setTimeout(()=>toast('Mouse: drag letters to select. Wheel zooms. Shift-drag, Space-drag or right-drag moves.',5000),400)}
 }
-function goHome(o){if($('#pw'))$('#pw').hidden=true;pwFx=null;const quiet=!!(o&&o.quiet),wasOn=G&&!G.done&&!$('#game').hidden;$('#viewBar').hidden=true;$('#game').classList.remove('viewing');$('#selPop').hidden=true;tickClock();saveGame();clearInterval(timer);clockLast=0;if(wasOn&&!quiet)setTimeout(()=>toast('Game saved. Tap Continue to keep playing.',3000),50);$('#game').hidden=true;$('#win').hidden=true;$('#home').hidden=false;showPage('pgHome',{back:true});renderSaves();requestAnimationFrame(drawPreviews)}
-function win(){$('#pw').hidden=true;closePwTray();
+function goHome(o){if($('#pw'))$('#pw').hidden=true,$('#pwBtn').hidden=true;pwFx=null;const quiet=!!(o&&o.quiet),wasOn=G&&!G.done&&!$('#game').hidden;$('#viewBar').hidden=true;$('#game').classList.remove('viewing');$('#selPop').hidden=true;tickClock();saveGame();clearInterval(timer);clockLast=0;if(wasOn&&!quiet)setTimeout(()=>toast('Game saved. Tap Continue to keep playing.',3000),50);$('#game').hidden=true;$('#win').hidden=true;$('#home').hidden=false;showPage('pgHome',{back:true});renderSaves();requestAnimationFrame(drawPreviews)}
+function win(){$('#pw').hidden=true,$('#pwBtn').hidden=true;closePwTray();
   $('#winH').textContent=look.fxStyle==='pixel'?'STAGE CLEAR!':'All found!';
   setTimeout(()=>setCard(),0);
   tickClock();applyBonus();G.done=true;$('#againSub').textContent=G.quick?'Another quick game, new subject':'New puzzle, same settings';saveGame();
@@ -2494,7 +2498,7 @@ $('#again').onclick=()=>{if(G&&G.daily){shareDaily(G.daily);return}$('#win').hid
   if(G&&G.quick){goHome();quickPlay();return}Object.assign(setup,G.setup);syncSetup();goHome();newGame(setup)};
 $('#winHome').onclick=goHome;
 /* after finishing or giving up: close the card to look over the puzzle (zoom and pan freely), then bring the choices back */
-$('#winView').onclick=()=>{$('#pw').hidden=true;$('#win').hidden=true;$('#viewBar').hidden=false;$('#game').classList.add('viewing');fit();req()};
+$('#winView').onclick=()=>{$('#pw').hidden=true,$('#pwBtn').hidden=true;$('#win').hidden=true;$('#viewBar').hidden=false;$('#game').classList.add('viewing');fit();req()};
 $('#viewBar').onclick=()=>{$('#viewBar').hidden=true;$('#game').classList.remove('viewing');$('#win').hidden=false};
 
 /* ---------- storage: players and saved games (all on this device) ---------- */
