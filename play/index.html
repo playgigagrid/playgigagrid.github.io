@@ -2032,6 +2032,7 @@ function enterGame(){
   renderChips();updateMeta();
   requestAnimationFrame(()=>{resize();fit();buildSnap();req()});
   showReady();startTimer();setCursor();
+  setTimeout(()=>hsync(),0);
   if(!store.get('ws.seenHelp',false))setTimeout(openHelp,600);
   if(matchMedia('(pointer:fine)').matches&&store.get('ws.seenHelp',false)&&!store.get('ws.mouseTip',false)){store.set('ws.mouseTip',true);setTimeout(()=>toast('Mouse: drag letters to select. Wheel zooms. Shift-drag, Space-drag or right-drag moves.',5000),400)}
 }
@@ -2889,11 +2890,23 @@ function appBack(){
     return true;
 }
 /* in a browser: keep one extra history step, so Back moves around inside the game instead of leaving the site; at the main menu, Back leaves as usual */
+/* Chrome skips history steps that weren't made by a tap, so one step is added for each tap that opens something deeper,
+   and taps that go back up (the game's own Back buttons) remove theirs */
+var hsync=()=>{};
+const appLevel=()=>{const open=['askDlg','presetDlg','cpick','help','sheet','players','win','tour'].filter(id=>{const e=$('#'+id);return e&&!e.hidden}).length+(!$('#files').hidden&&!filesLaunch?1:0)+(!$('#welcome').hidden?1:0);
+  return open+(!$('#game').hidden?1:pageDepth(curPage))};
 if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())){
-  try{history.replaceState({gg:0},'');history.pushState({gg:1},'')}catch(e){}
+  const depth=()=>(history.state&&history.state.gg)|0;let skipPop=0;
+  try{if(!history.state||typeof history.state.gg!=='number')history.replaceState({gg:0},'')}catch(e){}
+  let lvl=null;
+  hsync=()=>{if(lvl===null)return;const L=appLevel(),d=L-lvl;lvl=L;
+    try{if(d>0)for(let k=0;k<d;k++)history.pushState({gg:depth()+1},'');
+      else if(d<0){const n=Math.min(-d,depth());if(n){skipPop++;history.go(-n)}}}catch(e){}};
+  document.addEventListener('click',e=>{if(!e.isTrusted)return;if(lvl===null)lvl=appLevel();setTimeout(hsync,0)},true);
   addEventListener('popstate',()=>{
-    if(appBack()){try{history.pushState({gg:1},'')}catch(e){}}
-    else{saveGame();history.back()}
+    if(skipPop){skipPop--;return}
+    const ok=appBack();if(lvl!==null)lvl=appLevel();
+    if(!ok){saveGame();try{history.go(-(depth()+1))}catch(e){}}
   });
 }
 }
