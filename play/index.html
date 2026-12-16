@@ -243,7 +243,8 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 </div>
 <nav class="nav" aria-label="Main menu">
 <button id="navQuick" class="nb big" style="--ac:var(--c-quick)" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span><span class="tx"><b>Quick play</b><span>A random subject at an easy size, right away</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-<div id="demoNote" class="demoNote" hidden><b>Free demo</b><span>Enjoy Quick play here for free. The full game, with custom games, Shield Frenzy, challenges, presets and the giant 200×200 Gigagrid, is coming soon to Google Play.</span></div>
+<button id="navBig" class="nb" style="--ac:var(--c-new)" type="button" hidden><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/></svg></span><span class="tx"><b>Try a bigger grid</b><span>Up to 50×50, with shields. Pick the size and subject</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+<div id="demoNote" class="demoNote" hidden><b>Free demo</b><span>Enjoy Quick play and bigger grids up to 50×50 here for free. The full game, with custom games, Shield Frenzy, challenges, presets and the giant 200×200 Gigagrid, is coming soon to Google Play.</span></div>
 <button id="navNew" class="nb" style="--ac:var(--c-new)" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="tx"><b>New custom game</b><span>Choose the mode, words and difficulty</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
 <button id="navPresets" class="nb" style="--ac:var(--c-new)" type="button" hidden><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></span><span class="tx"><b>My presets <output id="navPresetsN"></output></b><span>Your saved setups, one tap to play</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
 <button id="navMore" class="nb" style="--ac:var(--c-more)" type="button"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M21.5 12h-3M5.5 12h-3M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1M18.7 18.7l-2.1-2.1M7.4 7.4L5.3 5.3"/></svg></span><span class="tx"><b>Options</b><span>Stats and achievements, players, appearance, help</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -703,6 +704,18 @@ details.cgrp .cbody{padding-bottom:8px;animation:cOpen .2s ease-out}
 <div class="cpBtns" id="askB"></div>
 </div>
 </div>
+<div id="bigDlg" class="ov" hidden>
+<div class="panel prp" role="dialog" aria-labelledby="bgT">
+<div class="ph"><h2 id="bgT">Try a bigger grid</h2></div>
+<p class="prL">Size</p>
+<div class="rdtm" id="bgSize"><button data-l="5" aria-pressed="false">20×20<small>20 words</small></button><button data-l="6" aria-pressed="true">30×30<small>25 words</small></button><button data-l="7" aria-pressed="false">50×50<small>30 words</small></button></div>
+<label for="bgSub" class="prL">Subject</label>
+<select id="bgSub"></select>
+<label class="sw"><span>Include shielded words<small>A few words are hidden more than once. Find every copy to break the shield.</small></span><input type="checkbox" id="bgShield" checked></label>
+<p class="note">In the demo, the size and subject are your choices. The full game lets you set everything, up to the giant 200×200 Gigagrid.</p>
+<div class="cpBtns"><button id="bgCancel" class="ghost" type="button">Cancel</button><button id="bgGo" class="primary" type="button">Start</button></div>
+</div>
+</div>
 <div id="presetDlg" class="ov" hidden>
 <div class="panel prp" role="dialog" aria-labelledby="prT">
 <div class="ph"><h2 id="prT">Save as a preset</h2></div>
@@ -761,7 +774,7 @@ details.cgrp .cbody{padding-bottom:8px;animation:cOpen .2s ease-out}
 #cpHex{width:9em;min-height:42px;padding:4px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);font:600 16px ui-monospace,monospace;text-transform:uppercase}
 .cpSw{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:6px;margin-bottom:14px}
 .cpSw button{aspect-ratio:1;min-height:34px;border-radius:50%;border:2px solid var(--line);padding:0}
-#presetDlg{z-index:45}#askDlg{z-index:46}#askB{grid-template-columns:1fr!important}#askB button{min-height:50px;border-radius:12px;font-weight:700;font-size:16px}#askB .danger{background:#c8102e;color:#fff;border:2px solid #c8102e}
+#presetDlg{z-index:45}#bigDlg{z-index:45}#bgSize button{display:flex;flex-direction:column;align-items:center;line-height:1.2;min-height:52px}#bgSize small{font-size:12px;font-weight:500;color:var(--mute)}#bgSub{min-height:46px;font:inherit;font-size:16px;padding:0 10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}#askDlg{z-index:46}#askB{grid-template-columns:1fr!important}#askB button{min-height:50px;border-radius:12px;font-weight:700;font-size:16px}#askB .danger{background:#c8102e;color:#fff;border:2px solid #c8102e}
 .demoNote{display:flex;flex-direction:column;gap:2px;padding:12px 16px;border:2px dashed var(--c-new);border-radius:16px;background:color-mix(in srgb,var(--c-new) 12%,transparent);font-size:14px;line-height:1.4}
 .demoNote[hidden]{display:none}.demoNote b{font-size:16px}.demoNote span{color:var(--mute)}
 #kth{flex:none;min-width:9.5em}
@@ -1375,7 +1388,7 @@ function generate(st){
   if(st.diag)dirs.push([1,1],[1,-1]);
   if(st.back){dirs.push([-1,0],[0,-1]);if(st.diag)dirs.push([-1,-1],[-1,1])}
   const cells=new Uint8Array(N*N),words=[],tries=N<=12?500:250;
-  const place=w=>{
+  const place=(w,copy)=>{
     const L=w.g.length;
     for(let t=0;t<tries;t++){
       const [dx,dy]=dirs[rand(dirs.length)];
@@ -1386,7 +1399,7 @@ function generate(st){
       for(let i=0;i<L;i++){const c=cells[(y+dy*i)*N+x+dx*i];if(!c)fresh=true;else if(c!==w.g.charCodeAt(i)){ok=false;break}}
       if(!ok||!fresh)continue;
       for(let i=0;i<L;i++)cells[(y+dy*i)*N+x+dx*i]=w.g.charCodeAt(i);
-      words.push({g:w.g,d:w.d,x,y,dx,dy,f:0,h:0});return true;
+      if(!copy)words.push({g:w.g,d:w.d,x,y,dx,dy,f:0,h:0});return true;
     }
     return false;
   };
@@ -1394,6 +1407,8 @@ function generate(st){
   const t0=performance.now();
   for(const w of first)place(w);
   while(words.length<want&&rest.length&&performance.now()-t0<5000)place(rest.shift());
+  /* shield showcase: hide a few words more than once (one of them three times), so they carry shields */
+  if(st.shieldWords>0){const pick=shuffle(words.filter(w=>w.g.length>=4)).slice(0,st.shieldWords);pick.forEach((w,k)=>{for(let c=0;c<(k===0?2:1);c++)place(w,true)})}
   let pool=st.tricky?words.map(w=>w.g).join(''):'';
   if(!pool)pool='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   for(let i=0;i<cells.length;i++)if(!cells[i])cells[i]=pool.charCodeAt(rand(pool.length));
@@ -2008,7 +2023,8 @@ function showReady(){
   $('#rdyGo').textContent=f||G.elapsed>=1?'Resume':'Start';
   sel=anchor=null;$('#selPop').hidden=true;$('#ready').hidden=false;req();
 }
-function startPlay(){if($('#ready').hidden)return;$('#ready').hidden=true;markPlayedToday();startTimer();req()}
+function startPlay(){if($('#ready').hidden)return;$('#ready').hidden=true;
+  if(G.setup.allCopies&&G.words.some(w=>Array.isArray(w.all)&&w.all.length>1)&&!store.get('ws.shieldTip',false)){store.set('ws.shieldTip',true);setTimeout(()=>toast('🛡 Words with a shield are hidden more than once. Find every copy to cross them off.',5500),400)}markPlayedToday();startTimer();req()}
 $('#rdyGo').onclick=startPlay;
 /* choose the timer for this game: all three before it starts; once started, hidden or shown (a relaxed game stays relaxed, and a timed one can't become relaxed) */
 function syncRdyTm(started){
@@ -2063,7 +2079,8 @@ $('#start').onclick=()=>newGame(setup);
 /* Quick play: a random subject at an easy, relaxed size, without touching the player's New game settings */
 function quickPlay(){
   const pool=SUBJECTS.filter(t=>t!=='Custom'&&THEMES[t]);
-  const st={...setup,mode:'classic',src:'subject',theme:pool[Math.floor(Math.random()*pool.length)],ui:'simple',level:2+Math.floor(Math.random()*2),allCopies:false,minLen:3,penalty:0,bonus:0};
+  const st={...setup,mode:'classic',src:'subject',theme:pool[Math.floor(Math.random()*pool.length)],ui:'simple',level:2+Math.floor(Math.random()*2),allCopies:DEMO,minLen:3,penalty:0,bonus:0};
+  if(DEMO)st.shieldWords=3;
   applyLevel(st);newGame(st,{quick:true});
 }
 $('#navQuick').onclick=quickPlay;
@@ -2622,7 +2639,17 @@ function stepList(){return setup.ui==='simple'?['pgMode','pgWords','pgDiff']:['p
 /* free web demo: on the website (or with ?demo) only Quick play is offered until the full game is on Google Play */
 const DEMO=/(^|\.)playgigagrid\.github\.io$/i.test(location.hostname)||/[?&]demo\b/.test(location.search);
 const DEMO_BLOCK=['pgMode','pgWords','pgDiff','pgGrid','pgRules','pgPresets'];
-if(DEMO){document.documentElement.classList.add('demo');$('#navNew').hidden=true;$('#demoNote').hidden=false}
+if(DEMO){document.documentElement.classList.add('demo');$('#navNew').hidden=true;$('#demoNote').hidden=false;$('#navBig').hidden=false}
+/* demo: a bigger grid with limited choices (size and subject) */
+function openBig(){const sub=$('#bgSub');if(!sub.options.length)sub.innerHTML='<option value="">Random</option>'+SUBJECTS.filter(t=>t!=='Custom'&&THEMES[t]).map(t=>`<option>${esc(t)}</option>`).join('');$('#bigDlg').hidden=false}
+const closeBig=()=>{$('#bigDlg').hidden=true};
+$('#navBig').onclick=openBig;$('#bgCancel').onclick=closeBig;
+$('#bgSize').onclick=e=>{const b=e.target.closest('[data-l]');if(b)$$('#bgSize button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+$('#bgGo').onclick=()=>{
+  const pool=SUBJECTS.filter(t=>t!=='Custom'&&THEMES[t]),lv=+($('#bgSize [aria-pressed=true]')||{dataset:{l:6}}).dataset.l,sh=$('#bgShield').checked;
+  const st={...setup,mode:'classic',src:'subject',theme:$('#bgSub').value||pool[Math.floor(Math.random()*pool.length)],ui:'simple',level:lv,allCopies:sh,penalty:0,bonus:0};
+  applyLevel(st);st.shieldWords=sh?Math.round(st.count/6):0;closeBig();newGame(st);
+};
 function showPage(id,o={}){
   if(DEMO&&DEMO_BLOCK.includes(id))id='pgHome';
   if(id==='pgStats'){renderStats();renderAch()} /* always fresh, also when the page is restored on return */
@@ -2876,6 +2903,7 @@ try{const CapApp=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Pl
 function appBack(){
     if(!$('#askDlg').hidden)closeAsk(null);
     else if(!$('#presetDlg').hidden)closePresetDlg();
+    else if(!$('#bigDlg').hidden)closeBig();
     else if(!$('#cpick').hidden)closeCpick(false);
     else if(!$('#welcome').hidden)$('#welSkip').click();
     else if(!$('#files').hidden){if(filesLaunch)return false;$('#files').hidden=true}
@@ -2893,7 +2921,7 @@ function appBack(){
 /* Chrome skips history steps that weren't made by a tap, so one step is added for each tap that opens something deeper,
    and taps that go back up (the game's own Back buttons) remove theirs */
 var hsync=()=>{};
-const appLevel=()=>{const open=['askDlg','presetDlg','cpick','help','sheet','players','win','tour'].filter(id=>{const e=$('#'+id);return e&&!e.hidden}).length+(!$('#files').hidden&&!filesLaunch?1:0)+(!$('#welcome').hidden?1:0);
+const appLevel=()=>{const open=['askDlg','presetDlg','bigDlg','cpick','help','sheet','players','win','tour'].filter(id=>{const e=$('#'+id);return e&&!e.hidden}).length+(!$('#files').hidden&&!filesLaunch?1:0)+(!$('#welcome').hidden?1:0);
   return open+(!$('#game').hidden?1:pageDepth(curPage))};
 if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())){
   const depth=()=>(history.state&&history.state.gg)|0;let skipPop=0;
