@@ -1103,8 +1103,13 @@ function capsule(ctx,x,y,dx,dy,len,col){
   const cx=x*C+C/2,cy=y*C+C/2;
   if(look.hlMode==='arcade'){ /* neon tube: a bright outline with a soft glow, dark inside so the letters stay readable */
     const lw=ctx.lineWidth,t=Math.max(2.2,C*.09)/Math.max(.6,Math.min(1.6,(typeof view==='object'&&view.s)||1)),glow=!G||G.words.length<=150;
-    ctx.save();if(glow){ctx.shadowColor=col;ctx.shadowBlur=9*(typeof dpr==='number'?dpr:1)}
-    ctx.strokeStyle=col;ctx.fillStyle=col;ctx.beginPath();if(!len){ctx.arc(cx,cy,C*.4,0,7);ctx.fill()}else{ctx.moveTo(cx,cy);ctx.lineTo(cx+dx*len*C,cy+dy*len*C);ctx.stroke()}
+    const path=()=>{ctx.beginPath();if(!len){ctx.arc(cx,cy,ctx.lineWidth/2,0,7);ctx.fill()}else{ctx.moveTo(cx,cy);ctx.lineTo(cx+dx*len*C,cy+dy*len*C);ctx.stroke()}};
+    ctx.save();ctx.strokeStyle=ctx.fillStyle=col;
+    if(glow){ /* soft halo: a wider, faint band of the same color plus a blur, kept light so neighbouring letters stay readable */
+      const vs=(typeof view==='object'&&view.s)||1,d=typeof dpr==='number'?dpr:1,a0=ctx.globalAlpha;
+      ctx.globalAlpha=a0*.16;ctx.lineWidth=lw+C*.34;ctx.shadowColor=col;ctx.shadowBlur=Math.min(26,Math.max(6,C*vs*.45))*d;path();
+      ctx.globalAlpha=a0;ctx.lineWidth=lw;ctx.shadowBlur=Math.min(16,Math.max(4,C*vs*.25))*d}
+    ctx.beginPath();if(!len){ctx.arc(cx,cy,C*.4,0,7);ctx.fill()}else{ctx.moveTo(cx,cy);ctx.lineTo(cx+dx*len*C,cy+dy*len*C);ctx.stroke()}
     ctx.shadowBlur=0;ctx.globalAlpha*=.86;ctx.strokeStyle=ctx.fillStyle=look.bg1;ctx.lineWidth=Math.max(1,lw-t*2);
     ctx.beginPath();if(!len){ctx.arc(cx,cy,C*.4-t,0,7);ctx.fill()}else{ctx.moveTo(cx,cy);ctx.lineTo(cx+dx*len*C,cy+dy*len*C);ctx.stroke()}
     ctx.restore();return}
