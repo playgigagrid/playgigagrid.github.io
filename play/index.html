@@ -496,6 +496,11 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 #game:not([data-panel=popup]) #chips{display:flex;flex-wrap:wrap;align-content:flex-start;flex:1;gap:4px}
 #game:not([data-panel=bottom]) #chips{--kc:var(--cols)}
 #game[data-panel=bottom] #chips{--kc:var(--bcols,4)}
+/* bottom list: compact pills that flow like tags, so many more words fit; found words are smaller and quieter */
+#game[data-panel=bottom] #chips{gap:6px;align-content:flex-start}
+#game[data-panel=bottom] .chip{flex:0 0 auto!important;border-radius:999px!important;padding:5px 12px!important;white-space:nowrap!important;overflow-wrap:normal!important;min-height:32px}
+#game[data-panel=bottom] .chip.f{font-size:calc(var(--fs) * .88);padding:4px 10px!important;min-height:28px;opacity:.8}
+#drawer.short .dtools{display:none}
 #game:not([data-panel=popup]) .chip{flex:0 0 calc((100% - (var(--kc) - 1)*4px)/var(--kc));height:auto;border-radius:8px;text-align:start;padding:6px 8px;min-height:32px;font-size:var(--fs);line-height:1.2;letter-spacing:0;overflow-wrap:anywhere;white-space:normal}
 </style>
 <header id="bar">
@@ -649,7 +654,8 @@ details.cgrp .cbody{padding-bottom:8px;animation:cOpen .2s ease-out}
 </div></details>
 <details class="grp cgrp" style="--hc:#6ea8ff"><summary><h3>Word list</h3></summary><div class="cbody">
 <div class="row" data-show="panelPos:auto,left,right"><label for="k19">Columns on the side</label><select id="k19" data-k="panelCols"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
-<div class="row" data-show="panelPos:auto,bottom"><label for="k20">Height at the bottom</label><input id="k20" type="range" min="15" max="50" data-k="panelH"></div>
+<div class="row" data-show="panelPos:auto,bottom"><label for="k20">Smallest height at the bottom<small class="rsub">The list grows into any free space below the puzzle.</small></label><input id="k20" type="range" min="15" max="50" data-k="panelH"></div>
+<div class="row"><label for="kfe">Move found words to the end</label><input id="kfe" type="checkbox" data-k="foundEnd"></div>
 <div class="row"><label for="k21">Word size</label><select id="k21" data-k="panelFs"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></div>
 </div></details>
 <details class="grp cgrp" style="--hc:#ff9f43"><summary><h3>Hints</h3></summary><div class="cbody">
@@ -1013,7 +1019,7 @@ Paper:{bgMode:'solid',bg1:'#ffffff',bg2:'#ffffff',bgAngle:0,lMode:'solid',l1:'#1
 const GRAD_DEF={bgBal:0,bgBlend:100,lBal:0,lBlend:100};
 for(const k in PRESETS)PRESETS[k]={...GRAD_DEF,...PRESETS[k]};
 const LAYOUT={panelPos:'auto',panelCols:'2',panelH:28,panelFs:'m',fx:'full',sound:true,vol:0.6,
-  moveMode:false,selHold:true,selMode:'drag',theme:'auto',anim:'slide',away:'30',mini:'auto',hap:true,hapLetter:'tick',hapFound:'medium',hapMiss:'error',hapCrack:'medium',hapShatter:'heavy',hapWin:'success'};
+  moveMode:false,selHold:true,selMode:'drag',foundEnd:true,theme:'auto',anim:'slide',away:'30',mini:'auto',hap:true,hapLetter:'tick',hapFound:'medium',hapMiss:'error',hapCrack:'medium',hapShatter:'heavy',hapWin:'success'};
 const LOOK_BASE={...PRESETS.Classic,...LAYOUT};
 const layoutOf=l=>{const o={};for(const k in LAYOUT)o[k]=l[k]??LAYOUT[k];return o};
 const FONTS={sans:'system-ui,Roboto,Arial,sans-serif',serif:'Georgia,"Times New Roman",serif',mono:'"Roboto Mono",ui-monospace,Menlo,monospace',round:'ui-rounded,"SF Pro Rounded","Nunito","Varela Round",system-ui,sans-serif'};
@@ -1778,6 +1784,7 @@ function shieldFx(i){
 }
 function chipFx(i,opt){
   opt=opt||{};const chip=$(`#chips [data-i="${i}"]`);if(!chip)return;
+  {const lv0=fxLevel();setTimeout(()=>{reorderChips(lv0!=='off'&&look.anim!=='off');sizePanel()},lv0==='off'?0:lv0==='full'?760:460)}
   const lv=fxLevel(),hide=$('#hideF').checked,done=()=>{chip.classList.add('f');if(opt.shatter&&(lv==='off'||!chip.offsetParent)){const sh=chip.querySelector('.sh');if(sh)sh.remove()}filterChips()};
   if(lv==='off'||!chip.offsetParent||!chip.animate)return done();
   const run=()=>{
@@ -1829,6 +1836,7 @@ function applyLayout(){
   g.style.setProperty('--fs',f[0]+'px');g.style.setProperty('--cw',f[1]+'px');
   BOT=m==='popup'?56:0;
   if(m!=='popup')setDrawer(false);
+  sizePanel();
 }
 addEventListener('resize',()=>{if(look.panelPos==='auto'&&!$('#game').hidden)applyLayout()});
 new ResizeObserver(()=>{const w=$('#chips').clientWidth,f=FS[look.panelFs]||FS.m;if(w)$('#game').style.setProperty('--bcols',Math.max(1,Math.floor((w+4)/(f[1]+4))))}).observe($('#chips'));
@@ -1844,16 +1852,37 @@ function updateMeta(){
   $('#meta').textContent=`${G.label} · ${G.N}×${G.N} · ${f}/${G.words.length} found`;$('#time').innerHTML=timeHTML(G.elapsed);
 }
 function renderChips(){
-  const idx=G.words.map((w,i)=>i).sort((a,b)=>G.words[a].d.localeCompare(G.words[b].d));
+  const fe=look.foundEnd!==false,idx=G.words.map((w,i)=>i).sort((a,b)=>(fe?(G.words[a].f?1:0)-(G.words[b].f?1:0):0)||G.words[a].d.localeCompare(G.words[b].d));
+  $('#drawer').classList.toggle('short',G.words.length<20);if(G.words.length<20){$('#q').value='';$('#hideF').checked=false}
   $('#chips').innerHTML=idx.map(i=>{const w=G.words[i],left=w.all?w.all.length-w.hit.length:0;return `<button class="chip${w.f?' f':''}${w.h?' h':''}${w.all&&w.hit.length&&!w.f?' part':''}" data-i="${i}">${esc(w.d)}${w.all&&w.all.length>1&&!w.f?`<span class="sh" title="${left} ${left===1?'copy':'copies'} left to find"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.2-8 11-4.6-1.8-8-6-8-11V5z"/><path class="ck" d="M12.5 4.5l-2.2 5 3.2 2.3-2.4 5.2"/></svg><b>${left}</b></span>`:''}</button>`}).join('');
   $('#tip').textContent=G.setup.hints?(G.setup.allCopies?'Tap a word to flash its first letter. Words with a shield show a random copy you have not found yet. Tap a found word to jump to it.':'Tap a word for a hint. Tap a found word to jump to it.'):(G.nx>=NUDGE_MIN?`Hints are off, but you can tap a word twice for a nudge (+${NUDGE_S} s). Tap a found word to jump to it.`:'Hints are off for this puzzle. Tap a found word to jump to it.');
-  filterChips();
+  filterChips();sizePanel();
 }
 function filterChips(){
   const q=$('#q').value.trim().toUpperCase().replace(/[^A-Z]/g,''),hf=$('#hideF').checked;
   for(const b of $('#chips').children){const w=G.words[+b.dataset.i];b.hidden=(hf&&w.f)||(q&&!w.g.includes(q))}
 }
 $('#q').addEventListener('input',filterChips);$('#hideF').addEventListener('change',filterChips);
+/* move found words to the end: every chip glides from its old spot to its new one */
+function reorderChips(animate){
+  if(look.foundEnd===false||!G)return;const box=$('#chips'),kids=[...box.children];
+  const key=k=>{const w=G.words[+k.dataset.i];return [w&&w.f?1:0,w?w.d:'']};
+  const want=kids.slice().sort((a,b)=>{const x=key(a),y=key(b);return x[0]-y[0]||x[1].localeCompare(y[1])});
+  if(want.every((k,i)=>k===kids[i]))return;
+  const r0=new Map(kids.map(k=>[k,k.getBoundingClientRect()]));want.forEach(k=>box.appendChild(k));
+  if(!animate||!box.animate)return;
+  for(const k of want){const a=r0.get(k),b=k.getBoundingClientRect(),dx=a.left-b.left,dy=a.top-b.top;
+    if(Math.abs(dx)>1||Math.abs(dy)>1)k.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:460,easing:'cubic-bezier(.2,.8,.2,1)'})}
+}
+/* bottom list size: as tall as its words need, using the free space under the puzzle, never smaller than the chosen minimum */
+function sizePanel(){
+  const g=$('#game');if(!G||panelMode()!=='bottom'){g.style.setProperty('--ph',look.panelH+'%');return}
+  const m=$('#main'),mh=m.clientHeight,mw=m.clientWidth;if(!mh||!mw)return;
+  const gridH=(mw-16)*G.ny/G.nx+16,minP=mh*look.panelH/100,maxP=Math.max(minP,mh-gridH-8);
+  const d=$('#drawer'),c=$('#chips'),head=d.offsetHeight-c.clientHeight,need=head+c.scrollHeight+6;
+  g.style.setProperty('--ph',Math.round(Math.max(Math.min(minP,need),Math.min(need,maxP)))+'px');
+}
+addEventListener('resize',()=>{if(G&&!$('#game').hidden)sizePanel()});
 function setDrawer(open){$('#drawer').classList.toggle('open',open);$('#dh').setAttribute('aria-expanded',open)}
 $('#dh').onclick=()=>{if(panelMode()==='popup')setDrawer(!$('#drawer').classList.contains('open'))};
 $('#chips').addEventListener('click',e=>{
