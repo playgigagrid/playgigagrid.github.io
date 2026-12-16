@@ -965,7 +965,7 @@ summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px}
 <h3><i>4</i>Shields</h3>
 <ul><li>With <b>Find every copy</b> on, words hidden in more than one place show a shield with the number of copies left.</li><li>Find every copy to break the shield and cross the word off.</li><li><b>Shield Frenzy</b> mode hides every word the same number of times, all behind shields, with tricky filler to camouflage them.</li></ul>
 <h3><i>5</i>Saving and players</h3>
-<ul><li>Tap the <b>word count</b> at the top (with the pause sign) to pause. The puzzle is hidden until you tap Resume, and the game also pauses by itself when you leave the app.</li><li><b>Puzzle sets</b> are a ladder of quick games: each starts at 5×5 and grows by one row and column, with a few more words and some shields along the way. Choose Milk Run (4 games) up to the Gigagrid Epic (50). Your place is saved, and giving up starts the climb over.</li><li>Stuck for good? On the Paused screen, <b>Give up and show the answers</b> reveals every remaining word (after three confirmations). That game doesn’t count toward your time, stats or achievements.</li><li>Every puzzle <b>saves automatically.</b> Tap <b>Continue</b> on the home screen to jump back in, or open <b>Saved games</b> for older puzzles. Finished puzzles are kept under <b>Options › Stats and achievements</b>.</li><li>Each player has their own games and settings. Open <b>Options › Players and backup</b> to add players or back them up.</li></ul>
+<ul><li>Tap the <b>word count</b> at the top (with the pause sign) to pause. The puzzle is hidden until you tap Resume, and the game also pauses by itself when you leave the app.</li><li><b>Puzzle sets</b> are a ladder of quick games: each starts at 5×5 and grows by one row and column, with a few more words and some shields along the way. Choose Coffee Break (4 games) up to the Gigagrid Epic (50). Your place is saved, and giving up starts the climb over.</li><li>Stuck for good? On the Paused screen, <b>Give up and show the answers</b> reveals every remaining word (after three confirmations). That game doesn’t count toward your time, stats or achievements.</li><li>Every puzzle <b>saves automatically.</b> Tap <b>Continue</b> on the home screen to jump back in, or open <b>Saved games</b> for older puzzles. Finished puzzles are kept under <b>Options › Stats and achievements</b>.</li><li>Each player has their own games and settings. Open <b>Options › Players and backup</b> to add players or back them up.</li></ul>
 <h3><i>6</i>Make it yours</h3>
 <ul><li>Open <b>Options › Appearance and sound</b> for colors, fonts, the word list layout, hints, animations and sound.</li><li>Changed something by mistake? Use <b>Undo</b> at the top of the Appearance menu.</li></ul>
 <button id="helpGo" class="primary" type="button">Got it</button>
@@ -2235,8 +2235,8 @@ $('#start').onclick=()=>newGame(setup);
 /* Quick play: a random subject at an easy, relaxed size, without touching the player's New game settings */
 /* ---------- puzzle sets: a ladder of quick games, each a little bigger and harder ---------- */
 const SETS=[
-  {id:'milk',len:4,name:'Milk Run',blurb:'A quick stroll to warm up'},
-  {id:'coffee',len:8,name:'Coffee Break',blurb:'Just long enough for a cup'},
+  {id:'milk',len:4,name:'Coffee Break',blurb:'Just long enough for a cup'},
+  {id:'coffee',len:8,name:'Milk Run',blurb:'A steady little errand'},
   {id:'uphill',len:12,name:'Uphill Hike',blurb:'Steady climbing, better views'},
   {id:'long',len:20,name:'Long Haul',blurb:'Pack a snack, it’s a journey'},
   {id:'epic',len:50,name:'Gigagrid Epic',blurb:'From a puddle to the ocean'}];
@@ -3029,8 +3029,8 @@ const ACH=[
   {id:'custom_list',g:'Exploration',n:'Wordsmith',d:'Finish a puzzle with your own words',e:x=>x.win&&x.custom},
   {id:'full_dict',g:'Exploration',n:'Bookworm',d:'Finish a puzzle from the full dictionary',e:x=>x.win&&x.fullDict},
   {id:'levels_all',g:'Exploration',n:'Climber',d:'Finish a puzzle at every difficulty level, 1 to 10',p:()=>[STATS.levels.length,10]},
-  {id:'set_milk',g:'Puzzle sets',n:'Milk Run',d:'Finish the Milk Run set',e:x=>x.setDone==='milk'},
-  {id:'set_coffee',g:'Puzzle sets',n:'Coffee Break',d:'Finish the Coffee Break set',e:x=>x.setDone==='coffee'},
+  {id:'set_milk',g:'Puzzle sets',n:'Coffee Break',d:'Finish the Coffee Break set',e:x=>x.setDone==='milk'},
+  {id:'set_coffee',g:'Puzzle sets',n:'Milk Run',d:'Finish the Milk Run set',e:x=>x.setDone==='coffee'},
   {id:'set_uphill',g:'Puzzle sets',n:'Summit',d:'Finish the Uphill Hike set',e:x=>x.setDone==='uphill'},
   {id:'set_long',g:'Puzzle sets',n:'Long Hauler',d:'Finish the Long Haul set',e:x=>x.setDone==='long'},
   {id:'set_half',g:'Puzzle sets',n:'Halfway Up',d:'Reach game 25 of the Gigagrid Epic',e:x=>x.setId==='epic'&&x.setReach>=25},
