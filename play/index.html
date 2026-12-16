@@ -1474,10 +1474,13 @@ function generate(st){
   if(st.diag)dirs.push([1,1],[1,-1]);
   if(st.back){dirs.push([-1,0],[0,-1]);if(st.diag)dirs.push([-1,-1],[-1,1])}
   const cells=new Uint8Array(N*N),words=[],tries=N<=12?500:250;
+  /* directions are dealt out evenly (like cards from a shuffled deck), so every allowed direction really shows up,
+     even in small puzzles; each word tries its dealt direction first, then any direction */
+  let deck=[];const deal=()=>{if(!deck.length)deck=shuffle(dirs.slice());return deck.pop()};
   const place=(w,copy)=>{
-    const L=w.g.length;
+    const L=w.g.length,pref=deal();
     for(let t=0;t<tries;t++){
-      const [dx,dy]=dirs[rand(dirs.length)];
+      const [dx,dy]=t<tries*.6?pref:dirs[rand(dirs.length)];
       const xa=dx<0?L-1:0,xb=dx>0?N-L:N-1,ya=dy<0?L-1:0,yb=dy>0?N-L:N-1;
       if(xb<xa||yb<ya)continue;
       const x=xa+rand(xb-xa+1),y=ya+rand(yb-ya+1);
