@@ -2194,7 +2194,9 @@ const PW={lantern:{n:'Lantern',i:'🏮',d:'Dims the puzzle and glows softly wher
 /* tester profile: a player named "Gigatester" always has full power-ups and a button to finish a game instantly, for trying rewards quickly */
 const isTester=()=>{try{return !!prof()&&prof().name.trim().toLowerCase()==='gigatester'}catch(e){return false}};
 function testerFill(){if(!isTester())return;for(const k of PW_KINDS)STATS.pw[k]=PW_CAP;saveStats();updPw()}
-const pwTotal=()=>PW_KINDS.reduce((a,k)=>a+(STATS.pw[k]||0),0);
+/* only power-ups that can be used in this game count toward the badge (Freeze needs the timer shown) */
+const pwUsable=k=>k!=='freeze'||(G&&tmOf()==='show');
+const pwTotal=()=>PW_KINDS.reduce((a,k)=>a+(pwUsable(k)?STATS.pw[k]||0:0),0);
 /* gives n random power-ups (Freeze only to players who show the timer), never above 5 of a kind; returns what was given */
 function grantPw(n){const got=[];for(let i=0;i<n;i++){const pool=[['lantern',35],['spot',35],['shield',20],['freeze',look.timer==='show'?10:0]].filter(([k,w])=>w&&STATS.pw[k]<PW_CAP);
   if(!pool.length)break;let r=Math.random()*pool.reduce((a,x)=>a+x[1],0),k=pool[0][0];for(const [kk,w] of pool){if((r-=w)<0){k=kk;break}}STATS.pw[k]++;got.push(k)}
@@ -2207,7 +2209,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 function updPw(){const box=$('#pw');if(!box)return;const on=G&&!G.done&&!$('#game').hidden&&$('#ready').hidden&&$('#viewBar').hidden;box.hidden=!on;if(!on){closePwTray();return}
   const n=pwTotal();$('#pwN').textContent=n?n:'';if(!$('#pwTray').hidden)renderPwTray()}
 const shieldLeft=()=>G&&G.words.some(w=>!w.f&&w.all&&w.all.length>1&&w.hit.length<w.all.length);
-function renderPwTray(){$('#pwTray').innerHTML=PW_KINDS.filter(k=>k!=='freeze'||tmOf()==='show').map(k=>{const n=STATS.pw[k]||0,off=!n||(k==='shield'&&!shieldLeft());
+function renderPwTray(){$('#pwTray').innerHTML=PW_KINDS.filter(pwUsable).map(k=>{const n=STATS.pw[k]||0,off=!n||(k==='shield'&&!shieldLeft());
   return `<div class="pwr"><span>${PW[k].n}</span><button class="pwb" type="button" data-pw="${k}" aria-label="${PW[k].n}: ${n} left. ${PW[k].d}"${off?' disabled':''}>${PW[k].i}<b class="${n?'':'z'}">${n}</b></button></div>`}).join('')}
 function closePwTray(){const t=$('#pwTray');if(t)t.hidden=true;const b=$('#pwBtn');if(b)b.setAttribute('aria-expanded','false')}
 $('#pwBtn').onclick=e=>{e.stopPropagation();const t=$('#pwTray');if(!t.hidden){closePwTray();return}
