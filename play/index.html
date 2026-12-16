@@ -443,6 +443,8 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 .stat b{white-space:nowrap}
 .stat span{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #wrap{flex:1;position:relative;overflow:hidden}
+#viewBar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:5;min-height:46px;padding:0 22px;border-radius:999px;border:2px solid var(--ink);background:var(--surf);color:var(--ink);font:inherit;font-size:16px;font-weight:700;box-shadow:0 4px 18px rgb(0 0 0/.3)}
+#viewBar[hidden]{display:none}
 #wrap.crt::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:repeating-linear-gradient(to bottom,rgb(0 0 0/.22) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 60%,rgb(0 0 0/.35))}
 .pixfont #time,.pixfont #winH,.pixfont #rdyT{font-family:"Press Start 2P",ui-monospace,monospace;font-weight:400;letter-spacing:0}
 .pixfont #time{font-size:13px}.pixfont #time small{font-size:8px}.pixfont #winH{font-size:20px;line-height:1.4}.pixfont #rdyT{font-size:18px;line-height:1.5}
@@ -530,7 +532,7 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 <button id="lookBtn2" class="ib" aria-label="Change appearance" title="Change appearance"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c1.2 0 1.8-.8 1.8-1.7 0-.9-.7-1.3-.7-2.2 0-1 .8-1.6 1.8-1.6H17a4 4 0 004-4c0-4.7-4-8.5-9-8.5z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button>
 </header>
 <div id="main">
-<div id="wrap"><canvas id="cv" aria-label="Word search grid"></canvas><canvas id="mini" aria-label="Mini-map: tap to jump there"></canvas></div>
+<div id="wrap"><button id="viewBar" type="button" hidden>Done looking</button><canvas id="cv" aria-label="Word search grid"></canvas><canvas id="mini" aria-label="Mini-map: tap to jump there"></canvas></div>
 <div id="ready" hidden role="dialog" aria-modal="true" aria-labelledby="rdyT">
 <div class="rdc">
 <h2 id="rdyT">Ready?</h2>
@@ -978,7 +980,7 @@ summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px}
 #again{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
 #again small{font-size:13px;font-weight:500;opacity:.8}
 </style>
-<div class="wcard" role="dialog" aria-label="Puzzle complete"><h2 id="winH">All found!</h2><p id="winTxt"></p><div id="winBest" class="wbest"></div><div id="winAch" class="wach" hidden></div><button id="again" class="primary">Play again<small id="againSub">Same settings</small></button><button id="winPreset" class="ghost presetBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Save these settings as a preset</button><button id="winHome" class="ghost">Menu</button></div>
+<div class="wcard" role="dialog" aria-label="Puzzle complete"><h2 id="winH">All found!</h2><p id="winTxt"></p><div id="winBest" class="wbest"></div><div id="winAch" class="wach" hidden></div><button id="again" class="primary">Play again<small id="againSub">Same settings</small></button><button id="winPreset" class="ghost presetBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Save these settings as a preset</button><button id="winView" class="ghost" type="button">Look at the puzzle</button><button id="winHome" class="ghost">Menu</button></div>
 </div>
 
 <div id="undoBar" role="status" aria-live="polite" hidden>
@@ -1135,8 +1137,8 @@ function drawScene(ctx,W,H,dpr,g,v,ex){
   ctx.lineCap='round';ctx.lineWidth=C*.8;
   const ws=g.words;
   for(let i=0;i<ws.length;i++){const w=ws[i];
-    if(w.all){const col=hlColor(i),colR=hlColor(i,-look.hlAlpha*.55);for(const ci of w.hit){const a=w.all[ci];if(!a)continue;const rvd=w.rvc&&w.rvc.includes(ci);let len=w.g.length-1;const sk=i+':'+ci;if(ex.sweep&&ex.sweep.has(sk)){const k=ex.sweep.get(sk);len*=k;ctx.lineWidth=C*(.8+.25*Math.sin(k*Math.PI))}else ctx.lineWidth=C*.8;capsule(ctx,a[0],a[1],a[2],a[3],len,rvd?colR:col)}continue}
-    if(!w.f)continue;let len=w.g.length-1;if(ex.sweep&&ex.sweep.has(i)){const k=ex.sweep.get(i);len*=k;ctx.lineWidth=C*(.8+.25*Math.sin(k*Math.PI))}else ctx.lineWidth=C*.8;const col=w.rv?hlColor(i,-look.hlAlpha*.55):hlColor(i);capsule(ctx,w.x,w.y,w.dx,w.dy,len,col);if(w.e)for(const e of w.e)capsule(ctx,e[0],e[1],e[2],e[3],len,col)}
+    if(w.all){const col=hlColor(i),colR=hlColor(i,Math.max(.2,look.hlAlpha*.65)-look.hlAlpha);for(const ci of w.hit){const a=w.all[ci];if(!a)continue;const rvd=w.rvc&&w.rvc.includes(ci);let len=w.g.length-1;const sk=i+':'+ci;if(ex.sweep&&ex.sweep.has(sk)){const k=ex.sweep.get(sk);len*=k;ctx.lineWidth=C*(.8+.25*Math.sin(k*Math.PI))}else ctx.lineWidth=C*.8;capsule(ctx,a[0],a[1],a[2],a[3],len,rvd?colR:col)}continue}
+    if(!w.f)continue;let len=w.g.length-1;if(ex.sweep&&ex.sweep.has(i)){const k=ex.sweep.get(i);len*=k;ctx.lineWidth=C*(.8+.25*Math.sin(k*Math.PI))}else ctx.lineWidth=C*.8;const col=w.rv?hlColor(i,Math.max(.2,look.hlAlpha*.65)-look.hlAlpha):hlColor(i);capsule(ctx,w.x,w.y,w.dx,w.dy,len,col);if(w.e)for(const e of w.e)capsule(ctx,e[0],e[1],e[2],e[3],len,col)}
   if(ex.sel){ctx.lineWidth=C*.8;capsule(ctx,ex.sel.x,ex.sel.y,ex.sel.dx,ex.sel.dy,ex.sel.len,hlColor(ex.nextI||0,.2))}
   if(ex.miss){ctx.lineWidth=C*.8;const m=ex.miss.sel;capsule(ctx,m.x,m.y,m.dx,m.dy,m.len,'rgba(225,36,59,.4)')}
   if(ex.hideLetters){} /* paused: letters aren't drawn at all, so nothing can be read through the frost */
@@ -2134,6 +2136,7 @@ function enterGame(){
   panMode=typeof G.move==='boolean'?G.move:look.selMode==='tap';$('#panBtn').setAttribute('aria-pressed',panMode);
   $('#home').hidden=true;$('#game').hidden=false;$('#win').hidden=true;if(look.anim!=='off')animEl($('#game'),'anFade');
   {let ch=false;for(const w of G.words)if(w.f&&!w.all&&!Array.isArray(w.e)){w.e=extrasFor(w);ch=true}if(ch)saveGame()}
+  $('#viewBar').hidden=true;
   applyLayout();sel=anchor=pulse=miss=null;snap=null;W=0;setDrawer(false);$('#q').value='';
   renderChips();updateMeta();
   requestAnimationFrame(()=>{resize();fit();buildSnap();req()});
@@ -2142,7 +2145,7 @@ function enterGame(){
   if(!store.get('ws.seenHelp',false))setTimeout(openHelp,600);
   if(matchMedia('(pointer:fine)').matches&&store.get('ws.seenHelp',false)&&!store.get('ws.mouseTip',false)){store.set('ws.mouseTip',true);setTimeout(()=>toast('Mouse: drag letters to select. Wheel zooms. Shift-drag, Space-drag or right-drag moves.',5000),400)}
 }
-function goHome(o){const quiet=!!(o&&o.quiet),wasOn=G&&!G.done&&!$('#game').hidden;$('#selPop').hidden=true;tickClock();saveGame();clearInterval(timer);clockLast=0;if(wasOn&&!quiet)setTimeout(()=>toast('Game saved. Tap Continue to keep playing.',3000),50);$('#game').hidden=true;$('#win').hidden=true;$('#home').hidden=false;showPage('pgHome',{back:true});renderSaves();requestAnimationFrame(drawPreviews)}
+function goHome(o){const quiet=!!(o&&o.quiet),wasOn=G&&!G.done&&!$('#game').hidden;$('#viewBar').hidden=true;$('#selPop').hidden=true;tickClock();saveGame();clearInterval(timer);clockLast=0;if(wasOn&&!quiet)setTimeout(()=>toast('Game saved. Tap Continue to keep playing.',3000),50);$('#game').hidden=true;$('#win').hidden=true;$('#home').hidden=false;showPage('pgHome',{back:true});renderSaves();requestAnimationFrame(drawPreviews)}
 function win(){
   $('#winH').textContent=look.fxStyle==='pixel'?'STAGE CLEAR!':'All found!';
   tickClock();applyBonus();G.done=true;$('#againSub').textContent=G.quick?'Another quick game, new subject':'New puzzle, same settings';saveGame();
@@ -2178,6 +2181,9 @@ $('#navQuick').onclick=quickPlay;
 $('#backBtn').onclick=goHome;
 $('#again').onclick=()=>{$('#win').hidden=true;if(G&&G.quick){goHome();quickPlay();return}Object.assign(setup,G.setup);syncSetup();goHome();newGame(setup)};
 $('#winHome').onclick=goHome;
+/* after finishing or giving up: close the card to look over the puzzle (zoom and pan freely), then bring the choices back */
+$('#winView').onclick=()=>{$('#win').hidden=true;$('#viewBar').hidden=false;fit();req()};
+$('#viewBar').onclick=()=>{$('#viewBar').hidden=true;$('#win').hidden=false};
 
 /* ---------- storage: players and saved games (all on this device) ---------- */
 let storageWarned=false;
@@ -3003,6 +3009,7 @@ function appBack(){
     else if(!$('#help').hidden)closeHelp();
     else if(!$('#sheet').hidden)$('#closeLook').click();
     else if(!$('#players').hidden)$('#closePlayers').click();
+    else if(!$('#viewBar').hidden)$('#viewBar').click();
     else if(!$('#win').hidden)$('#winHome').click();
     else if(!$('#tour').hidden)endTour();
     else if(!$('#game').hidden)goHome();
@@ -3014,7 +3021,7 @@ function appBack(){
 /* Chrome skips history steps that weren't made by a tap, so one step is added for each tap that opens something deeper,
    and taps that go back up (the game's own Back buttons) remove theirs */
 var hsync=()=>{};
-const appLevel=()=>{const open=['askDlg','presetDlg','bigDlg','cpick','help','sheet','players','win','tour'].filter(id=>{const e=$('#'+id);return e&&!e.hidden}).length+(!$('#files').hidden&&!filesLaunch?1:0)+(!$('#welcome').hidden?1:0);
+const appLevel=()=>{const open=['viewBar','askDlg','presetDlg','bigDlg','cpick','help','sheet','players','win','tour'].filter(id=>{const e=$('#'+id);return e&&!e.hidden}).length+(!$('#files').hidden&&!filesLaunch?1:0)+(!$('#welcome').hidden?1:0);
   return open+(!$('#game').hidden?1:pageDepth(curPage))};
 if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())){
   const depth=()=>(history.state&&history.state.gg)|0;let skipPop=0;
