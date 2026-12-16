@@ -436,6 +436,7 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 .stat:active{transform:scale(.98)}
 .stat .pz{width:20px;height:20px;flex:none;fill:currentColor;stroke:none}
 .stat .stt{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+#time.cnt2{font-size:.8em}
 .stat b{font-size:18px;font-variant-numeric:tabular-nums}
 .stat b small{font-size:13px;font-weight:600;color:var(--mute)}
 .stat span{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -480,6 +481,14 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 .rdgo{width:100%;min-height:58px;border:2px solid #0a0a0a;border-radius:14px;background:#ffd60a;color:#0a0a0a;font-size:20px;font-weight:800;letter-spacing:.02em}
 .rdgo:active{transform:scale(.98)}
 .rdtip{margin:12px 0 0;font-size:13px;color:var(--mute)}
+.rdtm{display:flex;gap:4px;padding:4px;margin:4px 0 6px;border-radius:14px;background:light-dark(#ebe5d9,#1c1c1c)}
+.rdtm button{flex:1;min-height:40px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:600;padding:4px 6px}
+.rdtm button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgb(0 0 0/.18)}
+.rdtm[hidden]{display:none}
+.rdtml{margin:10px 0 0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);text-align:left}
+.rdtm[hidden]+.rdtmn{margin-top:10px}
+.rdtml:has(+.rdtm[hidden]){display:none}
+.rdtmn{margin:0 0 12px;font-size:13px;color:var(--mute);min-height:1.2em}
 @media (pointer:coarse){.rdtip .kb{display:none}}
 #game{--cols:2;--ph:28%;--fs:15px;--cw:124px}
 #game[data-panel=bottom] #main{flex-direction:column}
@@ -518,8 +527,10 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 <div class="rdc">
 <h2 id="rdyT">Ready?</h2>
 <p id="rdyInfo"></p>
+<p class="rdtml" id="rdyTmL">Timer</p><div id="rdyTm" class="rdtm" role="group" aria-labelledby="rdyTmL"><button data-tm="hide">Hidden</button><button data-tm="show">Shown</button><button data-tm="off">Relaxed</button></div>
+<p id="rdyTmNote" class="rdtmn"></p>
 <button id="rdyGo" class="rdgo">Start</button>
-<p class="rdtip">The puzzle stays hidden and the timer waits until you’re ready.<span class="kb"> Press Enter to begin, or P to pause during play.</span></p>
+<p class="rdtip">The puzzle stays hidden until you’re ready.<span class="kb"> Press Enter to begin, or P to pause during play.</span></p>
 </div>
 </div>
 <div id="drawer">
@@ -657,6 +668,9 @@ details.cgrp .cbody{padding-bottom:8px;animation:cOpen .2s ease-out}
 <div class="row" data-show="panelPos:auto,bottom"><label for="k20">Smallest height at the bottom<small class="rsub">The list grows into any free space below the puzzle.</small></label><input id="k20" type="range" min="15" max="50" data-k="panelH"></div>
 <div class="row"><label for="kfe">Move found words to the end</label><input id="kfe" type="checkbox" data-k="foundEnd"></div>
 <div class="row"><label for="k21">Word size</label><select id="k21" data-k="panelFs"><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></div>
+</div></details>
+<details class="grp cgrp" style="--hc:#f59e0b"><summary><h3>Timer</h3></summary><div class="cbody">
+<div class="row"><label for="ktm">Timer for new games<small class="rsub">Hidden still keeps your time for the finish screen and best times. Relaxed games have no time at all. You can also choose on the Ready screen.</small></label><select id="ktm" data-k="timer"><option value="hide">Hidden while playing</option><option value="show">Show the timer</option><option value="off">Off (relaxed)</option></select></div>
 </div></details>
 <details class="grp cgrp" style="--hc:#ff9f43"><summary><h3>Hints</h3></summary><div class="cbody">
 <div class="row"><label for="hintMode2">Hint type</label><select id="hintMode2"><option value="letter">Exact first letter (easiest)</option><option value="a5">Small area, 5×5</option><option value="a10">Medium area, 10×10</option><option value="a20">Large area, 20×20</option><option value="a40">Huge area, 40×40 (hardest)</option></select></div>
@@ -890,7 +904,7 @@ summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px}
 <h3><i>4</i>Shields</h3>
 <ul><li>With <b>Find every copy</b> on, words hidden in more than one place show a shield with the number of copies left.</li><li>Find every copy to break the shield and cross the word off.</li><li><b>Shield Frenzy</b> mode hides every word the same number of times, all behind shields, with tricky filler to camouflage them.</li></ul>
 <h3><i>5</i>Saving and players</h3>
-<ul><li>Tap the <b>timer</b> (with the pause sign) to pause. The puzzle is hidden until you tap Resume, and the game also pauses by itself when you leave the app.</li><li>Every puzzle <b>saves automatically.</b> Tap <b>Continue</b> on the home screen to jump back in, or open <b>Saved games</b> for older puzzles. Finished puzzles are kept under <b>Options › Stats and achievements</b>.</li><li>Each player has their own games and settings. Open <b>Options › Players and backup</b> to add players or back them up.</li></ul>
+<ul><li>Tap the <b>word count</b> at the top (with the pause sign) to pause. The puzzle is hidden until you tap Resume, and the game also pauses by itself when you leave the app.</li><li>Every puzzle <b>saves automatically.</b> Tap <b>Continue</b> on the home screen to jump back in, or open <b>Saved games</b> for older puzzles. Finished puzzles are kept under <b>Options › Stats and achievements</b>.</li><li>Each player has their own games and settings. Open <b>Options › Players and backup</b> to add players or back them up.</li></ul>
 <h3><i>6</i>Make it yours</h3>
 <ul><li>Open <b>Options › Appearance and sound</b> for colors, fonts, the word list layout, hints, animations and sound.</li><li>Changed something by mistake? Use <b>Undo</b> at the top of the Appearance menu.</li></ul>
 <button id="helpGo" class="primary" type="button">Got it</button>
@@ -1019,7 +1033,7 @@ Paper:{bgMode:'solid',bg1:'#ffffff',bg2:'#ffffff',bgAngle:0,lMode:'solid',l1:'#1
 const GRAD_DEF={bgBal:0,bgBlend:100,lBal:0,lBlend:100};
 for(const k in PRESETS)PRESETS[k]={...GRAD_DEF,...PRESETS[k]};
 const LAYOUT={panelPos:'auto',panelCols:'2',panelH:28,panelFs:'m',fx:'full',sound:true,vol:0.6,
-  moveMode:false,selHold:true,selMode:'drag',foundEnd:true,theme:'auto',anim:'slide',away:'30',mini:'auto',hap:true,hapLetter:'tick',hapFound:'medium',hapMiss:'error',hapCrack:'medium',hapShatter:'heavy',hapWin:'success'};
+  moveMode:false,selHold:true,selMode:'drag',foundEnd:true,timer:'hide',theme:'auto',anim:'slide',away:'30',mini:'auto',hap:true,hapLetter:'tick',hapFound:'medium',hapMiss:'error',hapCrack:'medium',hapShatter:'heavy',hapWin:'success'};
 const LOOK_BASE={...PRESETS.Classic,...LAYOUT};
 const layoutOf=l=>{const o={};for(const k in LAYOUT)o[k]=l[k]??LAYOUT[k];return o};
 const FONTS={sans:'system-ui,Roboto,Arial,sans-serif',serif:'Georgia,"Times New Roman",serif',mono:'"Roboto Mono",ui-monospace,Menlo,monospace',round:'ui-rounded,"SF Pro Rounded","Nunito","Varela Round",system-ui,sans-serif'};
@@ -1533,13 +1547,12 @@ function commit(s){
         G.bonusW=G.bonusW||[];G.bonusT=G.bonusT||0;
         if(G.bonusW.includes(bw)){bonusNow='already counted';req();return}
         const want=Math.min(5,bw.length-3);
-        G.bonusW.push(bw);G.bonusPend=(G.bonusPend||0)+want;applyBonus();$('#time').innerHTML=timeHTML(G.elapsed);
-        const t=$('#time');t.classList.remove('bonflash');void t.offsetWidth;t.classList.add('bonflash');
-        bonusNow=`−${want} s`;sndFound(0);buzz(look.hapFound);saveGame();req();return;
+        G.bonusW.push(bw);if(timed()){G.bonusPend=(G.bonusPend||0)+want;applyBonus()}topTime();flashTime('bonflash');
+        bonusNow=timed()?`−${want} s`:'bonus word';sndFound(0);buzz(look.hapFound);saveGame();req();return;
       }
     }
     const pen=(G.setup&&G.setup.penalty)|0;
-    if(pen>0&&!already&&s.len>=2&&!G.done){G.elapsed+=pen;G.pen=(G.pen||0)+1;penNow=pen;$('#time').innerHTML=timeHTML(G.elapsed);const t=$('#time');t.classList.remove('penflash');void t.offsetWidth;t.classList.add('penflash');saveGame()}
+    if(pen>0&&timed()&&!already&&s.len>=2&&!G.done){G.elapsed+=pen;G.pen=(G.pen||0)+1;penNow=pen;topTime();flashTime('penflash');saveGame()}
     miss={sel:s,until:performance.now()+380};sndMiss();buzz(look.hapMiss);req();return;
   }
   const w=G.words[i];commitHit=true;lastFoundD=w.d;
@@ -1847,9 +1860,14 @@ $('#listBtn').onclick=()=>{const order=['right','left','bottom','popup'],cur=pan
 const fmtMs=t=>{t=Math.max(0,+t||0);const ms=Math.floor(t*1000)%1000;return fmt(t)+'.'+String(ms).padStart(3,'0')};
 const timeHTML=t=>{const a=fmtMs(t),i=a.lastIndexOf('.');return a.slice(0,i)+'<small>'+a.slice(i)+'</small>'};
 const fmt=t=>{t=Math.floor(t);const h=Math.floor(t/3600),m=Math.floor(t/60)%60,s=String(t%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${s}`:`${m}:${s}`};
+/* timer per game: hide (default: kept quietly, shown at the finish), show (calm m:ss clock), off (relaxed: no time at all) */
+const tmOf=g=>{g=g||G;const t=g&&g.tm;return t==='show'||t==='off'||t==='hide'?t:look.timer==='show'?'show':'hide'};
+const timed=()=>tmOf()!=='off';
+function topTime(){if(!G)return;const el=$('#time');if(tmOf()==='show'){const v=fmt(G.elapsed);if(el.textContent!==v)el.textContent=v}else{const f=foundN(),v=`${f.toLocaleString()} of ${G.words.length.toLocaleString()}`;if(el.textContent!==v)el.textContent=v}el.classList.toggle('cnt2',tmOf()!=='show'&&el.textContent.length>9)}
+function flashTime(cls){if(tmOf()!=='show')return;const t=$('#time');t.classList.remove('penflash','bonflash');void t.offsetWidth;t.classList.add(cls)}
 function updateMeta(){
   const f=foundN();$('#cnt').textContent=`${f.toLocaleString()}/${G.words.length.toLocaleString()}`;
-  $('#meta').textContent=`${G.label} · ${G.N}×${G.N} · ${f}/${G.words.length} found`;$('#time').innerHTML=timeHTML(G.elapsed);
+  $('#meta').textContent=tmOf()==='show'?`${G.label} · ${G.N}×${G.N} · ${f}/${G.words.length} found`:`words · ${G.label} · ${G.N}×${G.N}${tmOf()==='off'?' · relaxed':''}`;topTime();
 }
 function renderChips(){
   const fe=look.foundEnd!==false,idx=G.words.map((w,i)=>i).sort((a,b)=>(fe?(G.words[a].f?1:0)-(G.words[b].f?1:0):0)||G.words[a].d.localeCompare(G.words[b].d));
@@ -1896,9 +1914,9 @@ $('#chips').addEventListener('click',e=>{
   if(!G.setup.hints){
     if(G.nx<NUDGE_MIN){toast('Hints are off for this puzzle');return}
     const now=performance.now();
-    if(!(nudgeAsk&&nudgeAsk.i===i&&now-nudgeAsk.t<4000)){nudgeAsk={i,t:now};toast(`Hints are off. Tap ${w.d} again for a nudge: it highlights a ${NUDGE_K}×${NUDGE_K} area and adds ${NUDGE_S} seconds.`,4000);return}
-    nudgeAsk=null;nudge=true;G.nudges=(G.nudges||0)+1;G.elapsed+=NUDGE_S;STATS.hints++;
-    $('#time').innerHTML=timeHTML(G.elapsed);const t=$('#time');t.classList.remove('penflash');void t.offsetWidth;t.classList.add('penflash');saveGame();
+    if(!(nudgeAsk&&nudgeAsk.i===i&&now-nudgeAsk.t<4000)){nudgeAsk={i,t:now};toast(`Hints are off. Tap ${w.d} again for a nudge: it highlights a ${NUDGE_K}×${NUDGE_K} area${timed()?` and adds ${NUDGE_S} seconds`:''}.`,4000);return}
+    nudgeAsk=null;nudge=true;G.nudges=(G.nudges||0)+1;if(timed())G.elapsed+=NUDGE_S;STATS.hints++;
+    topTime();flashTime('penflash');saveGame();
   }else if(!w.h){w.h=1;G.hints++;STATS.hints++;b.classList.add('h');saveGame()}
   setDrawer(false);anchor=null;
   let hx=w.x,hy=w.y;
@@ -1927,7 +1945,7 @@ function toast(t,ms){const el=$('#toast');if(!$('#game').hidden)document.documen
 let clockLast=0;
 const clockOn=()=>!document.hidden&&G&&!G.done&&!$('#game').hidden&&$('#sheet').hidden&&$('#help').hidden&&$('#ready').hidden&&!(gm&&gm.hold);
 /* Adds the exact time since the last reading. Called often, and once more at the moment a puzzle is finished. */
-function tickClock(){const n=performance.now();if(clockOn()&&clockLast){const dt=(n-clockLast)/1000;G.elapsed+=dt;STATS.playSec+=dt;if(G.bonusPend)applyBonus();$('#time').innerHTML=timeHTML(G.elapsed)}clockLast=n}
+function tickClock(){const n=performance.now();if(clockOn()&&clockLast){const dt=(n-clockLast)/1000;G.elapsed+=dt;STATS.playSec+=dt;if(G.bonusPend)applyBonus();topTime()}clockLast=n}
 function startTimer(){
   clearInterval(timer);clockLast=performance.now();saveTick=0;
   timer=setInterval(()=>{const was=clockOn();tickClock();if(was&&++saveTick%450===0)saveGame()},33);
@@ -1965,12 +1983,22 @@ function showReady(){
   if(!G||G.done){$('#ready').hidden=true;return}
   const f=G.words.reduce((a,w)=>a+(w.f?1:0),0),n=G.words.length;
   $('#rdyT').textContent=f||G.elapsed>=1?'Paused':'Ready?';
-  $('#rdyInfo').innerHTML=`${esc(G.label)} · ${G.N}×${G.N}<br>`+(f||G.elapsed>=1?`${f.toLocaleString()} of ${n.toLocaleString()} found · ${fmtMs(G.elapsed)}`:`${n.toLocaleString()} word${n>1?'s':''} to find`);
+  const started=f||G.elapsed>=1;
+  $('#rdyInfo').innerHTML=`${esc(G.label)} · ${G.N}×${G.N}<br>`+(started?`${f.toLocaleString()} of ${n.toLocaleString()} found${tmOf()==='show'?' · '+fmt(G.elapsed):''}`:`${n.toLocaleString()} word${n>1?'s':''} to find`);
+  syncRdyTm(started);
   $('#rdyGo').textContent=f||G.elapsed>=1?'Resume':'Start';
   sel=anchor=null;$('#selPop').hidden=true;$('#ready').hidden=false;req();
 }
 function startPlay(){if($('#ready').hidden)return;$('#ready').hidden=true;markPlayedToday();startTimer();req()}
 $('#rdyGo').onclick=startPlay;
+/* choose the timer for this game: all three before it starts; once started, hidden or shown (a relaxed game stays relaxed, and a timed one can't become relaxed) */
+function syncRdyTm(started){
+  const t=tmOf(),box=$('#rdyTm');box.hidden=started&&t==='off';
+  box.querySelector('[data-tm=off]').hidden=started;
+  box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tm===t));
+  $('#rdyTmNote').textContent=t==='off'?'Relaxed game: no timer and no best time. Take all the time you like.':t==='show'?'The timer shows at the top while you play.':'Your time is kept quietly and shown when you finish.';
+}
+$('#rdyTm').onclick=e=>{const b=e.target.closest('[data-tm]');if(!b||!G||G.done)return;const started=G.words.some(w=>w.f)||G.elapsed>=1;if(started&&(b.dataset.tm==='off'||tmOf()==='off'))return;G.tm=b.dataset.tm;saveGame();updateMeta();syncRdyTm(started)};
 $('#pauseBtn').onclick=()=>{if(G&&!G.done&&$('#ready').hidden)showReady()};
 addEventListener('keydown',e=>{if((e.key==='p'||e.key==='P')&&!e.ctrlKey&&!e.metaKey&&gameOn()&&!G.done&&!e.target.closest('input,textarea,select')){e.preventDefault();showReady();return}
   if(!$('#ready').hidden&&!$('#game').hidden&&$('#sheet').hidden&&$('#help').hidden&&(e.key==='Enter'||e.code==='Space')&&!e.target.closest('input,textarea,select')){e.preventDefault();startPlay()}});
@@ -1992,10 +2020,11 @@ function goHome(o){const quiet=!!(o&&o.quiet),wasOn=G&&!G.done&&!$('#game').hidd
 function win(){
   tickClock();applyBonus();G.done=true;$('#againSub').textContent=G.quick?'Another quick game, new subject':'New puzzle, same settings';saveGame();
   const rb=recordWin();checkAch(winContext());
+  $('#winBest').hidden=!rb;
   $('#winAch').innerHTML=achThisGame.length?`<b>🏅 Unlocked</b><span>${achThisGame.map(a=>esc(a.n)).join(' · ')}</span>`:'';$('#winAch').hidden=!achThisGame.length;
-  $('#winBest').innerHTML=(rb.isNew?(rb.prev?`<b>🏆 New best time!</b><span>${(rb.prev.t-rb.t).toFixed(3)} s faster than your old best of ${fmtMs(rb.prev.t)}</span>`:`<b>🏆 Your first finish here</b><span>${fmtMs(rb.t)} is your time to beat</span>`):`<b>Your best: ${fmtMs(rb.prev.t)}</b><span>${(rb.t-rb.prev.t).toFixed(3)} s off your best</span>`)+`<small>${esc(bestLabel(rb.k))}</small>`;
-  $('#winBest').classList.toggle('nb2',rb.isNew);
-  $('#winTxt').textContent=`${G.words.length.toLocaleString()} word${G.words.length>1?'s':''} in a ${G.N}×${G.N} grid · ${fmtMs(G.elapsed)}${G.hints?` · ${G.hints} hint${G.hints>1?'s':''}`:''}${G.nudges?` · ${G.nudges} nudge${G.nudges>1?'s':''} (+${G.nudges*NUDGE_S} s)`:''}${(G.setup&&G.setup.penalty)>0?` · ${G.pen?`${G.pen} wrong (+${G.pen*G.setup.penalty} s)`:'no wrong guesses'}`:''}${(G.setup&&G.setup.bonus)>0?` · ${(G.bonusW||[]).length} bonus word${(G.bonusW||[]).length===1?'':'s'}${G.bonusT?` (−${G.bonusT.toFixed(1)} s)`:''}`:''}`;
+  if(rb)$('#winBest').innerHTML=(rb.isNew?(rb.prev?`<b>🏆 New best time!</b><span>${(rb.prev.t-rb.t).toFixed(3)} s faster than your old best of ${fmtMs(rb.prev.t)}</span>`:`<b>🏆 Your first finish here</b><span>${fmtMs(rb.t)} is your time to beat</span>`):`<b>Your best: ${fmtMs(rb.prev.t)}</b><span>${(rb.t-rb.prev.t).toFixed(3)} s off your best</span>`)+`<small>${esc(bestLabel(rb.k))}</small>`;
+  $('#winBest').classList.toggle('nb2',!!(rb&&rb.isNew));
+  $('#winTxt').textContent=`${G.words.length.toLocaleString()} word${G.words.length>1?'s':''} in a ${G.N}×${G.N} grid${timed()?' · '+fmtMs(G.elapsed):' · relaxed, no timer'}${G.hints?` · ${G.hints} hint${G.hints>1?'s':''}`:''}${G.nudges?` · ${G.nudges} nudge${G.nudges>1?'s':''}${timed()?` (+${G.nudges*NUDGE_S} s)`:''}`:''}${timed()&&(G.setup&&G.setup.penalty)>0?` · ${G.pen?`${G.pen} wrong (+${G.pen*G.setup.penalty} s)`:'no wrong guesses'}`:''}${(G.setup&&G.setup.bonus)>0&&timed()?` · ${(G.bonusW||[]).length} bonus word${(G.bonusW||[]).length===1?'':'s'}${G.bonusT?` (−${G.bonusT.toFixed(1)} s)`:''}`:''}`;
   sndWin();setTimeout(()=>buzz(look.hapWin),250);winConfetti();
   setTimeout(()=>{updPresetBtns();$('#win').hidden=false},fxLevel()==='full'?1600:500);
 }
@@ -2006,7 +2035,7 @@ function newGame(st,opt={}){
     const g=generate(st);btn.textContent='Start puzzle';btn.disabled=false;
     if(!g.words.length){toast('No words fit. Try a bigger grid or another list.');return}
     if(!META){toast('Still getting your saves ready, try again');return}
-    g.id=uid();g.pid=META.active;g.created=Date.now();if(opt.quick)g.quick=true;G=g;saveGame();enterGame();
+    g.id=uid();g.pid=META.active;g.created=Date.now();if(opt.quick)g.quick=true;g.tm=look.timer==='show'||look.timer==='off'?look.timer:'hide';G=g;saveGame();enterGame();
     if(g.words.length<st.count)setTimeout(()=>toast(`Fit ${g.words.length.toLocaleString()} of ${st.count.toLocaleString()} words in this grid`),300);
   },30);
 }
@@ -2049,7 +2078,7 @@ const MIGRATIONS={
 };
 const packGame=g=>{let s='';const c=g.cells;for(let i=0;i<c.length;i+=4096)s+=String.fromCharCode.apply(null,c.subarray(i,i+4096));return{...g,cells:s,schema:SAVE_SCHEMA}};
 const unpackGame=o=>({...o,cells:Uint8Array.from(o.cells,c=>c.charCodeAt(0))});
-const summary=g=>({id:g.id,label:g.label,N:g.N,found:g.words.reduce((a,w)=>a+(w.f?1:0),0),total:g.words.length,elapsed:g.elapsed||0,hints:g.hints||0,done:!!g.done,updated:g.updated||Date.now()});
+const summary=g=>({tm:tmOf(g),id:g.id,label:g.label,N:g.N,found:g.words.reduce((a,w)=>a+(w.f?1:0),0),total:g.words.length,elapsed:g.elapsed||0,hints:g.hints||0,done:!!g.done,updated:g.updated||Date.now()});
 function saveGame(){
   if(!G||!META||!G.id)return;
   G.updated=Date.now();KV.set('game:'+G.id,packGame(G));saveStats();
@@ -2152,14 +2181,14 @@ const avatar=(el,p)=>{el.innerHTML=avInner(p.icon,p.name);el.style.background=p.
 function renderPlayerBar(){const p=prof();if(!p)return;$('#playersTxt').textContent=META.profiles.length>1?'Switch player':'Players';applyPlayerColor();avatar($('#pav'),p);$('#pname0').textContent=p.name;$('#nameLink').hidden=!p.unnamed}
 function ago(t){const s=(Date.now()-t)/1000;if(s<60)return'just now';if(s<3600)return`${Math.floor(s/60)} min ago`;if(s<86400)return`${Math.floor(s/3600)} hr ago`;const d=Math.floor(s/86400);return d<30?`${d} day${d>1?'s':''} ago`:new Date(t).toLocaleDateString()}
 const TRASH='<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
-const saveRow=s=>{const pct=s.total?Math.round(s.found/s.total*100):0;return `<div class="sv${s.done?' done':''}" data-id="${esc(s.id)}"><button class="svm" data-act="open"><b>${esc(s.label)} · ${s.N}×${s.N}</b><span><span class="st">${s.done?'✓ Completed':`${s.found.toLocaleString()} of ${s.total.toLocaleString()} found (${pct}%)`}</span> · ${s.done?fmtMs(s.elapsed):fmt(s.elapsed)} · ${ago(s.updated)}</span><span class="pg" aria-hidden="true"><i style="width:${s.done?100:pct}%"></i></span></button><button class="svd" data-act="del" aria-label="${s.done?'Delete this finished puzzle':'Delete this saved game'}">${TRASH}</button></div>`};
+const saveRow=s=>{const pct=s.total?Math.round(s.found/s.total*100):0;return `<div class="sv${s.done?' done':''}" data-id="${esc(s.id)}"><button class="svm" data-act="open"><b>${esc(s.label)} · ${s.N}×${s.N}</b><span><span class="st">${s.done?'✓ Completed':`${s.found.toLocaleString()} of ${s.total.toLocaleString()} found (${pct}%)`}</span> · ${s.tm==='off'?'Relaxed':s.done?fmtMs(s.elapsed):s.tm==='show'?fmt(s.elapsed):'In progress'} · ${ago(s.updated)}</span><span class="pg" aria-hidden="true"><i style="width:${s.done?100:pct}%"></i></span></button><button class="svd" data-act="del" aria-label="${s.done?'Delete this finished puzzle':'Delete this saved game'}">${TRASH}</button></div>`};
 function renderSaves(){
   try{renderPresets()}catch(e){}
   const list=SAVES.filter(s=>!s.done).sort((a,b)=>b.updated-a.updated),fin=SAVES.filter(s=>s.done).sort((a,b)=>b.updated-a.updated);
   if($('#archList')){$('#archList').innerHTML=fin.length?fin.map(saveRow).join(''):'<p class="empty">Puzzles you finish are kept here.</p>';$('#archN').textContent=fin.length?fin.length.toLocaleString():''}
   $('#savesN').textContent=$('#navSavesN').textContent=list.length?`${list.length}`:'';$('#navSaves').hidden=!list.length;if(!list.length&&curPage==='pgSaves')showPage('pgHome');
   const cur=SAVES.filter(s=>!s.done).sort((a,b)=>b.updated-a.updated)[0],rb=$('#resume');
-  if(cur){rb.hidden=false;rb.dataset.id=cur.id;$('#resumeInfo').textContent=`${cur.label} · ${cur.N}×${cur.N}\n${cur.found.toLocaleString()}/${cur.total.toLocaleString()} found · ${fmtMs(cur.elapsed)}`}else{rb.hidden=true;delete rb.dataset.id}
+  if(cur){rb.hidden=false;rb.dataset.id=cur.id;$('#resumeInfo').textContent=`${cur.label} · ${cur.N}×${cur.N}\n${cur.found.toLocaleString()}/${cur.total.toLocaleString()} found${cur.tm==='show'?' · '+fmt(cur.elapsed):''}`}else{rb.hidden=true;delete rb.dataset.id}
   $('#saves').innerHTML=list.length?list.map(saveRow).join('')
     :`<p class="empty">Games you start are saved here automatically, so you can come back to them any time.${fin.length?` Finished puzzles are under Options › Stats and achievements.`:''}</p>`;
 }
@@ -2520,8 +2549,10 @@ function syncShow(){syncDirBtns();$$('#sheet [data-show]').forEach(r=>{const [k,
 function syncLook(){$$('#sheet [data-k]').forEach(el=>{const v=look[el.dataset.k];if(el.type==='checkbox')el.checked=!!v;else el.value=v});syncShow()}
 function applyTheme(){document.documentElement.classList.toggle('noAnim',look.anim==='off');if(typeof startTex==='function'&&META)startTex();const t=look.theme;if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}
 let lastSelMode=null;
+let lastTimer;
 function lookChanged(){
   if(G&&lastSelMode&&lastSelMode!==look.selMode){panMode=look.selMode==='tap';G.move=undefined;$('#panBtn').setAttribute('aria-pressed',panMode);setCursor()}lastSelMode=look.selMode;
+  if(lastTimer!==undefined&&lastTimer!==look.timer&&G&&!G.done&&(look.timer==='show'||look.timer==='hide')&&tmOf()!=='off'){G.tm=look.timer;saveGame();updateMeta()}lastTimer=look.timer;
   applyTheme();savePrefs();syncShow();if(typeof syncHist==='function'&&startLook!==undefined)try{syncHist()}catch(e){}drawPreviews();
   applyLayout();
   if(G&&!$('#game').hidden){snap=null;clearTimeout(snapT);snapT=setTimeout(()=>{buildSnap();req()},160);req()}
@@ -2530,7 +2561,7 @@ $$('#sheet [data-k]').forEach(el=>{
   const ev=el.type==='checkbox'||el.tagName==='SELECT'?'change':'input';
   el.addEventListener(ev,()=>{beforeLook(ev==='change');look[el.dataset.k]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;lookChanged();syncDirBtns()});
 });
-const openLook=()=>{tickClock();$('#closeLookTxt').textContent=$('#game').hidden?'Save and return to menu':'Save and return to game';startLook=JSON.stringify(look);lastPush=0;syncHist();syncLook();$('#sheet').hidden=false;requestAnimationFrame(()=>drawPreview($('#pv')))};
+const openLook=()=>{tickClock();lastTimer=look.timer;$('#closeLookTxt').textContent=$('#game').hidden?'Save and return to menu':'Save and return to game';startLook=JSON.stringify(look);lastPush=0;syncHist();syncLook();$('#sheet').hidden=false;requestAnimationFrame(()=>drawPreview($('#pv')))};
 $('#lookBtn').onclick=openLook;$('#lookBtn2').onclick=openLook;
 $('#closeLook').onclick=()=>{$('#sheet').hidden=true;savePrefs();if(prof()&&startLook!==JSON.stringify(look))toast(`Appearance saved for ${prof().name}. It applies to all of their games.`,3000);if(G&&!$('#game').hidden&&!snap)buildSnap()};
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('#closeLook').click()});
@@ -2687,6 +2718,7 @@ function recordWin(){
   if(st.src==='subject'&&THEMES[st.theme]&&!STATS.themes.includes(st.theme))STATS.themes.push(st.theme);
   if(st.ui==='simple'&&st.level>=1&&st.level<=10&&!STATS.levels.includes(st.level|0))STATS.levels.push(st.level|0);
   STATS.puzzles++;if(G.quick)STATS.quick++;if(G.setup&&G.setup.mode==='frenzy')STATS.frenzy++;
+  if(!timed()){saveStats();return null}
   const k=bestKey(G),prev=STATS.best[k],t=G.elapsed,isNew=!prev||t<prev.t;
   if(isNew)STATS.best[k]={t,d:Date.now(),l:String(G.label||'').slice(0,40)};
   saveStats();return {k,prev,isNew,t};
@@ -2750,8 +2782,8 @@ function showAchPop(){
   $('#achPopName').textContent=a.n;$('#achPopDesc').textContent=a.d;el.hidden=false;el.classList.remove('out');
   setTimeout(()=>{el.classList.add('out');setTimeout(()=>{el.hidden=true;achShowing=false;showAchPop()},300)},2600);
 }
-function winContext(){const st=G.setup||{};return{win:true,N:G.N,t:G.elapsed,hints:(G.hints||0)+(G.nudges||0),words:G.words.length,frenzy:st.mode==='frenzy',allCopies:!!st.allCopies,custom:st.src==='subject'&&st.theme==='Custom',fullDict:st.src==='dict'&&st.dict==='full',penalty:(st.penalty|0)>0,pen:G.pen||0,hour:new Date().getHours()}}
-function logFind(){foundLog.push(G.elapsed);const n=foundLog.length,l=foundLog[n-1];checkAch({hat:n>=3&&l-foundLog[n-3]<=10,combo:n>=5&&l-foundLog[n-5]<=30})}
+function winContext(){const st=G.setup||{};return{win:true,N:G.N,t:timed()?G.elapsed:Infinity,hints:(G.hints||0)+(G.nudges||0),words:G.words.length,frenzy:st.mode==='frenzy',allCopies:!!st.allCopies,custom:st.src==='subject'&&st.theme==='Custom',fullDict:st.src==='dict'&&st.dict==='full',penalty:(st.penalty|0)>0,pen:G.pen||0,hour:new Date().getHours()}}
+function logFind(){if(!timed())return;foundLog.push(G.elapsed);const n=foundLog.length,l=foundLog[n-1];checkAch({hat:n>=3&&l-foundLog[n-3]<=10,combo:n>=5&&l-foundLog[n-5]<=30})}
 const MEDAL='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="7"/><path d="M8.5 2.5L12 7l3.5-4.5M12 10.5l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z"/></svg>';
 function renderAch(){
   const n=ACH.filter(a=>STATS.ach[a.id]).length;$('#achCount').textContent=`${n} of ${ACH.length}`;
@@ -2780,7 +2812,7 @@ const TOUR=[
   {el:'#navSaves',h:'Saved games',t:'Puzzles you haven’t finished are saved here automatically.'},
   {el:'#playersBtn',h:'Switch player',t:'Opens Player Select, where you can switch to another player, start a new file, or copy or delete one. Each file keeps its own games and progress.'},
   {el:'#navMore',h:'Options',t:'Your stats, achievements and finished puzzles, players and backup, appearance and sound, and help.'},
-  {h:'You’re all set',t:'Tap Quick play to jump in. In a game, the timer waits on the Ready screen until you tap Start.'}
+  {h:'You’re all set',t:'Tap Quick play to jump in. The timer is hidden unless you turn it on, and nothing starts until you tap Start.'}
 ];
 let tourSteps=[],tourI=0;
 function startTour(){
