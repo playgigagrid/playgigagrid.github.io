@@ -494,7 +494,7 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 #game[data-panel=bottom] #main{flex-direction:column}
 #game:not([data-panel=popup]) #drawer{position:static;max-height:none;box-shadow:none;border-top:0;flex:none}
 #game[data-panel=bottom] #drawer{height:var(--ph);border-top:1px solid var(--line)}
-#game[data-panel=left] #drawer,#game[data-panel=right] #drawer{width:min(50%,calc(var(--cols)*var(--cw) + 26px))}
+#game[data-panel=left] #drawer,#game[data-panel=right] #drawer{width:var(--sw,min(50%,calc(var(--cols)*var(--cw) + 26px)))}
 #game[data-panel=left] #drawer{order:-1;border-right:1px solid var(--line)}
 #game[data-panel=right] #drawer{border-left:1px solid var(--line)}
 #game:not([data-panel=popup]) #dh{min-height:34px;cursor:default;justify-content:flex-start;padding:0 12px;font-size:14px}
@@ -506,9 +506,9 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 #game:not([data-panel=bottom]) #chips{--kc:var(--cols)}
 #game[data-panel=bottom] #chips{--kc:var(--bcols,4)}
 /* bottom list: compact pills that flow like tags, so many more words fit; found words are smaller and quieter */
-#game[data-panel=bottom] #chips{gap:6px;align-content:flex-start}
-#game[data-panel=bottom] .chip{flex:0 0 auto!important;border-radius:999px!important;padding:5px 12px!important;white-space:nowrap!important;overflow-wrap:normal!important;min-height:32px}
-#game[data-panel=bottom] .chip.f{font-size:calc(var(--fs) * .88);padding:4px 10px!important;min-height:28px;opacity:.8}
+#game:not([data-panel=popup]) #chips{gap:6px;align-content:flex-start}
+#game:not([data-panel=popup]) .chip{flex:0 0 auto!important;border-radius:999px!important;padding:5px 12px!important;white-space:nowrap!important;overflow-wrap:normal!important;min-height:32px}
+#game:not([data-panel=popup]) .chip.f{font-size:calc(var(--fs) * .88);padding:4px 10px!important;min-height:28px;opacity:.8}
 #drawer.short .dtools{display:none}
 #game:not([data-panel=popup]) .chip{flex:0 0 calc((100% - (var(--kc) - 1)*4px)/var(--kc));height:auto;border-radius:8px;text-align:start;padding:6px 8px;min-height:32px;font-size:var(--fs);line-height:1.2;letter-spacing:0;overflow-wrap:anywhere;white-space:normal}
 </style>
@@ -1476,9 +1476,9 @@ function clampView(){view.s=clampS(view.s);const gw=G.nx*C*view.s,gh=G.ny*C*view
 function fit(){const s=fitScale();view={s,ox:(W-G.nx*C*s)/2,oy:(H-BOT-G.ny*C*s)/2}}
 function resize(){
   const r=wrap.getBoundingClientRect();if(!r.width)return;
-  const had=W>0&&G,cx=had?(W/2-view.ox)/view.s:0,cy=had?((H-BOT)/2-view.oy)/view.s:0;
+  const had=W>0&&G,cx=had?(W/2-view.ox)/view.s:0,cy=had?((H-BOT)/2-view.oy)/view.s:0,wasFit=had&&view.s<=fitScale()*1.03;
   dpr=Math.min(devicePixelRatio||1,3);W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
-  if(G){if(had){view.ox=W/2-cx*view.s;view.oy=(H-BOT)/2-cy*view.s;clampView()}else fit()}
+  if(G){if(had&&!wasFit){view.ox=W/2-cx*view.s;view.oy=(H-BOT)/2-cy*view.s;clampView()}else fit()}
   req();
 }
 const ro=new ResizeObserver(resize);ro.observe(wrap);
@@ -1894,7 +1894,12 @@ function reorderChips(animate){
 }
 /* bottom list size: as tall as its words need, using the free space under the puzzle, never smaller than the chosen minimum */
 function sizePanel(){
-  const g=$('#game');if(!G||panelMode()!=='bottom'){g.style.setProperty('--ph',look.panelH+'%');return}
+  const g=$('#game'),pm=G?panelMode():'';
+  if(pm==='left'||pm==='right'){g.style.setProperty('--ph',look.panelH+'%');const m=$('#main'),mw=m.clientWidth,mh=m.clientHeight;if(!mw||!mh)return;
+    const base=Math.min(mw*.5,(+look.panelCols||2)*(parseFloat(getComputedStyle(g).getPropertyValue('--cw'))||124)+26),gridW=(mh-16)*G.nx/G.ny+16;
+    g.style.setProperty('--sw',Math.round(Math.max(base,Math.min(mw*.5,mw-gridW-8)))+'px');return}
+  g.style.removeProperty('--sw');
+  if(!G||pm!=='bottom'){g.style.setProperty('--ph',look.panelH+'%');return}
   const m=$('#main'),mh=m.clientHeight,mw=m.clientWidth;if(!mh||!mw)return;
   const gridH=(mw-16)*G.ny/G.nx+16,minP=mh*look.panelH/100,maxP=Math.max(minP,mh-gridH-8);
   const d=$('#drawer'),c=$('#chips'),head=d.offsetHeight-c.clientHeight,need=head+c.scrollHeight+6;
