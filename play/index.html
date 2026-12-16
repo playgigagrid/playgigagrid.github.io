@@ -2138,7 +2138,8 @@ function sizePanel(keep){
 addEventListener('resize',()=>{if(G&&!$('#game').hidden)sizePanel()});
 function setDrawer(open){$('#drawer').classList.toggle('open',open);$('#dh').setAttribute('aria-expanded',open);
   if(!G||$('#game').hidden)return;
-  requestAnimationFrame(()=>{const wr=$('#wrap').getBoundingClientRect(),dr=$('#drawer').getBoundingClientRect();
+  requestAnimationFrame(()=>{if(!W||!G||$('#game').hidden){dInset=0;return} /* a game that is just opening gets fitted by enterGame; don't slide it from the last game's spot */
+    const wr=$('#wrap').getBoundingClientRect(),dr=$('#drawer').getBoundingClientRect();
     dInset=open&&panelMode()==='popup'?Math.max(0,Math.min(wr.height*.85,wr.bottom-dr.top)):0;
     const from=view.oy;clampView();const to=view.oy;if(Math.abs(to-from)<1){req();return}
     const D=look.anim==='off'||reduceMQ.matches?0:280,t0=performance.now();
