@@ -439,6 +439,7 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 #time.cnt2{font-size:.8em}
 .stat b{font-size:18px;font-variant-numeric:tabular-nums}
 .stat b small{font-size:13px;font-weight:600;color:var(--mute)}
+.stat b{white-space:nowrap}
 .stat span{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #wrap{flex:1;position:relative;overflow:hidden}
 #mini{position:absolute;right:10px;top:10px;border-radius:10px;border:2px solid var(--ink);box-shadow:0 6px 18px rgb(0 0 0/.35);opacity:0;pointer-events:none;transition:opacity .35s;touch-action:none;background:var(--bg)}
@@ -1863,11 +1864,17 @@ const fmt=t=>{t=Math.floor(t);const h=Math.floor(t/3600),m=Math.floor(t/60)%60,s
 /* timer per game: hide (default: kept quietly, shown at the finish), show (calm m:ss clock), off (relaxed: no time at all) */
 const tmOf=g=>{g=g||G;const t=g&&g.tm;return t==='show'||t==='off'||t==='hide'?t:look.timer==='show'?'show':'hide'};
 const timed=()=>tmOf()!=='off';
-function topTime(){if(!G)return;const el=$('#time');if(tmOf()==='show'){const v=fmt(G.elapsed);if(el.textContent!==v)el.textContent=v}else{const f=foundN(),v=`${f.toLocaleString()} of ${G.words.length.toLocaleString()}`;if(el.textContent!==v)el.textContent=v}el.classList.toggle('cnt2',tmOf()!=='show'&&el.textContent.length>9)}
+/* top line: the count (or the clock and count); second line: subject and size, so the subject is never cut off */
+function topTime(){if(!G)return;const el=$('#time'),f=foundN(),n=G.words.length;
+  const h=tmOf()==='show'?`${fmt(G.elapsed)}<small> · ${f.toLocaleString()}/${n.toLocaleString()}</small>`:`${f.toLocaleString()} of ${n.toLocaleString()}<small> words</small>`;
+  if(el.innerHTML!==h)el.innerHTML=h;el.classList.toggle('cnt2',`${f} of ${n}`.length>10)}
 function flashTime(cls){if(tmOf()!=='show')return;const t=$('#time');t.classList.remove('penflash','bonflash');void t.offsetWidth;t.classList.add(cls)}
+/* second line: subject and size; on narrow screens the size is dropped so the subject always shows in full */
+function fitMeta(){if(!G)return;const m=$('#meta');m.textContent=`${G.label} · ${G.N}×${G.N}`;const r=m.getBoundingClientRect();if(!r.width)return;const avail=$('#pauseBtn').getBoundingClientRect().right-r.left-10;if(m.scrollWidth>avail)m.textContent=G.label}
+addEventListener('resize',()=>{if(G&&!$('#game').hidden)fitMeta()});
 function updateMeta(){
   const f=foundN();$('#cnt').textContent=`${f.toLocaleString()}/${G.words.length.toLocaleString()}`;
-  $('#meta').textContent=tmOf()==='show'?`${G.label} · ${G.N}×${G.N} · ${f}/${G.words.length} found`:`words · ${G.label} · ${G.N}×${G.N}${tmOf()==='off'?' · relaxed':''}`;topTime();
+  fitMeta();$('#pauseBtn').title=`Pause · ${G.label} · ${G.N}×${G.N}${tmOf()==='off'?' · relaxed game':''}`;topTime();
 }
 function renderChips(){
   const fe=look.foundEnd!==false,idx=G.words.map((w,i)=>i).sort((a,b)=>(fe?(G.words[a].f?1:0)-(G.words[b].f?1:0):0)||G.words[a].d.localeCompare(G.words[b].d));
