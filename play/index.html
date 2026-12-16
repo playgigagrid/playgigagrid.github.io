@@ -456,6 +456,18 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 .stat b{white-space:nowrap}
 .stat span{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #wrap{flex:1;position:relative;overflow:hidden}
+/* power-ups: one round button in the corner of the puzzle; tap it for the round power-up buttons */
+#pw{position:absolute;right:12px;bottom:12px;z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+#pw[hidden],#pwTray[hidden]{display:none}
+#pwBtn,.pwb{position:relative;width:52px;height:52px;border-radius:50%;border:2px solid var(--ink);background:var(--card);color:var(--ink);display:grid;place-items:center;font-size:24px;line-height:1;box-shadow:0 4px 14px rgb(0 0 0/.3);padding:0}
+#pwBtn[aria-expanded=true]{background:#ffd60a;color:#0a0a0a;border-color:#0a0a0a}
+#pwBtn b,.pwb b{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#e11d48;color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;border:2px solid var(--surf)}
+#pwBtn b:empty{display:none}
+#pwTray{display:flex;flex-direction:column;align-items:flex-end;gap:10px;animation:pwUp .18s ease-out}
+@keyframes pwUp{from{opacity:0;transform:translateY(10px)}}
+.pwr{display:flex;align-items:center;gap:8px}.pwr span{padding:4px 10px;border-radius:999px;background:var(--card);border:1.5px solid var(--line);color:var(--ink);font-size:13px;font-weight:700;box-shadow:0 2px 8px rgb(0 0 0/.25);white-space:nowrap}
+.pwb[disabled]{opacity:.45}.pwb b.z{background:#6b7280}
+.pixfont #pwBtn,.pixfont .pwb{background:#000;border-color:#00f0ff;box-shadow:0 0 10px #00f0ff}
 #viewBar{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border-radius:14px;border:2px solid #0a0a0a;background:#ffd60a;color:#0a0a0a;font:inherit;font-size:16px;font-weight:800;white-space:nowrap}
 #game #viewBar svg{width:20px!important;height:20px!important;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 #game.viewing #pauseBtn{display:none}
@@ -547,7 +559,7 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 <button id="lookBtn2" class="ib" aria-label="Change appearance" title="Change appearance"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c1.2 0 1.8-.8 1.8-1.7 0-.9-.7-1.3-.7-2.2 0-1 .8-1.6 1.8-1.6H17a4 4 0 004-4c0-4.7-4-8.5-9-8.5z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button>
 </header>
 <div id="main">
-<div id="wrap"><canvas id="cv" aria-label="Word search grid"></canvas><canvas id="mini" aria-label="Mini-map: tap to jump there"></canvas></div>
+<div id="wrap"><div id="pw" hidden><div id="pwTray" hidden></div><button id="pwBtn" type="button" aria-label="Power-ups" aria-expanded="false"><span class="pwi">✨</span><b id="pwN"></b></button></div><canvas id="cv" aria-label="Word search grid"></canvas><canvas id="mini" aria-label="Mini-map: tap to jump there"></canvas></div>
 <div id="ready" hidden role="dialog" aria-modal="true" aria-labelledby="rdyT">
 <div class="rdc">
 <h2 id="rdyT">Ready?</h2>
@@ -556,6 +568,7 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 <p id="rdyTmNote" class="rdtmn"></p>
 <button id="rdyGo" class="rdgo">Start</button>
 <button id="giveUp" class="rdgu" type="button" hidden>Give up and show the answers</button>
+<button id="testWin" class="rdgu" type="button" hidden>🧪 Tester: finish this game now</button>
 <p class="rdtip">The puzzle stays hidden until you’re ready.<span class="kb"> Press Enter to begin, or P to pause during play.</span></p>
 </div>
 </div>
@@ -965,7 +978,7 @@ summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px}
 <h3><i>4</i>Shields</h3>
 <ul><li>With <b>Find every copy</b> on, words hidden in more than one place show a shield with the number of copies left.</li><li>Find every copy to break the shield and cross the word off.</li><li><b>Shield Frenzy</b> mode hides every word the same number of times, all behind shields, with tricky filler to camouflage them.</li></ul>
 <h3><i>5</i>Saving and players</h3>
-<ul><li>Tap the <b>word count</b> at the top (with the pause sign) to pause. The puzzle is hidden until you tap Resume, and the game also pauses by itself when you leave the app.</li><li><b>Puzzle sets</b> are a ladder of quick games: each starts at 5×5, you play 3 games per tier, and every tier's grid jumps a little more than the last (5, 6, 8, 11, 15…), with more words and shields. Choose Coffee Break (3 tiers) up to the Gigagrid Epic (15 tiers, ending at 110×110). Your place is saved, and giving up starts the climb over.</li><li>Stuck for good? On the Paused screen, <b>Give up and show the answers</b> reveals every remaining word (after three confirmations). That game doesn’t count toward your time, stats or achievements.</li><li>Every puzzle <b>saves automatically.</b> Tap <b>Continue</b> on the home screen to jump back in, or open <b>Saved games</b> for older puzzles. Finished puzzles are kept under <b>Options › Stats and achievements</b>.</li><li>Each player has their own games and settings. Open <b>Options › Players and backup</b> to add players or back them up.</li></ul>
+<ul><li>Tap the <b>word count</b> at the top (with the pause sign) to pause. The puzzle is hidden until you tap Resume, and the game also pauses by itself when you leave the app.</li><li><b>Puzzle sets</b> are a ladder of quick games: each starts at 5×5, you play 3 games per tier, and every tier's grid jumps a little more than the last (5, 6, 8, 11, 15…), with more words and shields. Choose Coffee Break (3 tiers) up to the Gigagrid Epic (15 tiers, ending at 110×110). Your place is saved, and giving up starts the climb over.</li><li><b>Power-ups</b> (the round ✨ button in a game): Lantern glows softly where a few hidden words are, Spotlight flashes their first letters, Shield breaker finds a copy of a shielded word, and Freeze stops the timer for 60 seconds. Both Lantern and Spotlight only last a moment and work on what's on your screen. You get one as a gift each day you play, and more for finishing Puzzle sets. You can hold up to 5 of each. Games where you use one don't set best times.</li><li>Stuck for good? On the Paused screen, <b>Give up and show the answers</b> reveals every remaining word (after three confirmations). That game doesn’t count toward your time, stats or achievements.</li><li>Every puzzle <b>saves automatically.</b> Tap <b>Continue</b> on the home screen to jump back in, or open <b>Saved games</b> for older puzzles. Finished puzzles are kept under <b>Options › Stats and achievements</b>.</li><li>Each player has their own games and settings. Open <b>Options › Players and backup</b> to add players or back them up.</li></ul>
 <h3><i>6</i>Make it yours</h3>
 <ul><li>Open <b>Options › Appearance and sound</b> for colors, fonts, the word list layout, hints, animations and sound.</li><li>Changed something by mistake? Use <b>Undo</b> at the top of the Appearance menu.</li></ul>
 <button id="helpGo" class="primary" type="button">Got it</button>
@@ -1594,8 +1607,9 @@ function render(){
   const ctx=cv.getContext('2d');
   drawScene(ctx,W,H,dpr,G,view,{snap,sel,anchor,pulse,miss,now,nextI:foundN(),sweep:sw,area:areaHint,hideLetters:!$('#ready').hidden});
   if(parts.length||rings.length)stepParts(ctx,dt);
+  const pwOn=drawPwFx(ctx);
   updMini();zoomTip();
-  if(pulse||miss||areaHint||parts.length||rings.length||sweeps.size)req();else lastFrame=0;
+  if(pulse||miss||areaHint||parts.length||rings.length||sweeps.size||pwOn)req();else lastFrame=0;
 }
 const fitScale=()=>Math.max(.0001,Math.min((W-16)/(G.nx*C),(H-BOT-16)/(G.ny*C)));
 const maxScale=()=>Math.max(fitScale(),Math.min(W,H-BOT)/(10*C)); /* zoom in no further than about 10 letters across the narrower side */
@@ -2024,7 +2038,7 @@ const tmOf=g=>{g=g||G;const t=g&&g.tm;return t==='show'||t==='off'||t==='hide'?t
 const timed=()=>tmOf()!=='off';
 /* top line: the count (or the clock and count); second line: subject and size, so the subject is never cut off */
 function topTime(){if(!G)return;const el=$('#time'),f=foundN(),n=G.words.length;
-  const h=tmOf()==='show'?`${fmt(G.elapsed)}<small> · ${f.toLocaleString()}/${n.toLocaleString()}</small>`:`${f.toLocaleString()} of ${n.toLocaleString()}<small> words</small>`;
+  const h=tmOf()==='show'?`${G.freezeLeft>0?'❄️ ':''}${fmt(G.elapsed)}<small> · ${f.toLocaleString()}/${n.toLocaleString()}</small>`:`${f.toLocaleString()} of ${n.toLocaleString()}<small> words</small>`;
   if(el.innerHTML!==h)el.innerHTML=h;el.classList.toggle('cnt2',`${f} of ${n}`.length>10);
   const room=$('#pauseBtn').getBoundingClientRect().right-el.getBoundingClientRect().left-8;if(room>0&&el.scrollWidth>room){const sm=el.querySelector('small');if(sm)sm.remove()}}
 function flashTime(cls){if(tmOf()!=='show')return;const t=$('#time');t.classList.remove('penflash','bonflash');void t.offsetWidth;t.classList.add(cls)}
@@ -2120,7 +2134,7 @@ function toast(t,ms){const el=$('#toast');if(!$('#game').hidden)document.documen
 let clockLast=0;
 const clockOn=()=>!document.hidden&&G&&!G.done&&!$('#game').hidden&&$('#sheet').hidden&&$('#help').hidden&&$('#ready').hidden&&!(gm&&gm.hold);
 /* Adds the exact time since the last reading. Called often, and once more at the moment a puzzle is finished. */
-function tickClock(){const n=performance.now();if(clockOn()&&clockLast){const dt=(n-clockLast)/1000;heatTick(dt);G.elapsed+=dt;STATS.playSec+=dt;if(G.bonusPend)applyBonus();topTime()}clockLast=n}
+function tickClock(){const n=performance.now();if(clockOn()&&clockLast){const dt=(n-clockLast)/1000;heatTick(dt);if(G.freezeLeft>0){G.freezeLeft=Math.max(0,G.freezeLeft-dt);if(!G.freezeLeft)toast('The timer is running again')}else G.elapsed+=dt;STATS.playSec+=dt;if(G.bonusPend)applyBonus();topTime()}clockLast=n}
 function heatTick(dt){
   if(!G||Math.max(G.nx,G.ny)<50||!(dt>0&&dt<1)||view.s<=fitScale()*1.05)return;
   if(!G.heat||!Array.isArray(G.heat.d)){const b=Math.max(1,Math.ceil(Math.max(G.nx,G.ny)/40)),w=Math.ceil(G.nx/b),h=Math.ceil(G.ny/b);G.heat={b,w,h,d:new Array(w*h).fill(0)}}
@@ -2160,23 +2174,85 @@ document.addEventListener('visibilitychange',()=>{
   const ms=awayMs();if(hiddenAt&&ms&&Date.now()-hiddenAt>ms&&META&&META.profiles.length>1&&!freshStart()&&$('#files').hidden&&$('#welcome').hidden)toPlayerSelect();hiddenAt=0;
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden){saveGame();if(G&&!G.done&&!$('#game').hidden){showReady();try{render()}catch(e){}}}});
-function showReady(){
+function showReady(){closePwTray();$('#pw').hidden=true;
   tickClock();
   if(!G||G.done){$('#ready').hidden=true;return}
   const f=G.words.reduce((a,w)=>a+(w.f?1:0),0),n=G.words.length;
   $('#rdyT').textContent=f||G.elapsed>=1?'Paused':'Ready?';
   const started=f||G.elapsed>=1;
   $('#rdyInfo').innerHTML=`${esc(G.label)} · ${G.N}×${G.N}<br>`+(started?`${f.toLocaleString()} of ${n.toLocaleString()} found${tmOf()==='show'?' · '+fmt(G.elapsed):''}`:`${n.toLocaleString()} word${n>1?'s':''} to find`);
-  syncRdyTm(started);$('#giveUp').hidden=!started;
+  syncRdyTm(started);$('#giveUp').hidden=!started;$('#testWin').hidden=!isTester();
   {const r=curSet(),d=G.set&&r&&r.run===G.set.run&&setDef(r.id),el=$('#rdySet');el.hidden=!d;if(d)el.innerHTML=`${esc(d.name)} · ${setPos(d,G.set.k)}${setBarHTML(d.len,G.set.k,true)}`}
   $('#rdyGo').textContent=f||G.elapsed>=1?'Resume':'Start';
   sel=anchor=null;$('#selPop').hidden=true;$('#ready').hidden=false;req();
 }
-function startPlay(){if($('#ready').hidden)return;$('#ready').hidden=true;
+/* ---------- power-ups ---------- */
+const PW={lantern:{n:'Lantern',i:'🏮',d:'Dims the puzzle and glows softly where a few hidden words are, for a moment'},
+  spot:{n:'Spotlight',i:'🔦',d:'Flashes the first letter of the hidden words on your screen, briefly'},
+  shield:{n:'Shield breaker',i:'🔨',d:'Finds one copy of a shielded word for you'},
+  freeze:{n:'Freeze',i:'❄️',d:'Stops the timer for 60 seconds'}};
+/* tester profile: a player named "Gigatester" always has full power-ups and a button to finish a game instantly, for trying rewards quickly */
+const isTester=()=>{try{return !!prof()&&prof().name.trim().toLowerCase()==='gigatester'}catch(e){return false}};
+function testerFill(){if(!isTester())return;for(const k of PW_KINDS)STATS.pw[k]=PW_CAP;saveStats();updPw()}
+const pwTotal=()=>PW_KINDS.reduce((a,k)=>a+(STATS.pw[k]||0),0);
+/* gives n random power-ups (Freeze only to players who show the timer), never above 5 of a kind; returns what was given */
+function grantPw(n){const got=[];for(let i=0;i<n;i++){const pool=[['lantern',35],['spot',35],['shield',20],['freeze',look.timer==='show'?10:0]].filter(([k,w])=>w&&STATS.pw[k]<PW_CAP);
+  if(!pool.length)break;let r=Math.random()*pool.reduce((a,x)=>a+x[1],0),k=pool[0][0];for(const [kk,w] of pool){if((r-=w)<0){k=kk;break}}STATS.pw[k]++;got.push(k)}
+  if(got.length){saveStats();updPw()}return got}
+const pwList=got=>{const c={};got.forEach(k=>c[k]=(c[k]||0)+1);return Object.keys(c).map(k=>`${PW[k].i} ${PW[k].n}${c[k]>1?' ×'+c[k]:''}`).join(', ')};
+/* one gift a day, the first time the game is opened that day; nothing is lost on days you don't play */
+function dailyGift(){if(!META||!STATS)return;const k=dayKey();if(STATS.giftDay===k)return;STATS.giftDay=k;const got=grantPw(1);saveStats();
+  if(got.length)toast(`🎁 Daily gift: ${pwList(got)}. Find your power-ups in the ✨ button during a game.`,4500)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(dailyGift,800)});
+function updPw(){const box=$('#pw');if(!box)return;const on=G&&!G.done&&!$('#game').hidden&&$('#ready').hidden&&$('#viewBar').hidden;box.hidden=!on;if(!on){closePwTray();return}
+  const n=pwTotal();$('#pwN').textContent=n?n:'';if(!$('#pwTray').hidden)renderPwTray()}
+const shieldLeft=()=>G&&G.words.some(w=>!w.f&&w.all&&w.all.length>1&&w.hit.length<w.all.length);
+function renderPwTray(){$('#pwTray').innerHTML=PW_KINDS.filter(k=>k!=='freeze'||tmOf()==='show').map(k=>{const n=STATS.pw[k]||0,off=!n||(k==='shield'&&!shieldLeft());
+  return `<div class="pwr"><span>${PW[k].n}</span><button class="pwb" type="button" data-pw="${k}" aria-label="${PW[k].n}: ${n} left. ${PW[k].d}"${off?' disabled':''}>${PW[k].i}<b class="${n?'':'z'}">${n}</b></button></div>`}).join('')}
+function closePwTray(){const t=$('#pwTray');if(t)t.hidden=true;const b=$('#pwBtn');if(b)b.setAttribute('aria-expanded','false')}
+$('#pwBtn').onclick=e=>{e.stopPropagation();const t=$('#pwTray');if(!t.hidden){closePwTray();return}
+  if(!pwTotal()){toast('No power-ups yet. You get one as a gift each day you play, and more for finishing Puzzle sets.',4000);return}
+  renderPwTray();t.hidden=false;$('#pwBtn').setAttribute('aria-expanded','true')};
+$('#pwTray').addEventListener('click',e=>{const b=e.target.closest('.pwb');if(!b||b.disabled)return;usePw(b.dataset.pw)});
+let pwFx=null; /* {kind, t0, dur, spots:[[x,y,r]] (screen px), letters:[[cx,cy]]} */
+function viewCells(){return {x0:-view.ox/view.s/C,y0:-view.oy/view.s/C,x1:(W-view.ox)/view.s/C,y1:(H-BOT-view.oy)/view.s/C}}
+function unfoundSpots(){const out=[];for(const w of G.words){if(w.f)continue;const L=w.g.length;
+  if(w.all){w.all.forEach((a,ci)=>{if(!w.hit.includes(ci))out.push({w,x:a[0],y:a[1],dx:a[2],dy:a[3],L,ci})})}else out.push({w,x:w.x,y:w.y,dx:w.dx,dy:w.dy,L})}return out}
+function inView(o,v){for(let i=0;i<o.L;i++){const x=o.x+o.dx*i+.5,y=o.y+o.dy*i+.5;if(x>=v.x0&&x<=v.x1&&y>=v.y0&&y<=v.y1)return true}return false}
+function usePw(k){if(!G||G.done||!(STATS.pw[k]>0))return;const v=viewCells(),all=unfoundSpots();
+  if(k==='shield'){const c=all.filter(o=>o.w.all&&o.w.all.length>1);if(!c.length){toast('No shields left to break in this puzzle');return}
+    const vis=c.filter(o=>inView(o,v)),o=(vis.length?vis:c)[rand((vis.length?vis:c).length)];
+    spend(k);closePwTray();commit({x:o.x,y:o.y,dx:o.dx,dy:o.dy,len:o.L-1});req();return}
+  if(k==='freeze'){spend(k);closePwTray();tickClock();G.freezeUntil=G.elapsed+0;G.freezeLeft=60;toast('❄️ The timer is frozen for 60 seconds');topTime();return}
+  if(!all.length)return;
+  let pick=all.filter(o=>inView(o,v));const cx=(v.x0+v.x1)/2,cy=(v.y0+v.y1)/2;
+  if(!pick.length)pick=[all.slice().sort((a,b)=>Math.hypot(a.x-cx,a.y-cy)-Math.hypot(b.x-cx,b.y-cy))[0]];
+  spend(k);closePwTray();
+  const scr=(x,y)=>[view.ox+(x*C+C/2)*view.s,view.oy+(y*C+C/2)*view.s],cell=C*view.s;
+  if(k==='lantern'){pick=shuffle(pick).slice(0,3);
+    /* a soft glow over the area of each word, nudged off-centre so it hints at a place, not a line */
+    pwFx={kind:k,t0:performance.now(),dur:1600,spots:pick.map(o=>{const m=(o.L-1)/2,[sx,sy]=scr(o.x+o.dx*m+(Math.random()-.5)*1.2,o.y+o.dy*m+(Math.random()-.5)*1.2);return [sx,sy,cell*(o.L*.5+1.3)]})}}
+  else{pick=shuffle(pick).slice(0,8);pwFx={kind:k,t0:performance.now(),dur:1200,letters:pick.map(o=>[o.x,o.y])}}
+  req();
+}
+function spend(k){STATS.pw[k]--;if(isTester())STATS.pw[k]=PW_CAP;if(!STATS.pwKinds.includes(k))STATS.pwKinds.push(k);G.pwUsed=(G.pwUsed||0)+1;saveStats();saveGame();updPw();checkAch()}
+/* drawn over the puzzle while a power-up is showing */
+function drawPwFx(ctx){if(!pwFx)return false;const k=(performance.now()-pwFx.t0)/pwFx.dur;if(k>=1){pwFx=null;return false}
+  const a=k<.15?k/.15:k>.7?(1-k)/.3:1;ctx.setTransform(dpr,0,0,dpr,0,0);
+  if(pwFx.kind==='lantern'){const m=document.createElement('canvas');m.width=Math.ceil(W);m.height=Math.ceil(H-BOT);const c=m.getContext('2d');
+    c.fillStyle=`rgba(0,0,0,${(.8*a).toFixed(3)})`;c.fillRect(0,0,m.width,m.height);c.globalCompositeOperation='destination-out';
+    for(const [x,y,r] of pwFx.spots){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(0,0,0,${a})`);g.addColorStop(.55,`rgba(0,0,0,${(a*.75).toFixed(3)})`);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+    ctx.drawImage(m,0,0)}
+  else{const s=view.s;ctx.setTransform(dpr*s,0,0,dpr*s,dpr*view.ox,dpr*view.oy);ctx.globalAlpha=a;
+    for(const [x,y] of pwFx.letters){ctx.fillStyle='rgba(255,214,10,.35)';ctx.beginPath();ctx.arc(x*C+C/2,y*C+C/2,C*.5,0,7);ctx.fill();ring(ctx,x,y,C*.5,'#ffd60a',view)}
+    ctx.globalAlpha=1}
+  ctx.setTransform(dpr,0,0,dpr,0,0);return true}
+function startPlay(){if($('#ready').hidden)return;$('#ready').hidden=true;setTimeout(updPw,0);
   if(G.setup.allCopies&&G.words.some(w=>Array.isArray(w.all)&&w.all.length>1)&&!store.get('ws.shieldTip',false)){store.set('ws.shieldTip',true);setTimeout(()=>toast('🛡 Words with a shield are hidden more than once. Find every copy to cross them off.',5500),400)}markPlayedToday();startTimer();req()}
 $('#rdyGo').onclick=startPlay;
 /* give up: three confirmations, then every remaining word is shown (paler, with dashed list chips). No time, best time,
    stats or achievements are recorded for the game */
+$('#testWin').onclick=()=>{if(!G||G.done||!isTester())return;startPlay();for(const w of G.words){if(w.all)w.hit=w.all.map((_,c)=>c);if(!w.f){w.f=1;STATS.words++}}renderChips();updateMeta();win()};
 $('#giveUp').onclick=async()=>{
   if(!G||G.done)return;const n=G.words.length,f=foundN();
   if(await ask('Give up on this puzzle?',`You’ve found ${f.toLocaleString()} of ${n.toLocaleString()} words. Giving up shows where every remaining word is hidden. This game won’t count: no time, no best time and no achievements.`,[{label:'Keep playing',val:0,cls:'primary'},{label:'Give up',val:1}])!==1)return;
@@ -2191,11 +2267,11 @@ function setCard(sr){
   const d=sr.d,a=$('#again');$('#winPreset').hidden=true;
   if(sr.next){const tEnd=sr.k%TIER===0;$('#winH').textContent=look.fxStyle==='pixel'?(tEnd?`TIER ${tierOf(sr.k-1)+1} CLEAR!`:`STAGE ${sr.k} CLEAR!`):(tEnd?`Tier ${tierOf(sr.k-1)+1} complete!`:`Game ${(sr.k-1)%TIER+1} of ${TIER} done!`);a.firstChild.textContent=tEnd?'Next tier':'Next game';$('#againSub').textContent=`${setPos(d,sr.k)} · ${setSz(sr.k)}`;$('#winTxt').insertAdjacentHTML('beforeend',setBarHTML(d.len,sr.k,false))}
   else if(sr.complete){const R=sr.run;$('#winH').textContent=look.fxStyle==='pixel'?'SET COMPLETE!':'Set complete!';
-    $('#winTxt').innerHTML=`You climbed the whole ${esc(d.name)}: ${d.len} games in ${d.len/TIER} tiers, 5×5 to ${setSz(d.len-1)}, ${R.words.toLocaleString()} words found${look.timer==='show'?' in '+fmt(R.secs):''}${R.hints?'':', without a single hint'}.`+setBarHTML(d.len,d.len,false);
+    $('#winTxt').innerHTML=`You climbed the whole ${esc(d.name)}: ${d.len} games in ${d.len/TIER} tiers, 5×5 to ${setSz(d.len-1)}, ${R.words.toLocaleString()} words found${look.timer==='show'?' in '+fmt(R.secs):''}${R.hints?'':', without a single hint'}.`+(sr.rw&&sr.rw.length?`<span class="wperf">🎁 Reward: ${esc(pwList(sr.rw))}</span>`:'')+setBarHTML(d.len,d.len,false);
     a.firstChild.textContent='Choose another set';$('#againSub').textContent=`${(STATS.setsDone||0).toLocaleString()} set${STATS.setsDone===1?'':'s'} completed`}
   else if(sr.ended){a.firstChild.textContent=`Try ${d.name} again`;$('#againSub').textContent='Start over at 5×5'}
 }
-function revealAll(){
+function revealAll(){$('#pw').hidden=true;
   tickClock();clearInterval(timer);clockLast=0;
   for(const w of G.words){if(w.f)continue;w.rv=1;if(w.all){w.rvc=w.all.map((_,ci)=>ci).filter(ci=>!w.hit.includes(ci));w.hit=w.all.map((_,ci)=>ci)}w.f=1}
   const sr=G.set?setResult(false):null;G.gaveUp=true;G.done=true;saveGame();
@@ -2235,8 +2311,8 @@ function enterGame(){
   if(!store.get('ws.seenHelp',false))setTimeout(openHelp,600);
   if(matchMedia('(pointer:fine)').matches&&store.get('ws.seenHelp',false)&&!store.get('ws.mouseTip',false)){store.set('ws.mouseTip',true);setTimeout(()=>toast('Mouse: drag letters to select. Wheel zooms. Shift-drag, Space-drag or right-drag moves.',5000),400)}
 }
-function goHome(o){const quiet=!!(o&&o.quiet),wasOn=G&&!G.done&&!$('#game').hidden;$('#viewBar').hidden=true;$('#game').classList.remove('viewing');$('#selPop').hidden=true;tickClock();saveGame();clearInterval(timer);clockLast=0;if(wasOn&&!quiet)setTimeout(()=>toast('Game saved. Tap Continue to keep playing.',3000),50);$('#game').hidden=true;$('#win').hidden=true;$('#home').hidden=false;showPage('pgHome',{back:true});renderSaves();requestAnimationFrame(drawPreviews)}
-function win(){
+function goHome(o){if($('#pw'))$('#pw').hidden=true;pwFx=null;const quiet=!!(o&&o.quiet),wasOn=G&&!G.done&&!$('#game').hidden;$('#viewBar').hidden=true;$('#game').classList.remove('viewing');$('#selPop').hidden=true;tickClock();saveGame();clearInterval(timer);clockLast=0;if(wasOn&&!quiet)setTimeout(()=>toast('Game saved. Tap Continue to keep playing.',3000),50);$('#game').hidden=true;$('#win').hidden=true;$('#home').hidden=false;showPage('pgHome',{back:true});renderSaves();requestAnimationFrame(drawPreviews)}
+function win(){$('#pw').hidden=true;closePwTray();
   $('#winH').textContent=look.fxStyle==='pixel'?'STAGE CLEAR!':'All found!';
   setTimeout(()=>setCard(),0);
   tickClock();applyBonus();G.done=true;$('#againSub').textContent=G.quick?'Another quick game, new subject':'New puzzle, same settings';saveGame();
@@ -2248,6 +2324,7 @@ function win(){
   if(rb)$('#winBest').innerHTML=(rb.isNew?(rb.prev?`<b>🏆 New best time!</b><span>${(rb.prev.t-rb.t).toFixed(3)} s faster than your old best of ${fmtMs(rb.prev.t)}</span>`:`<b>🏆 Your first finish here</b><span>${fmtMs(rb.t)} is your time to beat</span>`):`<b>Your best: ${fmtMs(rb.prev.t)}</b><span>${(rb.t-rb.prev.t).toFixed(3)} s off your best</span>`)+`<small>${esc(bestLabel(rb.k))}</small>`;
   $('#winBest').classList.toggle('nb2',!!(rb&&rb.isNew));
   $('#winTxt').textContent=`${G.words.length.toLocaleString()} word${G.words.length>1?'s':''} in a ${G.N}×${G.N} grid${timed()?' · '+fmtMs(G.elapsed):' · relaxed, no timer'}${G.hints?` · ${G.hints} hint${G.hints>1?'s':''}`:''}${G.nudges?` · ${G.nudges} nudge${G.nudges>1?'s':''}${timed()?` (+${G.nudges*NUDGE_S} s)`:''}`:''}${timed()&&(G.setup&&G.setup.penalty)>0?` · ${G.pen?`${G.pen} wrong (+${G.pen*G.setup.penalty} s)`:'no wrong guesses'}`:''}${(G.setup&&G.setup.bonus)>0&&timed()?` · ${(G.bonusW||[]).length} bonus word${(G.bonusW||[]).length===1?'':'s'}${G.bonusT?` (−${G.bonusT.toFixed(1)} s)`:''}`:''}`;
+  if(G.pwUsed)$('#winTxt').insertAdjacentHTML('beforeend',` · ${G.pwUsed} power-up${G.pwUsed>1?'s':''} used`);
   if(perf)$('#winTxt').insertAdjacentHTML('beforeend','<span class="wperf">✨ Perfect game: not a single wrong guess</span>');
   sndWin();setTimeout(()=>buzz(look.hapWin),250);winConfetti();
   if(perf&&fxLevel()!=='off'){setTimeout(()=>{const el=$('#perfect');el.hidden=false;const k=el.firstElementChild;k.style.animation='none';void k.offsetWidth;k.style.animation='';sndPerfect();
@@ -2322,7 +2399,7 @@ function setResult(ok){
   if(!ok){putSet(null);return {d,k:r.k,ended:true}}
   const n={...r,k:r.k+1,gid:null,hints:r.hints+(G.hints||0)+(G.nudges||0),secs:r.secs+(G.elapsed||0),words:r.words+G.words.length};
   setCtx={setId:d.id,setReach:n.k+1,setLen:d.len,setHints:n.hints};
-  if(n.k>=d.len){putSet(null);STATS.setsDone=(STATS.setsDone||0)+1;STATS.setDone={...(STATS.setDone||{}),[d.id]:((STATS.setDone||{})[d.id]||0)+1};setCtx.setDone=d.id;return {d,k:n.k,complete:true,run:n}}
+  if(n.k>=d.len){const rw=grantPw({milk:1,coffee:1,uphill:2,long:3,epic:5}[d.id]||1);putSet(null);STATS.setsDone=(STATS.setsDone||0)+1;STATS.setDone={...(STATS.setDone||{}),[d.id]:((STATS.setDone||{})[d.id]||0)+1};setCtx.setDone=d.id;return {d,k:n.k,complete:true,run:n,rw}}
   putSet(n);return {d,k:n.k,next:true}
 }
 function quickPlay(){
@@ -2339,7 +2416,7 @@ $('#again').onclick=()=>{$('#win').hidden=true;
   if(G&&G.quick){goHome();quickPlay();return}Object.assign(setup,G.setup);syncSetup();goHome();newGame(setup)};
 $('#winHome').onclick=goHome;
 /* after finishing or giving up: close the card to look over the puzzle (zoom and pan freely), then bring the choices back */
-$('#winView').onclick=()=>{$('#win').hidden=true;$('#viewBar').hidden=false;$('#game').classList.add('viewing');fit();req()};
+$('#winView').onclick=()=>{$('#pw').hidden=true;$('#win').hidden=true;$('#viewBar').hidden=false;$('#game').classList.add('viewing');fit();req()};
 $('#viewBar').onclick=()=>{$('#viewBar').hidden=true;$('#game').classList.remove('viewing');$('#win').hidden=false};
 
 /* ---------- storage: players and saved games (all on this device) ---------- */
@@ -2997,8 +3074,9 @@ $('#navHelp').onclick=()=>showPage('pgHelp');
 
 
 /* ---------- stats and best times: one record per player, KV key stats:<player id> ---------- */
-const STATS_BASE={perfect:0,setsDone:0,words:0,shields:0,playSec:0,hints:0,quick:0,frenzy:0,lastDay:'',streak:0,bestStreak:0};
-const STATS_EMPTY=()=>({...STATS_BASE,best:{},ach:{},themes:[],levels:[]});
+const STATS_BASE={puzzles:0,perfect:0,setsDone:0,giftDay:'',words:0,shields:0,playSec:0,hints:0,quick:0,frenzy:0,lastDay:'',streak:0,bestStreak:0};
+const PW_KINDS=['lantern','spot','shield','freeze'],PW_CAP=5;
+const STATS_EMPTY=()=>({...STATS_BASE,best:{},ach:{},themes:[],levels:[],setDone:{},pw:{lantern:0,spot:0,shield:0,freeze:0},pwKinds:[]});
 let STATS=STATS_EMPTY();
 function cleanStats(o){
   const st=pick(o,STATS_BASE);st.best={};const b=o&&o.best;
@@ -3006,9 +3084,13 @@ function cleanStats(o){
   st.ach={};const a=o&&o.ach;if(a&&typeof a==='object')for(const k in a)if(/^[a-z0-9_]{1,40}$/.test(k)&&+a[k]>0)st.ach[k]=+a[k];
   st.themes=Array.isArray(o&&o.themes)?[...new Set(o.themes.filter(t=>typeof t==='string'&&t.length<40))]:[];
   st.levels=Array.isArray(o&&o.levels)?[...new Set(o.levels.filter(l=>Number.isInteger(l)&&l>=1&&l<=10))]:[];
+  for(const k in STATS_BASE)if(typeof STATS_BASE[k]==='number'&&!Number.isFinite(st[k]))st[k]=0; /* repairs a count lost by an earlier version */
+  st.setDone={};const sd=o&&o.setDone;if(sd&&typeof sd==='object')for(const k in sd)if(/^[a-z]{1,12}$/.test(k)&&Number.isInteger(sd[k])&&sd[k]>0)st.setDone[k]=sd[k];
+  st.pw={};const pw=o&&o.pw;for(const k of PW_KINDS)st.pw[k]=Math.max(0,Math.min(PW_CAP,(pw&&Number.isInteger(pw[k]))?pw[k]:0));
+  st.pwKinds=Array.isArray(o&&o.pwKinds)?o.pwKinds.filter(k=>PW_KINDS.includes(k)):[];
   return st;
 }
-async function loadStats(){STATS=cleanStats(await KV.get('stats:'+META.active));checkAch({silent:true})}
+async function loadStats(){STATS=cleanStats(await KV.get('stats:'+META.active));checkAch({silent:true});setTimeout(dailyGift,1200);setTimeout(testerFill,1300)}
 function saveStats(){if(META)KV.set('stats:'+META.active,STATS)}
 const dayKey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 function markPlayedToday(){
@@ -3025,7 +3107,7 @@ function recordWin(){
   if(st.src==='subject'&&THEMES[st.theme]&&!STATS.themes.includes(st.theme))STATS.themes.push(st.theme);
   if(st.ui==='simple'&&st.level>=1&&st.level<=10&&!STATS.levels.includes(st.level|0))STATS.levels.push(st.level|0);
   STATS.puzzles++;if(G.quick)STATS.quick++;if(G.setup&&G.setup.mode==='frenzy')STATS.frenzy++;
-  if(!timed()){saveStats();return null}
+  if(!timed()||G.pwUsed){saveStats();return null} /* power-up games don't set best times */
   const k=bestKey(G),prev=STATS.best[k],t=G.elapsed,isNew=!prev||t<prev.t;
   if(isNew)STATS.best[k]={t,d:Date.now(),l:String(G.label||'').slice(0,40)};
   saveStats();return {k,prev,isNew,t};
@@ -3069,6 +3151,7 @@ const ACH=[
   {id:'levels_all',g:'Exploration',n:'Climber',d:'Finish a puzzle at every difficulty level, 1 to 10',p:()=>[STATS.levels.length,10]},
   {id:'perfect_1',g:'Skill',n:'Flawless',d:'Finish a 10×10 or larger puzzle without a single wrong guess',e:x=>x.win&&x.perfect&&x.N>=10},
   {id:'perfect_10',g:'Skill',n:'Perfectionist',d:'Have 10 perfect games',c:'perfect',t:10},
+  {id:'pw_all',g:'Skill',n:'Toolbox',d:'Use every kind of power-up at least once',p:()=>[STATS.pwKinds.length,PW_KINDS.length]},
   {id:'set_milk',g:'Puzzle sets',n:'Coffee Break',d:'Finish the Coffee Break set',e:x=>x.setDone==='milk'},
   {id:'set_coffee',g:'Puzzle sets',n:'Milk Run',d:'Finish the Milk Run set',e:x=>x.setDone==='coffee'},
   {id:'set_uphill',g:'Puzzle sets',n:'Summit',d:'Finish the Uphill Hike set',e:x=>x.setDone==='uphill'},
