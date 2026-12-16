@@ -265,7 +265,7 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 <section class="page" id="pgSets" data-ac="sets" hidden>
 <header class="pgh"><button class="pgback" type="button" data-back>‹ <span>Home</span></button><h2 tabindex="-1">Puzzle sets</h2></header>
 <section class="card" id="setNow" hidden></section>
-<section class="card"><p class="note">Every set starts small, at 5×5 with short words, and each game is one row and column bigger, with a few more words and a shield or two along the way. Finish them all to complete the set. Give up and the climb starts over.</p><div id="setList" role="radiogroup" aria-label="Choose a set"></div></section>
+<section class="card"><p class="note">Every set starts small, at 5×5 with short words, and each game is one row and column bigger, with a few more words and a shield or two along the way. Words go in every direction, except in Coffee Break, which eases you in. Finish them all to complete the set. Give up and the climb starts over.</p><div id="setList" role="radiogroup" aria-label="Choose a set"></div></section>
 <button id="setGo" class="primary bigGo" type="button">Start</button>
 </section>
 <section class="page" id="pgPresets" data-ac="new" hidden>
@@ -2246,14 +2246,15 @@ const curSet=()=>{const r=PREFS_RAW&&PREFS_RAW.set;return r&&setDef(r.id)&&r.k>=
 const putSet=r=>{PREFS_RAW={...PREFS_RAW,set:r};if(META)KV.set('prefs:'+META.active,PREFS_RAW);updSetBtn()};
 let setCtx=null,setPick='milk';
 /* game k (0-based): grid 5+k, words grow with it, longer words, diagonals from game 3, backwards from game 6, a shield every second game */
-function setGameSt(k){
+function setGameSt(k,id){
+  const easy=id==='milk'; /* the first, gentlest set (Coffee Break) eases in; every other set has diagonal and backwards words from game 1 */
   const N=5+k,count=Math.floor(Math.min(45,1.5+N*.6)),maxLen=Math.min(N,4+Math.floor(k/2),12),minLen=3;
   const ok=t=>(THEMES[t]||[]).filter(w=>w.g.length>=minLen&&w.g.length<=maxLen).length>=count+3;
   const all=SUBJECTS.filter(t=>t!=='Custom'&&THEMES[t]),pool=all.filter(ok),list=pool.length?pool:all;
   const sh=Math.min(Math.floor(k/2),Math.floor(count/3));
-  return {...setup,mode:'classic',src:'subject',theme:list[rand(list.length)],ui:'simple',size:N,count,minLen,maxLen,diag:k>=2,back:k>=5,tricky:k>=16,hints:true,hintMode:'letter',allCopies:sh>0,shieldWords:sh,penalty:0,bonus:0,extra:0};
+  return {...setup,mode:'classic',src:'subject',theme:list[rand(list.length)],ui:'simple',size:N,count,minLen,maxLen,diag:!easy||k>=2,back:!easy||k>=5,tricky:k>=16,hints:true,hintMode:'letter',allCopies:sh>0,shieldWords:sh,penalty:0,bonus:0,extra:0};
 }
-function startSetGame(){const r=curSet();if(!r)return;newGame(setGameSt(r.k),{set:{run:r.run,id:r.id,k:r.k}})}
+function startSetGame(){const r=curSet();if(!r)return;newGame(setGameSt(r.k,r.id),{set:{run:r.run,id:r.id,k:r.k}})}
 function continueSet(){const r=curSet();if(!r){showPage('pgSets');return}
   if(r.gid&&SAVES.some(x=>x.id===r.gid&&!x.done)){openSave(r.gid);return}startSetGame()}
 function beginSet(id){putSet({id,run:uid(),k:0,gid:null,hints:0,secs:0,words:0,started:Date.now()});startSetGame()}
