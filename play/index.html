@@ -2624,6 +2624,7 @@ const DEMO_BLOCK=['pgMode','pgWords','pgDiff','pgGrid','pgRules','pgPresets'];
 if(DEMO){document.documentElement.classList.add('demo');$('#navNew').hidden=true;$('#demoNote').hidden=false}
 function showPage(id,o={}){
   if(DEMO&&DEMO_BLOCK.includes(id))id='pgHome';
+  if(id==='pgStats'){renderStats();renderAch()} /* always fresh, also when the page is restored on return */
   const prev=curPage;$$('#home .page').forEach(p=>p.hidden=p.id!==id);curPage=id;stepNav();scrollTo(0,0);if(id==='pgDiff')startTex();
   if(o.anim!==false&&(prev!==id||o.back))animPage(id,o.back?true:pageDepth(id)<pageDepth(prev));
 }
@@ -2869,12 +2870,14 @@ syncSetup();
 KV.ready.then(initStore).then(landing);
 /* Android app: the phone's back button closes menus and leaves a game instead of quitting */
 try{const CapApp=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
-  if(CapApp)CapApp.addListener('backButton',()=>{
+  if(CapApp)CapApp.addListener('backButton',()=>{if(!appBack()){saveGame();CapApp.exitApp()}})}catch(e){}
+/* the phone's back button (or the browser's): close what's open, or go up one screen; returns false at the main menu */
+function appBack(){
     if(!$('#askDlg').hidden)closeAsk(null);
     else if(!$('#presetDlg').hidden)closePresetDlg();
     else if(!$('#cpick').hidden)closeCpick(false);
     else if(!$('#welcome').hidden)$('#welSkip').click();
-    else if(!$('#files').hidden){if(filesLaunch){saveGame();CapApp.exitApp()}else $('#files').hidden=true}
+    else if(!$('#files').hidden){if(filesLaunch)return false;$('#files').hidden=true}
     else if(!$('#help').hidden)closeHelp();
     else if(!$('#sheet').hidden)$('#closeLook').click();
     else if(!$('#players').hidden)$('#closePlayers').click();
@@ -2882,8 +2885,17 @@ try{const CapApp=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Pl
     else if(!$('#tour').hidden)endTour();
     else if(!$('#game').hidden)goHome();
     else if(curPage!=='pgHome')pageBack();
-    else{saveGame();CapApp.exitApp()}
-  })}catch(e){}
+    else return false;
+    return true;
+}
+/* in a browser: keep one extra history step, so Back moves around inside the game instead of leaving the site; at the main menu, Back leaves as usual */
+if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())){
+  try{history.replaceState({gg:0},'');history.pushState({gg:1},'')}catch(e){}
+  addEventListener('popstate',()=>{
+    if(appBack()){try{history.pushState({gg:1},'')}catch(e){}}
+    else{saveGame();history.back()}
+  });
+}
 }
 </script>
 </body></html>
