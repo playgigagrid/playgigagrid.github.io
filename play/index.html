@@ -1604,7 +1604,7 @@ let BONUS_SET=null;
 /* bonus time is taken off as long as the total stays within a quarter of the time played; anything over waits and applies as time goes on */
 function applyBonus(){if(!G||!G.bonusPend)return;const bt=G.bonusT||0,room=Math.max(0,(G.elapsed+bt)*.25-bt),a=Math.min(G.bonusPend,room);if(a>0){G.elapsed-=a;G.bonusT=bt+a;G.bonusPend-=a;if(G.bonusPend<1e-6)G.bonusPend=0}}
 function isRealWord(w){if(!BONUS_SET){const a=[];for(const x of DICT.full||[])a.push(x.g);for(const k in THEMES)for(const x of THEMES[k])a.push(x.g);BONUS_SET=new Set(a)}return BONUS_SET.has(w)}
-function commit(s){
+function commit(s){if(G&&G.done)return false; /* nothing more to find in a finished puzzle */
   commitHit=false;
   if(!s||s.len<1)return;
   const str=readSel(s),rev=[...str].reverse().join('');
@@ -1678,6 +1678,7 @@ function selDone(str,hit,extra){if(bonusNow){selShow(`${str}  ${bonusNow}`,'bonu
   selShow(hit?`${lastFoundD||str} ✓`:penNow?`${str}  +${penNow} s`:str,hit?'ok':'bad');penNow=0;selT=setTimeout(()=>{$('#selPop').hidden=true},hit?1300:700)}
 const cellLetter=c=>CH[G.cells[c.y*G.nx+c.x]];
 function tap(c){
+  if(G&&G.done){anchor=null;return} /* finished puzzles are look-only */
   if(!c){anchor=null;selShow('');req();return}
   if(!anchor){anchor=c;buzz(look.hapLetter);selShow(cellLetter(c));req();return}
   if(anchor.x===c.x&&anchor.y===c.y){anchor=null;selShow('');req();return}
