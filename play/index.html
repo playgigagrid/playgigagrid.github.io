@@ -1640,7 +1640,8 @@ const clampS=s=>{const f=fitScale();return Math.max(f,Math.min(maxScale(),s))};
 function clampAxis(o,size,view_,pad){if(size<=view_)return (view_-size)/2;const lo=view_-size-pad,hi=pad;return Math.min(Math.max(o,Math.min(lo,hi)),Math.max(lo,hi))}
 /* can the puzzle move at all? Only when it is bigger than the screen on some side, which means the player zoomed in */
 const canPan=()=>G&&(G.nx*C*view.s>W+1||G.ny*C*view.s>H-BOT+1);
-function clampView(){view.s=clampS(view.s);const gw=G.nx*C*view.s,gh=G.ny*C*view.s,p=24;view.ox=clampAxis(view.ox,gw,W,p);view.oy=clampAxis(view.oy,gh,H-BOT,p)}
+let dInset=0; /* how much of the play area the open pop-up word list covers; the puzzle moves up into the space above it */
+function clampView(){view.s=clampS(view.s);const gw=G.nx*C*view.s,gh=G.ny*C*view.s,p=24;view.ox=clampAxis(view.ox,gw,W,p);view.oy=clampAxis(view.oy,gh,H-BOT-dInset,p)}
 function fit(){const s=fitScale();view={s,ox:(W-G.nx*C*s)/2,oy:(H-BOT-G.ny*C*s)/2}}
 function resize(){
   const r=wrap.getBoundingClientRect();if(!r.width)return;
@@ -2112,7 +2113,13 @@ function sizePanel(keep){
   g.style.setProperty('--ph',Math.round(Math.max(Math.min(minP,need),Math.min(need,maxP)))+'px');
 }
 addEventListener('resize',()=>{if(G&&!$('#game').hidden)sizePanel()});
-function setDrawer(open){$('#drawer').classList.toggle('open',open);$('#dh').setAttribute('aria-expanded',open)}
+function setDrawer(open){$('#drawer').classList.toggle('open',open);$('#dh').setAttribute('aria-expanded',open);
+  if(!G||$('#game').hidden)return;
+  requestAnimationFrame(()=>{const wr=$('#wrap').getBoundingClientRect(),dr=$('#drawer').getBoundingClientRect();
+    dInset=open&&panelMode()==='popup'?Math.max(0,Math.min(wr.height*.85,wr.bottom-dr.top)):0;
+    const from=view.oy;clampView();const to=view.oy;if(Math.abs(to-from)<1){req();return}
+    const D=look.anim==='off'||reduceMQ.matches?0:280,t0=performance.now();
+    const step=()=>{const k=D?Math.min(1,(performance.now()-t0)/D):1,e=1-Math.pow(1-k,3);view.oy=from+(to-from)*e;req();if(k<1)requestAnimationFrame(step)};step()})}
 $('#dh').onclick=()=>{if(panelMode()==='popup')setDrawer(!$('#drawer').classList.contains('open'))};
 $('#chips').addEventListener('click',e=>{
   const b=e.target.closest('.chip');if(!b)return;const i=+b.dataset.i,w=G.words[i],L=w.g.length-1;
