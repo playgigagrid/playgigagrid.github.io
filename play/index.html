@@ -1477,8 +1477,17 @@ function generate(st){
   /* directions are dealt out evenly (like cards from a shuffled deck), so every allowed direction really shows up,
      even in small puzzles; each word tries its dealt direction first, then any direction */
   let deck=[];const deal=()=>{if(!deck.length)deck=shuffle(dirs.slice());return deck.pop()};
+  /* copies of the same word never touch each other, prefer a different direction, and are spread apart when there's room,
+     so they never sit side by side like a giveaway */
+  const spots=new Map(),spread=Math.max(2.5,N*.3);
+  const apart=(g,x,y,dx,dy,prev,strict)=>{const L=g.length,mx=x+dx*(L-1)/2,my=y+dy*(L-1)/2;
+    for(const p of prev){if(strict&&(p[2]===dx&&p[3]===dy||p[2]===-dx&&p[3]===-dy))return false;
+      if(strict&&Math.hypot(mx-(p[0]+p[2]*(L-1)/2),my-(p[1]+p[3]*(L-1)/2))<spread)return false;
+      for(let i=0;i<L;i++)for(let j=0;j<L;j++)if(Math.max(Math.abs(x+dx*i-(p[0]+p[2]*j)),Math.abs(y+dy*i-(p[1]+p[3]*j)))<=1)return false}
+    return true};
   const place=(w,copy)=>{
-    const L=w.g.length,pref=deal();
+    const L=w.g.length,prev=spots.get(w.g)||[];let pref=deal();
+    if(prev.length)for(let n=0;n<dirs.length&&prev.some(p=>p[2]===pref[0]&&p[3]===pref[1]||p[2]===-pref[0]&&p[3]===-pref[1]);n++)pref=deal();
     for(let t=0;t<tries;t++){
       const [dx,dy]=t<tries*.6?pref:dirs[rand(dirs.length)];
       const xa=dx<0?L-1:0,xb=dx>0?N-L:N-1,ya=dy<0?L-1:0,yb=dy>0?N-L:N-1;
@@ -1487,7 +1496,9 @@ function generate(st){
       let ok=true,fresh=false;
       for(let i=0;i<L;i++){const c=cells[(y+dy*i)*N+x+dx*i];if(!c)fresh=true;else if(c!==w.g.charCodeAt(i)){ok=false;break}}
       if(!ok||!fresh)continue;
+      if(prev.length&&!apart(w.g,x,y,dx,dy,prev,t<tries*.7))continue;
       for(let i=0;i<L;i++)cells[(y+dy*i)*N+x+dx*i]=w.g.charCodeAt(i);
+      prev.push([x,y,dx,dy]);spots.set(w.g,prev);
       if(!copy)words.push({g:w.g,d:w.d,x,y,dx,dy,f:0,h:0});return true;
     }
     return false;
@@ -1497,7 +1508,7 @@ function generate(st){
   for(const w of first)place(w);
   while(words.length<want&&rest.length&&performance.now()-t0<5000)place(rest.shift());
   /* shield showcase: hide a few words more than once (one of them three times), so they carry shields */
-  if(st.shieldWords>0){const pick=shuffle(words.filter(w=>w.g.length>=4)).slice(0,st.shieldWords);pick.forEach((w,k)=>{for(let c=0;c<(k===0?2:1);c++)place(w,true)})}
+  if(st.shieldWords>0){let got=0;for(const w of shuffle(words.filter(w=>w.g.length>=4))){if(got>=st.shieldWords)break;if(place(w,true)){if(got===0)place(w,true);got++}}} /* keep trying other words until enough have a copy */
   /* extra copies (custom Classic): hide words again, spread evenly across the list, until the number is reached or the grid is full */
   if(st.ui==='custom'&&st.extra>0&&words.length){const order=shuffle(words.slice());let placed=0,miss=0;for(let i=0;placed<st.extra&&miss<order.length*3&&performance.now()-t0<9000;i++){if(place(order[i%order.length],true)){placed++;miss=0}else miss++}}
   let pool=st.tricky?words.map(w=>w.g).join(''):'';
