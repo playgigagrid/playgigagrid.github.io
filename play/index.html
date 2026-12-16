@@ -1104,13 +1104,13 @@ function drawLetters(ctx,g,x0,x1,y0,y1){
 function capsule(ctx,x,y,dx,dy,len,col){
   const cx=x*C+C/2,cy=y*C+C/2;
   if(look.hlMode==='arcade'){ /* neon tube: a bright outline with a soft glow, dark inside so the letters stay readable */
-    const lw=ctx.lineWidth,t=Math.max(2.2,C*.09)/Math.max(.6,Math.min(1.6,(typeof view==='object'&&view.s)||1)),glow=!G||G.words.length<=150;
+    const lw=ctx.lineWidth,t=Math.max(2.2,C*.09)/Math.max(.6,Math.min(1.6,(typeof view==='object'&&view.s)||1)),glow=!G||G.words.length<=150,still=!(typeof viewMoving==='function'&&viewMoving());
     const path=()=>{ctx.beginPath();if(!len){ctx.arc(cx,cy,ctx.lineWidth/2,0,7);ctx.fill()}else{ctx.moveTo(cx,cy);ctx.lineTo(cx+dx*len*C,cy+dy*len*C);ctx.stroke()}};
     ctx.save();ctx.strokeStyle=ctx.fillStyle=col;
     if(glow){ /* soft halo: a wider, faint band of the same color plus a blur, kept light so neighbouring letters stay readable */
       const vs=(typeof view==='object'&&view.s)||1,d=typeof dpr==='number'?dpr:1,a0=ctx.globalAlpha;
-      ctx.globalAlpha=a0*.16;ctx.lineWidth=lw+C*.34;ctx.shadowColor=col;ctx.shadowBlur=Math.min(26,Math.max(6,C*vs*.45))*d;path();
-      ctx.globalAlpha=a0;ctx.lineWidth=lw;ctx.shadowBlur=Math.min(16,Math.max(4,C*vs*.25))*d}
+      ctx.globalAlpha=a0*.14;ctx.lineWidth=lw+C*.34;path();ctx.globalAlpha=a0*.1;ctx.lineWidth=lw+C*.6;path();
+      ctx.globalAlpha=a0;ctx.lineWidth=lw;if(still){ctx.shadowColor=col;ctx.shadowBlur=Math.min(12,Math.max(4,C*vs*.22))*d}}
     ctx.beginPath();if(!len){ctx.arc(cx,cy,C*.4,0,7);ctx.fill()}else{ctx.moveTo(cx,cy);ctx.lineTo(cx+dx*len*C,cy+dy*len*C);ctx.stroke()}
     ctx.shadowBlur=0;ctx.globalAlpha*=.86;ctx.strokeStyle=ctx.fillStyle=look.bg1;ctx.lineWidth=Math.max(1,lw-t*2);
     ctx.beginPath();if(!len){ctx.arc(cx,cy,C*.4-t,0,7);ctx.fill()}else{ctx.moveTo(cx,cy);ctx.lineTo(cx+dx*len*C,cy+dy*len*C);ctx.stroke()}
@@ -1552,11 +1552,14 @@ function resize(){
   req();
 }
 const ro=new ResizeObserver(resize);ro.observe(wrap);
+let flyUntil=0;
+/* true while the puzzle is being zoomed, panned or glided: costly effects (neon blur) wait until it settles */
+const viewMoving=()=>(typeof gm==='object'&&gm&&(gm.mode==='pan'||gm.mode==='pinch'))||performance.now()<flyUntil;
 function flyTo(wx,wy,s,dur){
   s=clampS(s);
   /* aim for a spot the puzzle is allowed to rest at, so it never glides past its edges and then jumps back */
   {const gw=G.nx*C*s,gh=G.ny*C*s,ox=clampAxis(W/2-wx*s,gw,W,24),oy=clampAxis((H-BOT)/2-wy*s,gh,H-BOT,24);wx=(W/2-ox)/s;wy=((H-BOT)/2-oy)/s}const a={s:view.s,cx:(W/2-view.ox)/view.s,cy:((H-BOT)/2-view.oy)/view.s},t0=performance.now();
-  const D=look.anim==='off'||reduceMQ.matches?0:dur||520;
+  const D=look.anim==='off'||reduceMQ.matches?0:dur||520;flyUntil=performance.now()+D+30;setTimeout(()=>req(),D+60);
   const step=()=>{
     const k=D?Math.min(1,(performance.now()-t0)/D):1,e=.5-Math.cos(Math.PI*k)/2; /* gentle ease in and out */
     const ls=Math.exp(Math.log(a.s)+(Math.log(s)-Math.log(a.s))*e),cx=a.cx+(wx-a.cx)*e,cy=a.cy+(wy-a.cy)*e;
