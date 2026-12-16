@@ -501,7 +501,7 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 <header id="bar">
 <button id="backBtn" class="ib" aria-label="Save and go to the menu" title="Save and go to the menu"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
 <button class="stat" id="pauseBtn" type="button" aria-label="Pause" title="Pause"><svg class="pz" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span class="stt"><b id="time">0:00</b><span id="meta"></span></span></button>
-<button id="panBtn" class="ib" aria-pressed="false" aria-label="Move mode: one finger moves the puzzle"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></button>
+<button id="panBtn" class="ib" aria-pressed="false" aria-label="Move mode: one finger moves the puzzle"><svg viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></button>
 <button id="listBtn" class="ib" aria-label="Move the word list"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM14 5v14M16.5 9h1.5M16.5 12h1.5M16.5 15h1.5"/></svg></button>
 <button id="fitBtn" class="ib" aria-label="Show the whole puzzle"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 <button id="howBtn2" class="ib" aria-label="How to play" title="How to play"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 015.4 1c0 1.9-2.7 2.4-2.7 4"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/></svg></button>
@@ -610,8 +610,7 @@ details.cgrp .cbody{padding-bottom:8px;animation:cOpen .2s ease-out}
 <div class="row"><label for="k23">Sound effects</label><input id="k23" type="checkbox" data-k="sound"></div>
 <div class="row"><label for="kh0">Vibration</label><input id="kh0" type="checkbox" data-k="hap"></div>
 <div class="row"><label for="k18">Word list position</label><select id="k18" data-k="panelPos"><option value="auto">Automatic</option><option value="right">Right side</option><option value="left">Left side</option><option value="bottom">Bottom</option><option value="popup">Pop-up</option></select></div>
-<div class="row"><label for="kmv">Start games in Move mode<small class="rsub">One finger moves the puzzle; tap the first and last letter to select. Off: drag across letters to select.</small></label><input id="kmv" type="checkbox" data-k="moveMode"></div>
-<div class="row"><label for="khold">Hold to select<small class="rsub">Touch and hold a letter for a moment to start selecting; a quick swipe moves the puzzle. The clock doesn’t count the hold. Off: dragging always selects.</small></label><input id="khold" type="checkbox" data-k="selHold"></div>
+<div class="row"><label for="ksel">Selecting words<small class="rsub"><b>Drag:</b> touch a letter and drag across the word. <b>Hold, then drag:</b> touch and hold a letter first, so a quick swipe moves a zoomed-in puzzle (the hold isn’t timed). <b>Tap:</b> tap the first and last letter, and one finger moves a zoomed-in puzzle. The puzzle only moves once you zoom in.</small></label><select id="ksel" data-k="selMode"><option value="drag">Drag across letters</option><option value="hold">Hold, then drag</option><option value="tap">Tap first and last</option></select></div>
 <div class="row"><label for="kan">Screen animations<small class="rsub">How one screen changes to the next. Cards: each screen is dealt in like a playing card.</small></label><select id="kan" data-k="anim"><option value="slide">Slide</option><option value="cards">Cards</option><option value="off">Off</option></select></div>
 <div class="row"><label for="kaw">Back to Player Select after<small class="rsub">With two or more players: when you come back to the app after this long, it opens on Player Select. Sooner, you go straight back to where you left off.</small></label><select id="kaw" data-k="away"><option value="5">5 minutes away</option><option value="30">30 minutes away</option><option value="120">2 hours away</option><option value="1440">1 day away</option><option value="0">Never</option></select></div>
 </div>
@@ -876,9 +875,9 @@ summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px}
 <div class="ph"><h2>How to play</h2><button id="closeHelp" class="backbtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="closeHelpTxt">Back</span></button></div>
 <p class="pnote">Find every word in the list hidden in the grid. Words can run across, down, diagonally and backwards, depending on the puzzle's rules.</p>
 <h3><i>1</i>Select a word</h3>
-<ul><li><b>Touch and hold</b> the first letter for a moment, then <b>drag</b> to the other end of the word. Either end works: selecting a word backwards still counts. The clock doesn’t count the hold. (Prefer dragging right away? Turn off <b>Hold to select</b> in Options › Appearance and sound.)</li><li>Or <b>tap the first letter, then the last.</b> This is easiest on huge grids.</li><li>Tap the <b>arrows button</b> at the top for Move mode, where one finger moves the puzzle and taps select. Want that every time? Turn on <b>Start games in Move mode</b> in Options › Appearance and sound.</li><li>The letters you select are <b>spelled out at the top</b> of the screen, so you can check before you finish. Found words turn green.</li></ul>
+<ul><li><b>Touch the first letter and drag</b> to the other end of the word. Either end works: selecting a word backwards still counts.</li><li>Or <b>tap the first letter, then the last.</b></li><li>Prefer another way? <b>Selecting words</b> in Options › Appearance and sound offers Drag, Hold then drag, or Tap first and last.</li><li>Tap the <b>hand button</b> at the top for Move mode, where one finger moves a zoomed-in puzzle and taps select.</li><li>The letters you select are <b>spelled out at the top</b> of the screen, so you can check before you finish. Found words turn green.</li></ul>
 <h3><i>2</i>Move around the grid</h3>
-<ul><li><b>Swipe</b> to move around the grid (or drag with two fingers), and <b>pinch</b> to zoom.</li><li>On big grids, a <b>mini-map</b> appears in the corner while you move. Tap it to jump to that spot.</li><li><b>Double-tap</b> to zoom in on a spot, and double-tap again to see the whole puzzle.</li><li>Tap the <b>corners button</b> to see the whole puzzle again.</li><li>Drag toward the screen's edge while selecting and the grid scrolls with you.</li></ul>
+<ul><li>The puzzle stays still until you zoom in. <b>Pinch</b> to zoom, then <b>drag with two fingers</b> to move around (or one finger in Move mode, or on a blank edge).</li><li>On big grids, a <b>mini-map</b> appears in the corner while you move. Tap it to jump to that spot.</li><li><b>Double-tap</b> to zoom in on a spot, and double-tap again to see the whole puzzle.</li><li>Tap the <b>corners button</b> to see the whole puzzle again.</li><li>Drag toward the screen's edge while selecting and the grid scrolls with you.</li></ul>
 <p class="pc">On a computer: mouse wheel to zoom; <kbd>Shift</kbd> or <kbd>Space</kbd> + drag, or right-drag, to move; arrow keys to pan; <kbd>+</kbd> <kbd>−</kbd> to zoom; <kbd>F</kbd> to fit; <kbd>P</kbd> to pause.</p>
 <h3><i>3</i>Use the word list</h3>
 <ul><li>Found words are crossed out. Use <b>Search</b> or <b>Hide found</b> on long lists.</li><li><b>Tap a word</b> you haven't found for a hint (if hints are on), or a found word to jump to it.</li><li>The <b>list button</b> moves the list to the right, left, bottom, or a pop-up.</li></ul>
@@ -1014,7 +1013,7 @@ Paper:{bgMode:'solid',bg1:'#ffffff',bg2:'#ffffff',bgAngle:0,lMode:'solid',l1:'#1
 const GRAD_DEF={bgBal:0,bgBlend:100,lBal:0,lBlend:100};
 for(const k in PRESETS)PRESETS[k]={...GRAD_DEF,...PRESETS[k]};
 const LAYOUT={panelPos:'auto',panelCols:'2',panelH:28,panelFs:'m',fx:'full',sound:true,vol:0.6,
-  moveMode:false,selHold:true,theme:'auto',anim:'slide',away:'30',mini:'auto',hap:true,hapLetter:'tick',hapFound:'medium',hapMiss:'error',hapCrack:'medium',hapShatter:'heavy',hapWin:'success'};
+  moveMode:false,selHold:true,selMode:'drag',theme:'auto',anim:'slide',away:'30',mini:'auto',hap:true,hapLetter:'tick',hapFound:'medium',hapMiss:'error',hapCrack:'medium',hapShatter:'heavy',hapWin:'success'};
 const LOOK_BASE={...PRESETS.Classic,...LAYOUT};
 const layoutOf=l=>{const o={};for(const k in LAYOUT)o[k]=l[k]??LAYOUT[k];return o};
 const FONTS={sans:'system-ui,Roboto,Arial,sans-serif',serif:'Georgia,"Times New Roman",serif',mono:'"Roboto Mono",ui-monospace,Menlo,monospace',round:'ui-rounded,"SF Pro Rounded","Nunito","Varela Round",system-ui,sans-serif'};
@@ -1433,7 +1432,7 @@ function updMini(){
 }
 /* one-time tip the first time someone zooms in during a game */
 function zoomTip(){if(!G||store.get('ws.zoomTip',false)||view.s<fitScale()*1.6||!$('#ready').hidden)return;store.set('ws.zoomTip',true);
-  toast(panMode?'Tip: double-tap to see the whole puzzle again.':look.selHold?'Tip: swipe to move around, touch and hold a letter to select, double-tap to zoom out.':'Tip: move around with two fingers, or double-tap to zoom out.',4200)}
+  toast(panMode?'Tip: double-tap to see the whole puzzle again.':look.selMode==='hold'?'Tip: swipe to move around, touch and hold a letter to select, double-tap to zoom out.':'Tip: move around with two fingers, or double-tap to zoom out.',4200)}
 function render(){
   drawQ=false;if(!G||!W)return;
   const now=performance.now(),dt=Math.min(50,lastFrame?now-lastFrame:16);lastFrame=now;
@@ -1450,7 +1449,9 @@ function render(){
 const fitScale=()=>Math.max(.0001,Math.min((W-16)/(G.nx*C),(H-BOT-16)/(G.ny*C)));
 const clampS=s=>{const f=fitScale();return Math.max(f*.5,Math.min(Math.max(f*1.5,150/C),s))};
 /* the puzzle's edges stop at the screen edges (with a small margin): bigger than the screen -> its edge can't come inside; smaller -> it stays fully on screen */
-function clampAxis(o,size,view_,pad){const lo=view_-size-pad,hi=pad;return Math.min(Math.max(o,Math.min(lo,hi)),Math.max(lo,hi))}
+function clampAxis(o,size,view_,pad){if(size<=view_)return (view_-size)/2;const lo=view_-size-pad,hi=pad;return Math.min(Math.max(o,Math.min(lo,hi)),Math.max(lo,hi))}
+/* can the puzzle move at all? Only when it is bigger than the screen on some side, which means the player zoomed in */
+const canPan=()=>G&&(G.nx*C*view.s>W+1||G.ny*C*view.s>H-BOT+1);
 function clampView(){view.s=clampS(view.s);const gw=G.nx*C*view.s,gh=G.ny*C*view.s,p=24;view.ox=clampAxis(view.ox,gw,W,p);view.oy=clampAxis(view.oy,gh,H-BOT,p)}
 function fit(){const s=fitScale();view={s,ox:(W-G.nx*C*s)/2,oy:(H-BOT-G.ny*C*s)/2}}
 function resize(){
@@ -1463,8 +1464,9 @@ function resize(){
 const ro=new ResizeObserver(resize);ro.observe(wrap);
 function flyTo(wx,wy,s){
   s=clampS(s);const a={s:view.s,cx:(W/2-view.ox)/view.s,cy:((H-BOT)/2-view.oy)/view.s},t0=performance.now();
+  const D=look.anim==='off'||reduceMQ.matches?0:520;
   const step=()=>{
-    const k=Math.min(1,(performance.now()-t0)/420),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    const k=D?Math.min(1,(performance.now()-t0)/D):1,e=.5-Math.cos(Math.PI*k)/2; /* gentle ease in and out */
     const ls=Math.exp(Math.log(a.s)+(Math.log(s)-Math.log(a.s))*e),cx=a.cx+(wx-a.cx)*e,cy=a.cy+(wy-a.cy)*e;
     view.s=ls;view.ox=W/2-cx*ls;view.oy=(H-BOT)/2-cy*ls;req();if(k<1)requestAnimationFrame(step);
   };step();
@@ -1598,10 +1600,10 @@ function edgeLoop(){
   const vh=H-BOT,zx=Math.max(40,Math.min(140,W*.2)),zy=Math.max(40,Math.min(140,vh*.2));
   const depth=(d,z)=>d<z?Math.pow(1-Math.max(0,d)/z,2):0; /* 0 at the zone's inner boundary, 1 at the screen edge */
   const dl=depth(gm.lx,zx),dr=depth(W-gm.lx,zx),dtp=depth(gm.ly,zy),db=depth(vh-gm.ly,zy);
-  const maxPx=6*C*view.s; /* six letters a second at the current zoom */
+  const maxPx=4.5*C*view.s; /* four and a half letters a second at the current zoom */
   let vx=(dl-dr)*maxPx*dt,vy=(dtp-db)*maxPx*dt;
   if(vx||vy){if(!gm.edgeT)gm.edgeT=now}else gm.edgeT=0;
-  if((vx||vy)&&now-gm.edgeT>150){const ox=view.ox,oy=view.oy;view.ox+=vx;view.oy+=vy;clampView();if(Math.round(view.ox)!==Math.round(ox)||Math.round(view.oy)!==Math.round(oy))updateSel();else req()}
+  if((vx||vy)&&now-gm.edgeT>250){const ox=view.ox,oy=view.oy;view.ox+=vx;view.oy+=vy;clampView();if(Math.round(view.ox)!==Math.round(ox)||Math.round(view.oy)!==Math.round(oy))updateSel();else req()}
   requestAnimationFrame(edgeLoop);
 }
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
@@ -1612,7 +1614,7 @@ cv.addEventListener('pointerdown',e=>{
     const panBtn=e.pointerType==='mouse'&&(e.button!==0||e.shiftKey||spaceDown);
     if(panBtn)e.preventDefault();
     gm={mode:panMode||panBtn?'pan':'pending',sx:p.x,sy:p.y,lx:p.x,ly:p.y,cell:cellAt(p.x,p.y,true),moved:0};
-    if(gm.mode==='pending'&&gm.cell&&e.pointerType!=='mouse'&&look.selHold){
+    if(gm.mode==='pending'&&gm.cell&&e.pointerType!=='mouse'&&look.selMode==='hold'&&canPan()){
       tickClock();gm.hold=true;gm.t0=performance.now();const g0=gm;
       gm.holdTimer=setTimeout(()=>{if(gm!==g0||gm.mode!=='pending'||!gm.hold)return;
         holdEnd(true);gm.mode='select';anchor=null;buzz(look.hapLetter);updateSel();requestAnimationFrame(edgeLoop)},HOLD_MS);
@@ -1889,7 +1891,7 @@ $('#chips').addEventListener('click',e=>{
   flyTo((rx+K/2)*C,(ry+K/2)*C,Math.min(W*.85,(H-BOT)*.85)/(K*C));req();
   if(nudge||!(w.all&&w.all.length>1))setTimeout(()=>toast(`${nudge?`Nudge, +${NUDGE_S} s: `:''}${w.d} is somewhere in the highlighted ${K}×${K} area`+(WL>K?' (it runs past the edge)':''),3200),450);
 });
-$('#panBtn').onclick=()=>{panMode=!panMode;$('#panBtn').setAttribute('aria-pressed',panMode);if(G){G.move=panMode;saveGame()}setCursor();toast(panMode?'Move mode: one finger moves, tap two letters to select':'Select mode: drag across letters to select')};
+$('#panBtn').onclick=()=>{panMode=!panMode;$('#panBtn').setAttribute('aria-pressed',panMode);if(G){G.move=panMode;saveGame()}setCursor();toast(panMode?'Move mode: one finger moves a zoomed-in puzzle, tap two letters to select':'Select mode: drag across letters to select')};
 $('#fitBtn').onclick=()=>{const s=fitScale();flyTo(G.nx*C/2,G.ny*C/2,s)};
 let toastT=0;
 function toast(t,ms){const el=$('#toast');if(!$('#game').hidden)document.documentElement.style.setProperty('--barH',$('#bar').offsetHeight+'px');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,ms||1600)}
@@ -1947,7 +1949,7 @@ function enterGame(){
   clearInterval(timer);clockLast=0;$('#selPop').hidden=true;achThisGame=[];foundLog=[];
   /* touch screens open games in Move mode (one finger moves, tap first and last letter to select),
      unless the player picked a mode in this game: that choice is saved with the game as G.move */
-  panMode=typeof G.move==='boolean'?G.move:!!look.moveMode;$('#panBtn').setAttribute('aria-pressed',panMode);
+  panMode=typeof G.move==='boolean'?G.move:look.selMode==='tap';$('#panBtn').setAttribute('aria-pressed',panMode);
   $('#home').hidden=true;$('#game').hidden=false;$('#win').hidden=true;if(look.anim!=='off')animEl($('#game'),'anFade');
   {let ch=false;for(const w of G.words)if(w.f&&!w.all&&!Array.isArray(w.e)){w.e=extrasFor(w);ch=true}if(ch)saveGame()}
   applyLayout();sel=anchor=pulse=miss=null;snap=null;W=0;setDrawer(false);$('#q').value='';
@@ -2055,6 +2057,7 @@ async function initStore(){
 async function loadProfile(){
   const pr=await KV.get('prefs:'+META.active)||{};PREFS_RAW=pr&&typeof pr==='object'?pr:{};
   look=pick(pr.look,LOOK_BASE);
+  if(!(pr.look&&typeof pr.look.selMode==='string'))look.selMode=pr.look&&pr.look.moveMode===true?'tap':'drag';
   /* one time: puzzles still on the old pure-white Classic colors move to the new warm Classic */
   if(!PREFS_RAW.warm1){PREFS_RAW.warm1=true;const L=look;if(L.bgMode==='solid'&&L.bg1==='#ffffff'&&L.lMode==='solid'&&L.l1==='#000000'&&L.board==='#ffffff'&&L.hl==='#000000'){Object.assign(look,PRESETS.Classic);PREFS_RAW.look={...(PREFS_RAW.look||{}),...PRESETS.Classic}}KV.set('prefs:'+META.active,PREFS_RAW)}
   applyTheme();
@@ -2487,7 +2490,9 @@ $$('.dirBtns').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closes
 function syncShow(){syncDirBtns();$$('#sheet [data-show]').forEach(r=>{const [k,v]=r.dataset.show.split(':');r.hidden=!v.split(',').includes(String(look[k]))})}
 function syncLook(){$$('#sheet [data-k]').forEach(el=>{const v=look[el.dataset.k];if(el.type==='checkbox')el.checked=!!v;else el.value=v});syncShow()}
 function applyTheme(){document.documentElement.classList.toggle('noAnim',look.anim==='off');if(typeof startTex==='function'&&META)startTex();const t=look.theme;if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}
+let lastSelMode=null;
 function lookChanged(){
+  if(G&&lastSelMode&&lastSelMode!==look.selMode){panMode=look.selMode==='tap';G.move=undefined;$('#panBtn').setAttribute('aria-pressed',panMode);setCursor()}lastSelMode=look.selMode;
   applyTheme();savePrefs();syncShow();if(typeof syncHist==='function'&&startLook!==undefined)try{syncHist()}catch(e){}drawPreviews();
   applyLayout();
   if(G&&!$('#game').hidden){snap=null;clearTimeout(snapT);snapT=setTimeout(()=>{buildSnap();req()},160);req()}
