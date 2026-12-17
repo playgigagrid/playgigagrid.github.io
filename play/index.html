@@ -540,6 +540,8 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 .rdgo:active{transform:scale(.98)}
 .rdgu{margin:12px auto 0;display:block;min-height:40px;padding:6px 14px;border:0;background:none;color:var(--mute);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .rdtip{margin:12px 0 0;font-size:13px;color:var(--mute)}
+#rdyBig{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#6ea8ff 14%,var(--card));border:1.5px solid color-mix(in srgb,#6ea8ff 55%,transparent);font-size:14px;line-height:1.4;text-align:left}#rdyBig[hidden]{display:none}#rdyBig b{display:block;margin-bottom:2px}
+@keyframes btnNudge{0%,100%{box-shadow:0 0 0 0 rgb(110 168 255/0)}50%{box-shadow:0 0 0 6px rgb(110 168 255/.55)}}.nudge{animation:btnNudge .9s ease-in-out 3}
 .rdtm{display:flex;gap:4px;padding:4px;margin:4px 0 6px;border-radius:14px;background:light-dark(#ebe5d9,#1c1c1c)}
 .rdtm button{flex:1;min-height:40px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:600;padding:4px 6px}
 .rdtm button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgb(0 0 0/.18)}
@@ -589,6 +591,7 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 <div id="rdySet" hidden></div><p id="rdyInfo"></p>
 <p class="rdtml" id="rdyTmL">Timer</p><div id="rdyTm" class="rdtm" role="group" aria-labelledby="rdyTmL"><button data-tm="hide">Hidden</button><button data-tm="show">Shown</button><button data-tm="off">Relaxed</button></div>
 <p id="rdyTmNote" class="rdtmn"></p>
+<p id="rdyBig" hidden><b>Big puzzle tip</b>Pinch to zoom in, then move around with two fingers. Or tap the hand button at the top for Move mode: one finger moves the puzzle, and you tap a word’s first and last letter.</p>
 <button id="rdyGo" class="rdgo">Start</button>
 <button id="giveUp" class="rdgu" type="button" hidden>Give up and show the answers</button>
 <button id="testWin" class="rdgu" type="button" hidden>🧪 Tester: finish this game now</button>
@@ -1791,6 +1794,23 @@ let BONUS_SET=null;
 /* bonus time is taken off as long as the total stays within a quarter of the time played; anything over waits and applies as time goes on */
 function applyBonus(){if(!G||!G.bonusPend)return;const bt=G.bonusT||0,room=Math.max(0,(G.elapsed+bt)*.25-bt),a=Math.min(G.bonusPend,room);if(a>0){G.elapsed-=a;G.bonusT=bt+a;G.bonusPend-=a;if(G.bonusPend<1e-6)G.bonusPend=0}}
 function isRealWord(w){if(!BONUS_SET){const a=[];for(const x of DICT.full||[])a.push(x.g);for(const k in THEMES)for(const x of THEMES[k])a.push(x.g);BONUS_SET=new Set(a)}return BONUS_SET.has(w)}
+/* ---------- help on big grids: a plain reminder on the Ready card, and a nudge if selecting or moving looks hard ---------- */
+const touchy=()=>matchMedia('(pointer:coarse)').matches;
+/* shown before a big game starts, on touch screens, until the player has zoomed in a handful of times */
+function bigTip(started){return !started&&touchy()&&G&&G.N>=25&&store.get('ws.zoomUses',0)<6}
+let helpT=null;
+function noteZoom(){if(!G)return;G._zoomed=true;store.set('ws.zoomUses',store.get('ws.zoomUses',0)+1)}
+const cellPx=()=>C*view.s;
+function helpNudge(kind){if(!G||G._helped||!touchy()||G.done)return;G._helped=true;
+  const msg=kind==='move'?'Tip: pinch to zoom in on part of the puzzle, then drag with two fingers to look around.'
+    :panMode?'Tip: the letters are small at this size. Pinch to zoom in first, then tap the first and last letter of a word.'
+    :'Tip: the letters are small at this size. Pinch to zoom in first, or tap the hand button at the top and then tap the first and last letter of a word.';
+  toast(msg,7000);if(kind!=='move'&&!panMode){const b=$('#panBtn');b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge');setTimeout(()=>b.classList.remove('nudge'),3000)}}
+/* misses while the letters are small: two close together when tiny, or three when just small */
+function noteMiss(){if(!G||G.N<15)return;const now=performance.now(),m=G._miss=(G._miss||[]).filter(t=>now-t<45000);m.push(now);
+  const px=cellPx();if((px<20&&m.length>=2)||(px<28&&m.length>=3))helpNudge('select')}
+/* a big puzzle left at full size for a while with nothing found and no zooming */
+function armMoveHelp(){clearTimeout(helpT);if(!G||G.N<40||G._zoomed||!touchy())return;helpT=setTimeout(()=>{if(!G||G._zoomed||G.done||!$('#ready').hidden||$('#game').hidden)return;if(view.s<=fitScale()*1.05&&!G.words.some(w=>w.f))helpNudge('move')},60000)}
 function commit(s){if(G&&G.done)return false; /* nothing more to find in a finished puzzle */
   commitHit=false;
   if(!s||s.len<1)return;
@@ -1813,6 +1833,7 @@ function commit(s){if(G&&G.done)return false; /* nothing more to find in a finis
     const pen=(G.setup&&G.setup.penalty)|0;
     if(pen>0&&timed()&&!already&&s.len>=2&&!G.done){G.elapsed+=pen;G.pen=(G.pen||0)+1;penNow=pen;topTime();flashTime('penflash');saveGame()}
     if(!already&&!G.done&&s.len>=1&&typeof G.wrong==='number')G.wrong++; /* counts toward a perfect game */
+    if(!already&&s.len>=1)noteMiss();
     miss={sel:s,until:performance.now()+380};sndMiss();buzz(look.hapMiss);req();return;
   }
   const w=G.words[i];commitHit=true;lastFoundD=w.d;
@@ -1847,7 +1868,7 @@ function tapOrDouble(x,y){
   if(lt&&now-lt.t<300&&Math.hypot(x-lt.x,y-lt.y)<40&&lt.undoable){
     anchor=lt.prev;miss=null;selShow(anchor?cellLetter(anchor):'');const f=fitScale();
     if(view.s>f*1.05)flyTo(G.nx*C/2,G.ny*C/2,f); /* zoomed in: back to the whole puzzle */
-    else flyTo((x-view.ox)/view.s,(y-view.oy)/view.s,clampS(Math.max(f*1.6,36/C))); /* whole puzzle: zoom in on the tapped spot, to about 36 px per letter */
+    else{flyTo((x-view.ox)/view.s,(y-view.oy)/view.s,clampS(Math.max(f*1.6,36/C)));noteZoom()} /* whole puzzle: zoom in on the tapped spot, to about 36 px per letter */
     return;
   }
   const prev=anchor;commitHit=false;tap(cellAt(x,y,true));
@@ -1931,6 +1952,7 @@ function endPtr(e,cancel){
   if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(!gm)return;
   holdEnd(false);
   if(gm.mode==='pinch'){
+    if(view.s>gm.s0*1.15&&view.s>fitScale()*1.2)noteZoom();
     if(view.s<fitScale()*.999)flyTo(G.nx*C/2,G.ny*C/2,fitScale(),300);
     if(P.size===1){const p=[...P.values()][0];gm={mode:'pan',sx:p.x,sy:p.y,lx:p.x,ly:p.y,moved:99}}else if(!P.size)gm=null;
     return;
@@ -2325,7 +2347,7 @@ function showReady(){closePwTray();$('#pw').hidden=true,$('#pwBtn').hidden=true;
   $('#rdyT').textContent=f||G.elapsed>=1?'Paused':'Ready?';
   const started=f||G.elapsed>=1;
   $('#rdyInfo').innerHTML=`${esc(G.label)} · ${G.N}×${G.N}<br>`+(started?`${f.toLocaleString()} of ${n.toLocaleString()} found${tmOf()==='show'?' · '+fmt(G.elapsed):''}`:`${n.toLocaleString()} word${n>1?'s':''} to find`);
-  syncRdyTm(started);$('#giveUp').hidden=!started;$('#testWin').hidden=!isTester();
+  syncRdyTm(started);$('#giveUp').hidden=!started;$('#rdyBig').hidden=!bigTip(started);$('#testWin').hidden=!isTester();
   {const r=curSet(),d=G.set&&r&&r.run===G.set.run&&setDef(r.id),el=$('#rdySet');el.hidden=!d;if(d)el.innerHTML=`${esc(d.name)} · ${setPos(d,G.set.k)}${setBarHTML(d.len,G.set.k,true)}`}
   $('#rdyGo').textContent=f||G.elapsed>=1?'Resume':'Start';
   sel=anchor=null;$('#selPop').hidden=true;$('#ready').hidden=false;req();
@@ -2406,7 +2428,7 @@ function drawPwFx(ctx){if(!pwFx)return false;const k=(performance.now()-pwFx.t0)
     for(const [x,y] of pwFx.letters){ctx.fillStyle='rgba(255,214,10,.35)';ctx.beginPath();ctx.arc(x*C+C/2,y*C+C/2,C*.5,0,7);ctx.fill();ring(ctx,x,y,C*.5,'#ffd60a',view)}
     ctx.globalAlpha=1}
   ctx.setTransform(dpr,0,0,dpr,0,0);return true}
-function startPlay(){if($('#ready').hidden)return;$('#ready').hidden=true;testerFill();setTimeout(updPw,0);
+function startPlay(){if($('#ready').hidden)return;$('#ready').hidden=true;setTimeout(armMoveHelp,0);testerFill();setTimeout(updPw,0);
   if(G.setup.allCopies&&G.words.some(w=>Array.isArray(w.all)&&w.all.length>1)&&!store.get('ws.shieldTip',false)){store.set('ws.shieldTip',true);setTimeout(()=>toast('🛡 Words with a shield are hidden more than once. Find every copy to cross them off.',5500),400)}markPlayedToday();startTimer();req()}
 $('#rdyGo').onclick=startPlay;
 /* give up: three confirmations, then every remaining word is shown (paler, with dashed list chips). No time, best time,
