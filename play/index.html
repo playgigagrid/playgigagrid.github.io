@@ -143,6 +143,16 @@ textarea{width:100%;min-height:110px;margin-top:10px;padding:10px;border:1.5px s
 #archCard .note,#guCard .note{margin:0 0 8px}
 .wach{display:flex;flex-direction:column;gap:2px;margin:-6px 0 14px;padding:10px 12px;border-radius:12px;border:1.5px solid #ff4d8d;background:color-mix(in srgb,#ff4d8d 14%,transparent);text-align:center}
 .wach[hidden]{display:none}
+.wunl{display:flex;flex-direction:column;gap:2px;margin:-6px 0 14px;padding:10px 12px;border-radius:12px;border:1.5px solid #f59e0b;background:color-mix(in srgb,#f59e0b 14%,transparent);text-align:center}.wunl[hidden]{display:none}.wunl b{font-size:16px}.wunl span{font-size:14px}.wunl small{font-size:13px;color:var(--mute)}
+.unlTop{font-size:15px;color:var(--mute);margin:2px 0 10px}
+.unlH{margin:12px 0 2px;font-size:17px}.unlN{margin:0 0 6px;font-size:14px;color:var(--mute)}
+.unlRow{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:6px 0 10px}
+.ut{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:10px 6px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;text-align:center;min-height:96px}
+.ut .ui{font-size:28px;line-height:1.1}.ut b{font-size:15px;overflow-wrap:anywhere}.ut small{font-size:12.5px;color:var(--mute);line-height:1.25;overflow-wrap:anywhere}
+.ut[aria-pressed=true]{border-color:#f59e0b;background:color-mix(in srgb,#f59e0b 16%,var(--card));box-shadow:inset 0 0 0 1px #f59e0b}
+.ut[disabled]{opacity:.62}.ut[disabled] .ui{filter:grayscale(1);opacity:.55}
+.ut .lk{position:absolute;top:5px;right:7px;font-size:13px}
+.ut .ubar{width:80%;height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:2px}.ut .ubar i{display:block;height:100%;background:#f59e0b}
 .wach b{font-size:16px}.wach span{font-size:14px}
 #achPop{position:fixed;z-index:65;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);width:min(92vw,380px);display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:rgb(16 16 16/.92);color:#fff;border:2px solid #ffd60a;box-shadow:0 12px 40px rgb(0 0 0/.4);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);animation:apIn .35s cubic-bezier(.2,.9,.3,1.3);pointer-events:none}
 #achPop[hidden]{display:none}
@@ -697,6 +707,7 @@ details.cgrp .cbody{padding-bottom:8px;animation:cOpen .2s ease-out}
 <div class="row gr" data-show="bgMode:gradient"><label for="kb1">Balance</label><div class="grs"><input id="kb1" type="range" min="-90" max="90" step="5" data-k="bgBal"><small aria-hidden="true"><span>More 1st color</span><span>More 2nd color</span></small></div></div>
 <div class="row gr" data-show="bgMode:gradient"><label for="kb2">Blend</label><div class="grs"><input id="kb2" type="range" min="0" max="100" step="5" data-k="bgBlend"><small aria-hidden="true"><span>Sharp edge</span><span>Smooth fade</span></small></div></div>
 </div></details>
+<details class="grp cgrp" style="--hc:#f59e0b" id="unlGrp"><summary><h3>🎁 Collection</h3></summary><div class="cbody" id="unlBox"></div></details>
 <details class="grp cgrp" style="--hc:#ffd60a"><summary><h3>Letters</h3></summary><div class="cbody">
 <div class="row"><label for="k5">Style</label><select id="k5" data-k="lMode"><option value="solid">Solid</option><option value="gradient">Gradient across grid</option><option value="rainbow">Rainbow across grid</option></select></div>
 <div class="row" data-show="lMode:solid,gradient"><label for="k6">Color</label><input id="k6" type="color" data-k="l1"></div>
@@ -1000,7 +1011,7 @@ summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px}
 <h3><i>4</i>Shields</h3>
 <ul><li>With <b>Find every copy</b> on, words hidden in more than one place show a shield with the number of copies left.</li><li>Find every copy to break the shield and cross the word off.</li><li><b>Shield Frenzy</b> mode hides every word the same number of times, all behind shields, with tricky filler to camouflage them.</li></ul>
 <h3><i>5</i>Saving and players</h3>
-<ul><li>Tap the <b>word count</b> at the top (with the pause sign) to pause. The puzzle is hidden until you tap Resume, and the game also pauses by itself when you leave the app.</li><li><b>Seasonal packs</b> switch on by themselves for whole weeks, Monday to Sunday, around holidays and seasons (New Year, Valentines, Spring, Summer, Autumn, Halloween, Thanksgiving, Winter and Winter holidays). A holiday gets the week it falls in (Halloween and Canadian Thanksgiving get two weeks). The current one joins the subjects for Quick play, Puzzle sets and custom games, and the puzzle of the day uses it every day of a holiday and on weekends in a season.</li><li><b>Puzzle of the day</b> is the same for everyone, wherever they play. It's small on Monday and grows each day to a big Sunday puzzle. Solve it to stamp your calendar, then share how it went.</li><li><b>Puzzle sets</b> are a ladder of quick games: each starts at 5×5, you play 3 games per tier, and every tier's grid jumps a little more than the last (5, 6, 8, 11, 15…), with more words and shields. Choose Coffee Break (3 tiers) up to the Gigagrid Epic (15 tiers, ending at 110×110). Your place is saved, and giving up starts the climb over.</li><li><b>Power-ups</b> (the round ✨ button in a game): Lantern glows softly where a few hidden words are, Spotlight flashes their first letters, Shield breaker finds a copy of a shielded word, and Freeze stops the timer for a while. Lantern and Spotlight last a few seconds and work on what's on your screen. Bigger puzzles get stronger power-ups: more words lit, for longer, more shields broken and a longer freeze. You get one as a gift each day you play, and more for finishing Puzzle sets. You can hold up to 5 of each. Games where you use one don't set best times.</li><li>Stuck for good? On the Paused screen, <b>Give up and show the answers</b> reveals every remaining word (after three confirmations). That game doesn’t count toward your time, stats or achievements.</li><li>Every puzzle <b>saves automatically.</b> Tap <b>Continue</b> on the home screen to jump back in, or open <b>Saved games</b> for older puzzles. Finished puzzles are kept under <b>Options › Stats and achievements</b>.</li><li>Each player has their own games and settings. Open <b>Options › Players and backup</b> to add players or back them up.</li></ul>
+<ul><li>Tap the <b>word count</b> at the top (with the pause sign) to pause. The puzzle is hidden until you tap Resume, and the game also pauses by itself when you leave the app.</li><li><b>Collection</b> (Appearance › 🎁 Collection): extra finish celebrations, marker styles and puzzle boards that unlock as you play, like finishing puzzles, solving puzzles of the day or completing a Puzzle set. Once earned they're yours to keep.</li><li><b>Seasonal packs</b> switch on by themselves for whole weeks, Monday to Sunday, around holidays and seasons (New Year, Valentines, Spring, Summer, Autumn, Halloween, Thanksgiving, Winter and Winter holidays). A holiday gets the week it falls in (Halloween and Canadian Thanksgiving get two weeks). The current one joins the subjects for Quick play, Puzzle sets and custom games, and the puzzle of the day uses it every day of a holiday and on weekends in a season.</li><li><b>Puzzle of the day</b> is the same for everyone, wherever they play. It's small on Monday and grows each day to a big Sunday puzzle. Solve it to stamp your calendar, then share how it went.</li><li><b>Puzzle sets</b> are a ladder of quick games: each starts at 5×5, you play 3 games per tier, and every tier's grid jumps a little more than the last (5, 6, 8, 11, 15…), with more words and shields. Choose Coffee Break (3 tiers) up to the Gigagrid Epic (15 tiers, ending at 110×110). Your place is saved, and giving up starts the climb over.</li><li><b>Power-ups</b> (the round ✨ button in a game): Lantern glows softly where a few hidden words are, Spotlight flashes their first letters, Shield breaker finds a copy of a shielded word, and Freeze stops the timer for a while. Lantern and Spotlight last a few seconds and work on what's on your screen. Bigger puzzles get stronger power-ups: more words lit, for longer, more shields broken and a longer freeze. You get one as a gift each day you play, and more for finishing Puzzle sets. You can hold up to 5 of each. Games where you use one don't set best times.</li><li>Stuck for good? On the Paused screen, <b>Give up and show the answers</b> reveals every remaining word (after three confirmations). That game doesn’t count toward your time, stats or achievements.</li><li>Every puzzle <b>saves automatically.</b> Tap <b>Continue</b> on the home screen to jump back in, or open <b>Saved games</b> for older puzzles. Finished puzzles are kept under <b>Options › Stats and achievements</b>.</li><li>Each player has their own games and settings. Open <b>Options › Players and backup</b> to add players or back them up.</li></ul>
 <h3><i>6</i>Make it yours</h3>
 <ul><li>Open <b>Options › Appearance and sound</b> for colors, fonts, the word list layout, hints, animations and sound.</li><li>Changed something by mistake? Use <b>Undo</b> at the top of the Appearance menu.</li></ul>
 <button id="helpGo" class="primary" type="button">Got it</button>
@@ -1056,7 +1067,7 @@ summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px}
 #again{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
 #again small{font-size:13px;font-weight:500;opacity:.8}
 </style>
-<div class="wcard" role="dialog" aria-label="Puzzle complete"><h2 id="winH">All found!</h2><p id="winTxt"></p><div id="winBest" class="wbest"></div><div id="winAch" class="wach" hidden></div><button id="again" class="primary">Play again<small id="againSub">Same settings</small></button><button id="winPreset" class="ghost presetBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Save these settings as a preset</button><button id="winView" class="ghost" type="button">Look at the puzzle</button><button id="winHome" class="ghost">Menu</button></div>
+<div class="wcard" role="dialog" aria-label="Puzzle complete"><h2 id="winH">All found!</h2><p id="winTxt"></p><div id="winBest" class="wbest"></div><div id="winAch" class="wach" hidden></div><div id="winUnl" class="wunl" hidden></div><button id="again" class="primary">Play again<small id="againSub">Same settings</small></button><button id="winPreset" class="ghost presetBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Save these settings as a preset</button><button id="winView" class="ghost" type="button">Look at the puzzle</button><button id="winHome" class="ghost">Menu</button></div>
 </div>
 
 <div id="undoBar" role="status" aria-live="polite" hidden>
@@ -1178,7 +1189,7 @@ Paper:{bgMode:'solid',bg1:'#ffffff',bg2:'#ffffff',bgAngle:0,lMode:'solid',l1:'#1
 const GRAD_DEF={bgBal:0,bgBlend:100,lBal:0,lBlend:100};
 const STYLE_DEF={sfx:'soft',fxStyle:'confetti',crt:false}; /* sounds, effects and screen: soft and cozy unless a preset (Arcade) says otherwise */
 for(const k in PRESETS)PRESETS[k]={...GRAD_DEF,...STYLE_DEF,...PRESETS[k]};
-const LAYOUT={panelPos:'auto',panelCols:'2',panelH:28,panelFs:'m',fx:'full',sound:true,vol:0.6,
+const LAYOUT={celebrate:'confetti',marker:'round',boardTex:'none',panelPos:'auto',panelCols:'2',panelH:28,panelFs:'m',fx:'full',sound:true,vol:0.6,
   moveMode:false,selHold:true,selMode:'drag',foundEnd:true,timer:'hide',theme:'auto',anim:'slide',away:'30',mini:'auto',miniHeat:true,hap:true,hapLetter:'tick',hapFound:'medium',hapMiss:'error',hapCrack:'medium',hapShatter:'heavy',hapWin:'success'};
 const LOOK_BASE={...PRESETS.Classic,...LAYOUT};
 const layoutOf=l=>{const o={};for(const k in LAYOUT)o[k]=l[k]??LAYOUT[k];return o};
@@ -1200,9 +1211,28 @@ function paint(ctx,mode,c1,c2,ang,x,y,w,h,light,bal=0,blend=100){
 const ARC=['#00f0ff','#ff2bd6','#ffe600','#39ff14','#ff7a00','#b026ff'];
 const hlColor=(i,boost)=>{const a=Math.min(.95,look.hlAlpha+(boost||0));return look.hlMode==='arcade'?rgba(ARC[((i%6)+6)%6],Math.max(.15,a)):look.hlMode==='multi'?`hsla(${(i*137.508+200)%360},85%,55%,${a})`:rgba(look.hl,a)};
 
+/* ---------- unlockable puzzle boards ---------- */
+const BOARD_INK={paper:'#2b2520',cork:'#24170b',chalk:'#f3efe2'},BOARD_BASE={paper:'#fbf6e8',cork:'#c79a62',chalk:'#2f4b3c'};
+const texCache={};let texPats;
+function texPat(ctx,kind){let c=texCache[kind];if(!c){c=document.createElement('canvas');const S=kind==='chalk'?256:160;c.width=c.height=S;const x=c.getContext('2d'),R=Math.random;
+    if(kind==='cork'){x.fillStyle='#c79a62';x.fillRect(0,0,S,S);for(let i=0;i<1400;i++){x.fillStyle=R()<.55?`rgba(120,78,38,${.35+R()*.5})`:`rgba(236,200,150,${.35+R()*.5})`;const z=.6+R()*2.4;x.beginPath();x.ellipse(R()*S,R()*S,z,z*(.5+R()*.6),R()*3,0,7);x.fill()}}
+    else if(kind==='chalk'){x.fillStyle='#2f4b3c';x.fillRect(0,0,S,S);for(let i=0;i<40;i++){const px=R()*S,py=R()*S,rr=20+R()*60,g=x.createRadialGradient(px,py,0,px,py,rr);g.addColorStop(0,'rgba(255,255,255,.045)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,S,S)}for(let i=0;i<500;i++){x.fillStyle=`rgba(255,255,255,${R()*.09})`;x.fillRect(R()*S,R()*S,1,1)}}
+    else{x.fillStyle='#fbf6e8';x.fillRect(0,0,S,S);for(let i=0;i<700;i++){x.fillStyle=`rgba(120,100,60,${R()*.07})`;x.fillRect(R()*S,R()*S,1,1)}}
+    texCache[kind]=c}
+  let m=texPats.get(ctx);if(!m){m={};texPats.set(ctx,m)}if(m[kind])return m[kind];
+  const pt=ctx.createPattern(c,'repeat');try{pt.setTransform(new DOMMatrix().scale(.3))}catch(e){}return m[kind]=pt}
+texPats=new WeakMap();
+function drawBoard(ctx,kind,GW,GH,s,y0,y1,small){const m=C*.7;ctx.save();
+  if(small)ctx.shadowColor='rgba(0,0,0,.28)';ctx.shadowBlur=Math.min(30,C*.5*s);ctx.shadowOffsetY=C*.08*s;ctx.fillStyle=kind==='paper'?'#fbf6e8':kind==='cork'?'#c79a62':'#2f4b3c';ctx.fillRect(-m,-m,GW+m*2,GH+m*2);ctx.shadowColor='transparent';
+  ctx.fillStyle=texPat(ctx,kind);ctx.fillRect(-m,-m,GW+m*2,GH+m*2);
+  if(kind==='paper'){if(C*s>=5){ctx.strokeStyle='rgba(80,135,205,.38)';ctx.lineWidth=Math.max(1/s,C*.03);ctx.beginPath();for(let y=Math.max(0,y0);y<=y1+1;y++){ctx.moveTo(-m,y*C);ctx.lineTo(GW+m,y*C)}ctx.stroke()}
+    ctx.strokeStyle='rgba(222,80,80,.6)';ctx.lineWidth=Math.max(1.2/s,C*.05);ctx.beginPath();ctx.moveTo(-m*.45,-m);ctx.lineTo(-m*.45,GH+m);ctx.stroke()}
+  else{ctx.strokeStyle=kind==='cork'?'#8a5a2b':'#7a4f2a';ctx.lineWidth=m*.55;ctx.strokeRect(-m+m*.27,-m+m*.27,GW+m*2-m*.55,GH+m*2-m*.55);ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=Math.max(1/s,C*.04);ctx.strokeRect(-m*.45,-m*.45,GW+m*.9,GH+m*.9)}
+  ctx.restore()}
+
 /* ---------- drawing ---------- */
 function drawLetters(ctx,g,x0,x1,y0,y1){
-  ctx.fillStyle=paint(ctx,look.lMode,look.l1,look.l2,look.lAngle,0,0,g.nx*C,g.ny*C,56,look.lBal,look.lBlend);
+  {const bt=unlCur('boardTex');ctx.fillStyle=bt!=='none'?BOARD_INK[bt]:paint(ctx,look.lMode,look.l1,look.l2,look.lAngle,0,0,g.nx*C,g.ny*C,56,look.lBal,look.lBlend)}
   ctx.font=look.font==='pixel'?`400 ${C*.46}px ${FONTS.pixel}`:`${look.bold?700:500} ${C*.6}px ${FONTS[look.font]}`;
   ctx.textAlign='center';ctx.textBaseline='middle';
   const cells=g.cells,nx=g.nx;
@@ -1219,12 +1249,29 @@ function capsule(ctx,x,y,dx,dy,len,col){
       ctx.globalAlpha=a0*.14;ctx.lineWidth=lw+C*.34;path();ctx.globalAlpha=a0*.1;ctx.lineWidth=lw+C*.6;path();
       ctx.globalAlpha=a0;ctx.lineWidth=lw;if(still){ctx.shadowColor=col;ctx.shadowBlur=Math.min(12,Math.max(4,C*vs*.22))*d}}
     ctx.beginPath();if(!len){ctx.arc(cx,cy,C*.4,0,7);ctx.fill()}else{ctx.moveTo(cx,cy);ctx.lineTo(cx+dx*len*C,cy+dy*len*C);ctx.stroke()}
-    ctx.shadowBlur=0;ctx.globalAlpha*=.86;ctx.strokeStyle=ctx.fillStyle=look.bg1;ctx.lineWidth=Math.max(1,lw-t*2);
+    ctx.shadowBlur=0;ctx.globalAlpha*=.86;{const bt=unlCur('boardTex');ctx.strokeStyle=ctx.fillStyle=bt!=='none'?BOARD_BASE[bt]:look.bg1}ctx.lineWidth=Math.max(1,lw-t*2);
     ctx.beginPath();if(!len){ctx.arc(cx,cy,C*.4-t,0,7);ctx.fill()}else{ctx.moveTo(cx,cy);ctx.lineTo(cx+dx*len*C,cy+dy*len*C);ctx.stroke()}
     ctx.restore();return}
+  const mk=unlCur('marker');if(mk!=='round'){markerStyled(ctx,mk,cx,cy,dx,dy,len,col);return}
   if(!len){ctx.fillStyle=col;ctx.beginPath();ctx.arc(cx,cy,C*.4,0,7);ctx.fill();return}
   ctx.strokeStyle=col;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+dx*len*C,cy+dy*len*C);ctx.stroke();
 }
+const solidCol=(c,a)=>c.replace(/,\s*[\d.]+\)\s*$/,','+a+')');
+function capPath(ctx,sx,sy,ex,ey,r,ux,uy){const a=Math.atan2(uy,ux);ctx.beginPath();ctx.arc(ex,ey,r,a-Math.PI/2,a+Math.PI/2);ctx.arc(sx,sy,r,a+Math.PI/2,a+Math.PI*1.5);ctx.closePath()}
+/* unlockable marker looks; each keeps the word's color and strength */
+function markerStyled(ctx,mk,cx,cy,dx,dy,len,col){const hy=Math.hypot(dx,dy)||1,ux=len?dx/hy:1,uy=len?dy/hy:0,ex=cx+dx*len*C,ey=cy+dy*len*C,r=C*.4;
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  if(mk==='highlighter'){const px=-uy,py=ux,h=C*.37,e=C*.36,k=C*.16,pt=(x,y,a,b)=>[x+ux*a+px*b,y+uy*a+py*b];
+    const q=[pt(cx,cy,-e-k,h),pt(ex,ey,e-k,h),pt(ex,ey,e+k,-h),pt(cx,cy,-e+k,-h)];
+    ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(...q[0]);for(const z of q.slice(1))ctx.lineTo(...z);ctx.closePath();ctx.fill();
+    ctx.globalAlpha*=.45;const s1=[pt(cx,cy,-e-k*.5,h*.92),pt(ex,ey,e-k*.5,h*.92),pt(ex,ey,e-k*.2,h*.55),pt(cx,cy,-e-k*.2,h*.55)];ctx.beginPath();ctx.moveTo(...s1[0]);for(const z of s1.slice(1))ctx.lineTo(...z);ctx.closePath();ctx.fill()}
+  else if(mk==='pencil'){ctx.fillStyle=col;ctx.globalAlpha*=.42;capPath(ctx,cx,cy,ex,ey,r,ux,uy);ctx.fill();ctx.globalAlpha/=.42;
+    const sc=solidCol(col,.88),j=C*.035;ctx.strokeStyle=sc;ctx.lineWidth=C*.06;capPath(ctx,cx,cy,ex,ey,r,ux,uy);ctx.stroke();
+    ctx.globalAlpha*=.6;ctx.lineWidth=C*.04;capPath(ctx,cx+j,cy-j*.6,ex+j*.5,ey+j,r*1.05,ux,uy);ctx.stroke()}
+  else if(mk==='chalk'){ctx.fillStyle=col;ctx.globalAlpha*=.3;capPath(ctx,cx,cy,ex,ey,r,ux,uy);ctx.fill();ctx.globalAlpha/=.3;
+    const sc=solidCol(col,.9);ctx.strokeStyle=sc;ctx.lineWidth=C*.1;ctx.setLineDash([C*.13,C*.05,C*.05,C*.06]);capPath(ctx,cx,cy,ex,ey,r,ux,uy);ctx.stroke();
+    ctx.globalAlpha*=.55;ctx.lineWidth=C*.05;ctx.setLineDash([C*.07,C*.09]);ctx.lineDashOffset=C*.05;capPath(ctx,cx,cy,ex,ey,r*.9,ux,uy);ctx.stroke()}
+  ctx.restore()}
 function ring(ctx,x,y,r,col,v){ctx.strokeStyle=col;ctx.lineWidth=Math.max(C*.1,3/v.s);ctx.beginPath();ctx.arc(x*C+C/2,y*C+C/2,r,0,7);ctx.stroke()}
 function drawScene(ctx,W,H,dpr,g,v,ex){
   const s=v.s,GW=g.nx*C,GH=g.ny*C;
@@ -1241,6 +1288,7 @@ function drawScene(ctx,W,H,dpr,g,v,ex){
   const x0=Math.max(0,Math.floor(-v.ox/s/C)),x1=Math.min(g.nx-1,Math.floor((W-v.ox)/s/C));
   const y0=Math.max(0,Math.floor(-v.oy/s/C)),y1=Math.min(g.ny-1,Math.floor((H-v.oy)/s/C));
   if(look.boardAlpha>0){ctx.fillStyle=rgba(look.board,look.boardAlpha);ctx.fillRect(0,0,GW,GH)}
+  {const bt=unlCur('boardTex');if(bt!=='none')drawBoard(ctx,bt,GW,GH,s,y0,y1,GW*s<=W*1.05&&GH*s<=H*1.05)}
   if(x1<x0||y1<y0)return;
   if(look.lines&&C*s>=7){
     ctx.strokeStyle=rgba(look.lineColor,.22);ctx.lineWidth=1/s;ctx.beginPath();
@@ -1667,7 +1715,8 @@ function render(){
   updMini();zoomTip();
   if(pulse||miss||areaHint||parts.length||rings.length||sweeps.size||pwOn)req();else lastFrame=0;
 }
-const fitScale=()=>Math.max(.0001,Math.min((W-16)/(G.nx*C),(H-BOT-16)/(G.ny*C)));
+const boardPad=()=>typeof unlCur==='function'&&unlCur('boardTex')!=='none'?C*1.4:0; /* boards have a rim around the grid; leave room for it */
+const fitScale=()=>Math.max(.0001,Math.min((W-16)/(G.nx*C+boardPad()),(H-BOT-16)/(G.ny*C+boardPad())));
 const maxScale=()=>Math.max(fitScale(),Math.min(W,H-BOT)/(10*C)); /* zoom in no further than about 10 letters across the narrower side */
 const clampS=s=>{const f=fitScale();return Math.max(f,Math.min(maxScale(),s))};
 /* the puzzle's edges stop at the screen edges (with a small margin): bigger than the screen -> its edge can't come inside; smaller -> it stays fully on screen */
@@ -1939,7 +1988,7 @@ let rings=[];
 function shardBurst(x,y,n,sp){if(PIX()){for(let k=0;k<n;k++){const a=Math.random()*Math.PI*2,v=sp*(.5+Math.random());addPart(x,y,Math.cos(a)*v,Math.sin(a)*v-sp*.3,700+Math.random()*500,ARC)}return}for(let k=0;k<n;k++){const a=Math.random()*Math.PI*2,v=sp*(.5+Math.random()),z=5+Math.random()*9;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-sp*.3,life:0,max:700+Math.random()*500,c:Math.random()<.55?'rgba(255,255,255,.92)':'rgba(255,214,10,.95)',r:Math.random()*6,vr:(Math.random()-.5)*.35,tri:[[-z*.5,-z*.4],[z*.6,-z*.1],[-z*.1,z*.6]]})}if(parts.length>1400)parts.splice(0,parts.length-1400)}
 function addRing(x,y,big){rings.push({x,y,t0:performance.now(),max:big?620:420,R:big?90:46})}
 const PIX=()=>look.fxStyle==='pixel';
-function addPart(x,y,vx,vy,max,colors){if(PIX()){parts.push({x,y,vx,vy,life:0,max,c:ARC[rand(ARC.length)],s:(rand(2)+1)*3,r:0,vr:0,px:1});return}parts.push({x,y,vx,vy,life:0,max,c:colors[rand(colors.length)],s:3+Math.random()*4,r:Math.random()*6,vr:(Math.random()-.5)*.3,sq:Math.random()<.6})}
+function addPart(x,y,vx,vy,max,colors,arr){const P=arr||parts;if(PIX()&&!arr){P.push({x,y,vx,vy,life:0,max,c:ARC[rand(ARC.length)],s:(rand(2)+1)*3,r:0,vr:0,px:1});return}P.push({x,y,vx,vy,life:0,max,c:colors[rand(colors.length)],s:3+Math.random()*4,r:Math.random()*6,vr:(Math.random()-.5)*.3,sq:Math.random()<.6})}
 function popText(x,y,txt,col){parts.push({x,y,vx:0,vy:-1.1,life:0,max:900,c:col||'#ffe600',txt,s:0,r:0,vr:0,ng:1})}
 function spawnBurst(x,y,n,sp,colors){for(let k=0;k<n;k++){const a=Math.random()*Math.PI*2,v=sp*(.35+Math.random()*.9);addPart(x,y,Math.cos(a)*v,Math.sin(a)*v-sp*.4,650+Math.random()*450,colors)}if(parts.length>1200)parts.splice(0,parts.length-1200)}
 const wordColors=i=>PIX()?ARC:look.hlMode==='multi'?[hlColor(i,.6),'#ffd60a','#ffffff',CONF[1]]:CONF;
@@ -1970,17 +2019,46 @@ function celebrateGrid(i,ci,shatter){
   }
   req();
 }
-function winConfetti(){if(fxLevel()!=='full')return;for(let k=0;k<220;k++)addPart(Math.random()*W,-10-Math.random()*H*.4,(Math.random()-.5)*3,1.5+Math.random()*3,2200+Math.random()*1400,CONF);req()}
-function stepParts(ctx,dt){
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  for(const p of parts){p.life+=dt;if(!p.ng)p.vy+=.011*dt;p.x+=p.vx*dt/16;p.y+=p.vy*dt/16;p.r+=p.vr;ctx.globalAlpha=Math.max(0,1-p.life/p.max);ctx.fillStyle=p.c;
+/* finish celebrations: spawn into an array (the game's particles, or a preview's) */
+const FW_COL=[['#ffb703','#fb8500'],['#ff006e','#ff5d8f'],['#3a86ff','#00b4d8'],['#38b000','#70e000'],['#8338ec','#b388ff'],['#ef233c','#ff9f1c']];
+function celebrateFx(kind,w,h,arr,onTick){const game=arr===parts,tgt=()=>game?parts:arr;const R=Math.random,sw=()=>({am:.4+R()*1.2,sw:260+R()*420,ph:R()*2000});
+  if(kind==='bubbles'){for(let k=0;k<70;k++)arr.push({k:'bub',up:1,ng:1,x:R()*w,y:h+10+R()*h*.35,vx:0,vy:-(1+R()*1.7),life:0,max:2600+R()*1800,s:6+R()*13,r:0,vr:0,c:'#7cc6ff',...sw()})}
+  else if(kind==='hearts'){const c=['#ff4d8d','#ff7aa8','#ff2e63','#ffb3c9','#e0459b'];for(let k=0;k<55;k++)arr.push({k:'heart',up:1,ng:1,x:R()*w,y:h+10+R()*h*.35,vx:0,vy:-(1.1+R()*1.6),life:0,max:2600+R()*1600,s:9+R()*10,r:(R()-.5)*.5,vr:0,c:c[rand(c.length)],...sw()})}
+  else if(kind==='snow'){for(let k=0;k<150;k++){const big=R()<.18;arr.push({k:big?'flake':'snow',ng:1,x:R()*w,y:-10-R()*h*.7,vx:0,vy:1.1+R()*1.1,life:0,max:3600+R()*1600,s:big?8+R()*6:2.5+R()*3.5,r:R()*6,vr:(R()-.5)*.02,c:'#ffffff',...sw()})}}
+  else if(kind==='leaves'){const c=['#e4572e','#f3a712','#c0392b','#d35400','#a0522d','#e9b44c'];for(let k=0;k<65;k++)arr.push({k:'leaf',ng:1,x:R()*w,y:-12-R()*h*.6,vx:(R()-.5)*.6,vy:1.3+R()*1.2,life:0,max:3600+R()*1600,s:9+R()*7,r:R()*6,vr:(R()-.5)*.06,c:c[rand(c.length)],am:1+R()*1.6,sw:300+R()*400,ph:R()*2000})}
+  else if(kind==='fireworks'){for(let b=0;b<8;b++)setTimeout(()=>{const x=w*(.15+R()*.7),y=h*(.12+R()*.4),pal=FW_COL[rand(FW_COL.length)],n=60;
+      const T=tgt();for(let k=0;k<n;k++){const a=k/n*Math.PI*2+R()*.1,v=2.4+R()*3.6;T.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:0,max:1000+R()*600,c:pal[rand(2)],s:4.5+R()*3,r:0,vr:0,fw:1})}
+      T.push({k:'flash',ng:1,x,y,vx:0,vy:0,life:0,max:320,s:46,r:0,vr:0,c:pal[1]});if(onTick)onTick()},b*330+(b?R()*120:0))}
+  else for(let k=0;k<220;k++)addPart(R()*w,-10-R()*h*.4,(R()-.5)*3,1.5+R()*3,2200+R()*1400,CONF,arr===parts?undefined:arr);
+}
+function winConfetti(){if(fxLevel()!=='full')return;celebrateFx(unlCur('celebrate'),W,H,parts,req);req()}
+/* a full-screen preview over the menus, used when a celebration is picked in the Collection */
+let pvFx=null;
+function previewFx(kind){if(fxLevel()==='off')return;if(pvFx){pvFx.cv.remove();cancelAnimationFrame(pvFx.raf)}
+  const cv=document.createElement('canvas'),d=Math.min(devicePixelRatio||1,2),w=innerWidth,h=innerHeight;cv.width=w*d;cv.height=h*d;cv.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999';document.body.appendChild(cv);
+  const arr=[],x=cv.getContext('2d'),t0=performance.now();let last=t0;celebrateFx(kind,w,h,arr);
+  const st={cv,arr,raf:0};pvFx=st;
+  const loop=now=>{const dt=Math.min(40,now-last);last=now;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);stepParts(x,dt,{arr,w,h,d});
+    if(arr.length||now-t0<3000)st.raf=requestAnimationFrame(loop);else{cv.remove();if(pvFx===st)pvFx=null}};st.raf=requestAnimationFrame(loop)}
+function drawKind(ctx,p){const fade=Math.max(0,Math.min(1,(p.max-p.life)/(p.max*.3),p.life/180));ctx.globalAlpha=fade;
+  if(p.k==='bub'){ctx.fillStyle='rgba(180,225,255,.18)';ctx.strokeStyle='rgba(90,165,225,.85)';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,7);ctx.fill();ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(p.x,p.y,p.s*.62,3.6,4.5);ctx.stroke();return}
+  if(p.k==='heart'){const z=p.s;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.c;ctx.beginPath();ctx.moveTo(0,z*.35);ctx.bezierCurveTo(-z*1.1,-z*.35,-z*.45,-z*1.05,0,-z*.45);ctx.bezierCurveTo(z*.45,-z*1.05,z*1.1,-z*.35,0,z*.35);ctx.fill();ctx.restore();return}
+  if(p.k==='snow'){ctx.fillStyle='#ffffff';ctx.strokeStyle='rgba(110,140,185,.55)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(p.x,p.y,p.s/2,0,7);ctx.fill();ctx.stroke();return}
+  if(p.k==='flake'){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.lineCap='round';for(const [c,lw] of [['rgba(110,140,185,.6)',3.2],['#ffffff',1.6]]){ctx.strokeStyle=c;ctx.lineWidth=lw;ctx.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3,cx=Math.cos(a),sy=Math.sin(a);ctx.moveTo(0,0);ctx.lineTo(cx*p.s,sy*p.s);ctx.moveTo(cx*p.s*.55,sy*p.s*.55);ctx.lineTo(Math.cos(a+.5)*p.s*.8,Math.sin(a+.5)*p.s*.8);ctx.moveTo(cx*p.s*.55,sy*p.s*.55);ctx.lineTo(Math.cos(a-.5)*p.s*.8,Math.sin(a-.5)*p.s*.8)}ctx.stroke()}ctx.restore();return}
+  if(p.k==='leaf'){const z=p.s;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.c;ctx.beginPath();ctx.moveTo(-z,0);ctx.quadraticCurveTo(0,-z*.75,z,0);ctx.quadraticCurveTo(0,z*.75,-z,0);ctx.fill();ctx.strokeStyle='rgba(80,40,10,.55)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-z*1.15,0);ctx.lineTo(z*.9,0);ctx.stroke();ctx.restore();return}
+  if(p.k==='flash'){const k=p.life/p.max,g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.s*(.6+k));g.addColorStop(0,'rgba(255,255,255,'+(.8*(1-k))+')');g.addColorStop(1,'rgba(255,255,255,0)');ctx.globalAlpha=1;ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,p.s*(.6+k),0,7);ctx.fill()}}
+function stepParts(ctx,dt,o){const P=o?o.arr:parts,Hh=o?o.h:H,D=o?o.d:dpr;
+  ctx.setTransform(D,0,0,D,0,0);
+  for(const p of P){p.life+=dt;if(!p.ng)p.vy+=(p.fw?.006:.011)*dt;if(p.fw){p.vx*=.985;p.vy*=.985}p.x+=p.vx*dt/16;p.y+=p.vy*dt/16;p.r+=p.vr;if(p.am)p.x+=Math.sin((p.life+p.ph)/p.sw)*p.am*dt/16;ctx.globalAlpha=Math.max(0,1-p.life/p.max);ctx.fillStyle=p.c;
+    if(p.k){drawKind(ctx,p);continue}
     if(p.txt){ctx.font=`400 16px ${FONTS.pixel}`;const tw=ctx.measureText(p.txt).width,tx=Math.round(Math.max(tw/2+8,Math.min(W-tw/2-8,p.x))),ty=Math.round(Math.max(20,Math.min(H-BOT-20,p.y)));ctx.globalAlpha=Math.min(1,Math.max(0,(1-p.life/p.max)*2.2));ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='rgba(0,0,0,.78)';ctx.fillRect(tx-tw/2-6,ty-13,tw+12,26);ctx.fillStyle='#000';ctx.fillText(p.txt,tx+2,ty+2);ctx.shadowColor=p.c;ctx.shadowBlur=8*dpr;ctx.fillStyle=p.c;ctx.fillText(p.txt,tx,ty);ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.globalAlpha*=.55;ctx.fillText(p.txt,tx,ty);continue} /* pixel text: drop shadow, colored glow, bright core */
     if(p.px){const q=3;ctx.fillRect(Math.round(p.x/q)*q,Math.round(p.y/q)*q,p.s,p.s);continue}
     if(p.tri){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.beginPath();ctx.moveTo(p.tri[0][0],p.tri[0][1]);ctx.lineTo(p.tri[1][0],p.tri[1][1]);ctx.lineTo(p.tri[2][0],p.tri[2][1]);ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(10,10,10,.55)';ctx.lineWidth=1;ctx.stroke();ctx.restore()}
     else if(p.sq){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);ctx.restore()}else{ctx.beginPath();ctx.arc(p.x,p.y,p.s/2,0,7);ctx.fill()}}
+  if(o){ctx.globalAlpha=1;o.arr.splice(0,o.arr.length,...o.arr.filter(p=>p.life<p.max&&(p.up||p.y<Hh+40)));return}
   const now=performance.now();for(const g of rings){const k=(now-g.t0)/g.max;if(k>=1)continue;ctx.globalAlpha=(1-k)*.9;ctx.strokeStyle='#ffd60a';ctx.lineWidth=4*(1-k)+1;if(PIX()){const r=Math.round(g.R*(.25+k)/3)*3;ctx.strokeStyle=ARC[Math.floor(k*6)%6];ctx.strokeRect(Math.round(g.x)-r,Math.round(g.y)-r,r*2,r*2);continue}ctx.beginPath();ctx.arc(g.x,g.y,g.R*(.25+k),0,7);ctx.stroke();ctx.globalAlpha=(1-k)*.5;ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(g.x,g.y,g.R*(.15+k*.8),0,7);ctx.stroke()}
   rings=rings.filter(g=>now-g.t0<g.max);
-  ctx.globalAlpha=1;parts=parts.filter(p=>p.life<p.max&&p.y<H+40);
+  ctx.globalAlpha=1;parts=parts.filter(p=>p.life<p.max&&(p.up||p.y<H+40));
 }
 function burstAt(el){
   const r=el.getBoundingClientRect(),host=document.createElement('div');host.className='burst';
@@ -2393,6 +2471,7 @@ function win(){$('#pw').hidden=true,$('#pwBtn').hidden=true;closePwTray();
   if(G.daily)dailyDone(true);
   lastSR=sr;const rb=recordWin();checkAch(winContext());setCtx=null;
   $('#winBest').hidden=!rb;
+  {const nu=checkUnl();$('#winUnl').hidden=!nu.length;$('#winUnl').innerHTML=nu.length?`<b>🎁 New for your collection</b><span>${nu.map(u=>`${u.i} ${esc(u.n)} ${UNL_KIND[u.k]}`).join(' · ')}</span><small>Choose it in Appearance › Collection</small>`:''}
   $('#winAch').innerHTML=achThisGame.length?`<b>🏅 Unlocked</b><span>${achThisGame.map(a=>esc(a.n)).join(' · ')}</span>`:'';$('#winAch').hidden=!achThisGame.length;
   if(rb)$('#winBest').innerHTML=(rb.isNew?(rb.prev?`<b>🏆 New best time!</b><span>${(rb.prev.t-rb.t).toFixed(3)} s faster than your old best of ${fmtMs(rb.prev.t)}</span>`:`<b>🏆 Your first finish here</b><span>${fmtMs(rb.t)} is your time to beat</span>`):`<b>Your best: ${fmtMs(rb.prev.t)}</b><span>${(rb.t-rb.prev.t).toFixed(3)} s off your best</span>`)+`<small>${esc(bestLabel(rb.k))}</small>`;
   $('#winBest').classList.toggle('nb2',!!(rb&&rb.isNew));
@@ -3046,7 +3125,7 @@ function syncDirBtns(){$$('.dirBtns').forEach(g=>{const a=((+look[g.dataset.for]
   g.querySelectorAll('button[data-v]:not(.flip)').forEach(b=>{const v=+b.dataset.v,sw=b.querySelector('.dsw');if(sw){sw.style.background=`linear-gradient(${v+90}deg,${stops})`;sw.style.setProperty('--dl',(v+90)+'deg')}});g.querySelectorAll('button[data-v]:not(.flip)').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===a))})}
 $$('.dirBtns').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=g.dataset.for;beforeLook(true);look[k]=b.dataset.v==='flip'?((+look[k]||0)+180)%360:+b.dataset.v;syncLook();lookChanged()}));
 function syncShow(){syncDirBtns();$$('#sheet [data-show]').forEach(r=>{const [k,v]=r.dataset.show.split(':');r.hidden=!v.split(',').includes(String(look[k]))})}
-function syncLook(){$$('#sheet [data-k]').forEach(el=>{const v=look[el.dataset.k];if(el.type==='checkbox')el.checked=!!v;else el.value=v});syncShow()}
+function syncLook(){if(typeof renderUnl==='function'&&!$('#sheet').hidden)renderUnl();$$('#sheet [data-k]').forEach(el=>{const v=look[el.dataset.k];if(el.type==='checkbox')el.checked=!!v;else el.value=v});syncShow()}
 function applyTheme(){document.documentElement.classList.toggle('noAnim',look.anim==='off');document.documentElement.classList.toggle('pixfont',look.font==='pixel');{const w=$('#wrap');if(w)w.classList.toggle('crt',!!look.crt)}if(typeof startTex==='function'&&META)startTex();const t=look.theme;if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}
 let lastSelMode=null;
 let lastTimer;
@@ -3061,7 +3140,7 @@ $$('#sheet [data-k]').forEach(el=>{
   const ev=el.type==='checkbox'||el.tagName==='SELECT'?'change':'input';
   el.addEventListener(ev,()=>{beforeLook(ev==='change');look[el.dataset.k]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;lookChanged();syncDirBtns()});
 });
-const openLook=()=>{tickClock();lastTimer=look.timer;$('#closeLookTxt').textContent=$('#game').hidden?'Save and return to menu':'Save and return to game';startLook=JSON.stringify(look);lastPush=0;syncHist();syncLook();$('#sheet').hidden=false;requestAnimationFrame(()=>drawPreview($('#pv')))};
+const openLook=()=>{tickClock();lastTimer=look.timer;$('#closeLookTxt').textContent=$('#game').hidden?'Save and return to menu':'Save and return to game';startLook=JSON.stringify(look);lastPush=0;syncHist();syncLook();renderUnl();$('#sheet').hidden=false;requestAnimationFrame(()=>drawPreview($('#pv')))};
 $('#lookBtn').onclick=openLook;$('#lookBtn2').onclick=openLook;
 $('#closeLook').onclick=()=>{$('#sheet').hidden=true;savePrefs();if(prof()&&startLook!==JSON.stringify(look))toast(`Appearance saved for ${prof().name}. It applies to all of their games.`,3000);if(G&&!$('#game').hidden&&!snap)buildSnap()};
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('#closeLook').click()});
@@ -3202,6 +3281,39 @@ $('#navHelp').onclick=()=>showPage('pgHelp');
 
 
 /* ---------- stats and best times: one record per player, KV key stats:<player id> ---------- */
+/* ---------- unlockables: cosmetic extras earned by playing (never taken away, nothing to lose by missing a day) ---------- */
+const UNL=[
+ {k:'celebrate',v:'confetti',n:'Confetti',i:'🎊'},
+ {k:'celebrate',v:'bubbles',n:'Bubbles',i:'🫧',need:'Finish 3 puzzles',pr:()=>[STATS.puzzles,3]},
+ {k:'celebrate',v:'hearts',n:'Hearts',i:'💗',need:'5 perfect games',pr:()=>[STATS.perfect||0,5]},
+ {k:'celebrate',v:'snow',n:'Snowfall',i:'❄️',need:'Solve 7 puzzles of the day',pr:()=>[STATS.dailyDone||0,7]},
+ {k:'celebrate',v:'leaves',n:'Falling leaves',i:'🍁',need:'Finish the Milk Run set',ok:()=>!!(STATS.setDone||{}).coffee},
+ {k:'celebrate',v:'fireworks',n:'Fireworks',i:'🎆',need:'Finish the Long Haul set, or 100 puzzles',ok:()=>!!(STATS.setDone||{}).long||STATS.puzzles>=100,pr:()=>[STATS.puzzles,100]},
+ {k:'marker',v:'round',n:'Round marker',i:'⭕'},
+ {k:'marker',v:'highlighter',n:'Highlighter',i:'🖍️',need:'Finish 10 puzzles',pr:()=>[STATS.puzzles,10]},
+ {k:'marker',v:'pencil',n:'Pencil circle',i:'✏️',need:'Finish the Coffee Break set',ok:()=>!!(STATS.setDone||{}).milk},
+ {k:'marker',v:'chalk',n:'Chalk',i:'🏫',need:'Solve 30 puzzles of the day',pr:()=>[STATS.dailyDone||0,30]},
+ {k:'boardTex',v:'none',n:'Plain',i:'⬜'},
+ {k:'boardTex',v:'paper',n:'Notebook paper',i:'📓',need:'Finish 25 puzzles',pr:()=>[STATS.puzzles,25]},
+ {k:'boardTex',v:'cork',n:'Cork board',i:'📌',need:'Finish the Uphill set',ok:()=>!!(STATS.setDone||{}).uphill},
+ {k:'boardTex',v:'chalk',n:'Chalkboard',i:'🟩',need:'Find 1,000 words',pr:()=>[STATS.words,1000]}];
+const unlId=u=>u.k+':'+u.v;
+function unlOk(u){if(!u.need||isTester())return true;try{if(u.ok)return !!u.ok();const p=u.pr();return p[0]>=p[1]}catch(e){return false}}
+/* what's actually used: a choice that isn't unlocked on this profile falls back to the free one */
+function unlCur(k){const v=look[k],u=UNL.find(x=>x.k===k&&x.v===v);return u&&unlOk(u)?v:UNL.find(x=>x.k===k).v}
+/* returns items unlocked since last time; the very first check only records what's already earned */
+function checkUnl(){if(!META||isTester())return [];const have=UNL.filter(u=>u.need&&unlOk(u)).map(unlId);
+  if(!Array.isArray(STATS.unl)){STATS.unl=have;saveStats();return []}
+  const neu=have.filter(id=>!STATS.unl.includes(id));if(neu.length){STATS.unl.push(...neu);saveStats()}return neu.map(id=>UNL.find(u=>unlId(u)===id))}
+const UNL_KIND={celebrate:'celebration',marker:'marker',boardTex:'board'};
+function renderUnl(){const box=$('#unlBox');if(!box)return;
+  const G3=[['celebrate','Finish celebration','Plays when you finish a puzzle. Tap one to see it.'],['marker','Marker style','How found words are marked on the puzzle.'],['boardTex','Puzzle board','A surface under the letters. Boards choose their own letter color so the letters stay easy to read.']];
+  const extra=UNL.filter(u=>u.need),got=extra.filter(unlOk).length;
+  box.innerHTML=`<p class="unlTop">${isTester()?'🧪 Tester: everything is unlocked.':`${got} of ${extra.length} extras collected. You earn them just by playing, and you keep them forever.`}</p>`+G3.map(([k,h,n])=>{const cur=unlCur(k);
+    return `<h4 class="unlH">${h}</h4><p class="unlN">${n}${k==='marker'&&look.hlMode==='arcade'?' Neon tubes are on (Found words › Marker), so marker styles show once you pick another marker there.':''}</p><div class="unlRow">${UNL.filter(u=>u.k===k).map(u=>{const ok=unlOk(u),on=ok&&cur===u.v,p=!ok&&u.pr?u.pr():null;
+      return `<button type="button" class="ut" data-k="${u.k}" data-v="${u.v}" aria-pressed="${on}"${ok?'':' disabled'}>${ok?'':'<span class="lk" aria-hidden="true">🔒</span>'}<span class="ui" aria-hidden="true">${u.i}</span><b>${esc(u.n)}</b>${ok?(on?'<small>In use</small>':''):`<small>${esc(u.need)}${p?` · ${Math.min(p[0],p[1]).toLocaleString()}/${p[1].toLocaleString()}`:''}</small>${p?`<span class="ubar" aria-hidden="true"><i style="width:${Math.min(100,Math.round(p[0]/p[1]*100))}%"></i></span>`:''}`}</button>`}).join('')}</div>`}).join('');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('#unlBox .ut');if(!b||b.disabled)return;beforeLook(true);look[b.dataset.k]=b.dataset.v;lookChanged();renderUnl();if(b.dataset.k==='celebrate')previewFx(b.dataset.v)});
 const STATS_BASE={dailyDone:0,puzzles:0,perfect:0,setsDone:0,giftDay:'',words:0,shields:0,playSec:0,hints:0,quick:0,frenzy:0,lastDay:'',streak:0,bestStreak:0};
 const PW_KINDS=['lantern','spot','shield','freeze'],PW_CAP=5;
 const STATS_EMPTY=()=>({...STATS_BASE,daily:{},best:{},ach:{},themes:[],levels:[],setDone:{},pw:{lantern:0,spot:0,shield:0,freeze:0},pwKinds:[]});
@@ -3215,11 +3327,12 @@ function cleanStats(o){
   for(const k in STATS_BASE)if(typeof STATS_BASE[k]==='number'&&!Number.isFinite(st[k]))st[k]=0; /* repairs a count lost by an earlier version */
   st.setDone={};const sd=o&&o.setDone;if(sd&&typeof sd==='object')for(const k in sd)if(/^[a-z]{1,12}$/.test(k)&&Number.isInteger(sd[k])&&sd[k]>0)st.setDone[k]=sd[k];
   st.pw={};const pw=o&&o.pw;for(const k of PW_KINDS)st.pw[k]=Math.max(0,Math.min(PW_CAP,(pw&&Number.isInteger(pw[k]))?pw[k]:0));
+  st.unl=Array.isArray(o&&o.unl)?o.unl.filter(x=>typeof x==='string'&&x.length<40).slice(0,200):null;
   st.pwKinds=Array.isArray(o&&o.pwKinds)?o.pwKinds.filter(k=>PW_KINDS.includes(k)):[];
   st.daily={};const dl=o&&o.daily;if(dl&&typeof dl==='object')for(const k of Object.keys(dl).sort().slice(-400)){const v=dl[k];if(/^\d{4}-\d\d-\d\d$/.test(k)&&v&&typeof v==='object')st.daily[k]={gid:typeof v.gid==='string'?v.gid:'',done:!!v.done,pf:!!v.pf,gu:!!v.gu,t:+v.t||0,n:+v.n||0}}
   return st;
 }
-async function loadStats(){STATS=cleanStats(await KV.get('stats:'+META.active));checkAch({silent:true});setTimeout(dailyGift,1200);setTimeout(testerFill,1300)}
+async function loadStats(){STATS=cleanStats(await KV.get('stats:'+META.active));checkAch({silent:true});checkUnl();setTimeout(dailyGift,1200);setTimeout(testerFill,1300)}
 function saveStats(){if(META)KV.set('stats:'+META.active,STATS)}
 const dayKey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 function markPlayedToday(){
