@@ -1353,7 +1353,8 @@ function syncSetup(){
   const fl=frenzyLens(n),lo=fz?fl[0]:setup.minLen,hi=fz?Math.min(n,fl[1]):Math.min(n,setup.maxLen),avail=sourceWords().filter(w=>w.g.length>=lo&&w.g.length<=hi);
   const loading=setup.src==='dict'&&!DICT[setup.dict];
   const max=loading?MAXW:Math.max(1,Math.min(MAXW,avail.length,fz?frenzyCap(n,setup.copies):MAXW));
-  setup.count=Math.max(1,Math.min(setup.count,max));
+  /* difficulty levels keep their full count even when the subject has fewer words: the rest are shielded repeats */
+  setup.count=Math.max(1,Math.min(setup.count,setup.ui==='simple'&&!fz&&avail.length?MAXW:max));
   $('#minLen').value=$('#minLenN').value=setup.minLen;$('#maxLen').value=$('#maxLenN').value=setup.maxLen;
   $('#lenOut').textContent=setup.minLen===setup.maxLen?`exactly ${setup.minLen} letters`:`${setup.minLen} to ${setup.maxLen} letters`+(setup.maxLen>n?` (up to ${n} fit this grid)`:'');
   $('#size').value=n;$('#sizeN').value=n;$('#sizeOut').textContent=`${n} × ${n} = ${(n*n).toLocaleString()} letters`;
