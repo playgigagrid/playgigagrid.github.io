@@ -1797,9 +1797,10 @@ function isRealWord(w){if(!BONUS_SET){const a=[];for(const x of DICT.full||[])a.
 /* ---------- help on big grids: a plain reminder on the Ready card, and a nudge if selecting or moving looks hard ---------- */
 const touchy=()=>matchMedia('(pointer:coarse)').matches;
 /* shown before a big game starts, on touch screens, until the player has zoomed in a handful of times */
-function bigTip(started){return !started&&G&&G.N>=25&&(isTester()||touchy()&&store.get('ws.zoomUses',0)<6)} /* the tester always sees it, on any screen */
+const zoomKey=()=>'ws.zoomUses.'+(META&&META.active||''); /* counted per player profile: each profile is likely a different person */
+function bigTip(started){return !started&&G&&G.N>=25&&(isTester()||touchy()&&store.get(zoomKey(),0)<6)} /* the tester always sees it, on any screen */
 let helpT=null;
-function noteZoom(){if(!G)return;G._zoomed=true;store.set('ws.zoomUses',store.get('ws.zoomUses',0)+1)}
+function noteZoom(){if(!G)return;G._zoomed=true;store.set(zoomKey(),store.get(zoomKey(),0)+1)}
 const cellPx=()=>C*view.s;
 function helpNudge(kind){if(!G||G._helped||!(touchy()||isTester())||G.done)return;G._helped=true;
   const msg=kind==='move'?'Tip: pinch to zoom in on part of the puzzle, then drag with two fingers to look around.'
