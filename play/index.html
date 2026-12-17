@@ -474,9 +474,10 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 .stat span{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #wrap{flex:1;position:relative;overflow:hidden}
 /* power-ups: one round button in the corner of the puzzle; tap it for the round power-up buttons */
-/* the ✨ button sits in the word list's header, off the puzzle; its tray opens over the puzzle's corner only while open */
+/* the ✨ button sits in the word list's header, off the puzzle; its tray opens right beside the button, only while open */
 #dhRow{display:flex;align-items:center;flex:none;gap:6px;padding:4px 14px 0 0}#dhRow #dh{flex:1;min-width:0}
-#pw{position:absolute;right:12px;bottom:12px;z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+#pw{position:fixed;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+#pwTray{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
 #pw[hidden],#pwTray[hidden]{display:none}
 #pwBtn{width:42px!important;height:42px!important;font-size:20px!important;flex:0 0 auto;box-shadow:none!important}
 #pwBtn[hidden]{display:none}
@@ -486,7 +487,8 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 #pwBtn b:empty{display:none}
 #pwTray{display:flex;flex-direction:column;align-items:flex-end;gap:10px;animation:pwUp .18s ease-out}
 @keyframes pwUp{from{opacity:0;transform:translateY(10px)}}
-.pwr{display:flex;align-items:center;gap:8px}.pwr span{padding:4px 10px;border-radius:999px;background:var(--card);border:1.5px solid var(--line);color:var(--ink);font-size:13px;font-weight:700;box-shadow:0 2px 8px rgb(0 0 0/.25);white-space:nowrap}
+.pwr{display:flex;align-items:center;gap:8px}
+#pw.prow #pwTray{flex-direction:row;align-items:flex-start;gap:8px}#pw.prow .pwr{flex-direction:column-reverse;gap:4px}#pw.prow .pwr span{font-size:12px;padding:3px 8px}.pwr span{padding:4px 10px;border-radius:999px;background:var(--card);border:1.5px solid var(--line);color:var(--ink);font-size:13px;font-weight:700;box-shadow:0 2px 8px rgb(0 0 0/.25);white-space:nowrap}
 .pwb[disabled]{opacity:.45}.pwb b.z{background:#6b7280}
 .pixfont #pwBtn,.pixfont .pwb{background:#000;border-color:#00f0ff;box-shadow:0 0 10px #00f0ff}
 #viewBar{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border-radius:14px;border:2px solid #0a0a0a;background:#ffd60a;color:#0a0a0a;font:inherit;font-size:16px;font-weight:800;white-space:nowrap}
@@ -2356,7 +2358,16 @@ function renderPwTray(){$('#pwTray').innerHTML=PW_KINDS.filter(pwUsable).map(k=>
 function closePwTray(){const t=$('#pwTray');if(t)t.hidden=true;const b=$('#pwBtn');if(b)b.setAttribute('aria-expanded','false')}
 $('#pwBtn').onclick=e=>{e.stopPropagation();const t=$('#pwTray');if(!t.hidden){closePwTray();return}
   if(!pwTotal()){toast('No power-ups yet. You get one as a gift each day you play, and more for finishing Puzzle sets.',4000);return}
-  renderPwTray();t.hidden=false;$('#pwBtn').setAttribute('aria-expanded','true')};
+  renderPwTray();t.hidden=false;$('#pwBtn').setAttribute('aria-expanded','true');placePwTray()};
+/* the tray hangs from the ✨ button, over the word list: below the button when there's room, otherwise above it */
+function placePwTray(){const w=$('#pw'),r=$('#pwBtn').getBoundingClientRect();if(!r.width){closePwTray();return}w.style.top=w.style.bottom='auto';
+  w.classList.remove('prow');let tw=w.offsetWidth,th=w.offsetHeight;
+  if(r.bottom+10+th<=innerHeight-8||r.top<innerHeight/2){w.style.left=Math.max(8,Math.min(innerWidth-tw-8,r.right-tw))+'px';w.style.top=Math.min(innerHeight-th-8,r.bottom+10)+'px';return}
+  /* not enough room under the button (list under the puzzle): lay the power-ups out in a row beside it, over the word list, so the puzzle stays clear */
+  w.classList.add('prow');tw=w.offsetWidth;th=w.offsetHeight;
+  w.style.left=Math.max(8,r.left-10-tw)+'px';w.style.top=Math.max(8,Math.min(innerHeight-th-8,r.top-4))+'px'}
+addEventListener('resize',()=>{if(!$('#pwTray').hidden)placePwTray()});
+document.body.appendChild($('#pw'));
 $('#pwTray').addEventListener('click',e=>{const b=e.target.closest('.pwb');if(!b||b.disabled)return;usePw(b.dataset.pw)});
 /* power-ups grow with the puzzle: bigger grids light more words, for longer, break more shields and freeze the clock longer */
 function pwScale(){const N=Math.max(G.nx,G.ny),step=N<=10?0:N<=20?1:N<=40?2:N<=80?3:4;
