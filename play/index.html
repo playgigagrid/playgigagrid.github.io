@@ -1797,11 +1797,11 @@ function isRealWord(w){if(!BONUS_SET){const a=[];for(const x of DICT.full||[])a.
 /* ---------- help on big grids: a plain reminder on the Ready card, and a nudge if selecting or moving looks hard ---------- */
 const touchy=()=>matchMedia('(pointer:coarse)').matches;
 /* shown before a big game starts, on touch screens, until the player has zoomed in a handful of times */
-function bigTip(started){return !started&&touchy()&&G&&G.N>=25&&store.get('ws.zoomUses',0)<6}
+function bigTip(started){return !started&&G&&G.N>=25&&(isTester()||touchy()&&store.get('ws.zoomUses',0)<6)} /* the tester always sees it, on any screen */
 let helpT=null;
 function noteZoom(){if(!G)return;G._zoomed=true;store.set('ws.zoomUses',store.get('ws.zoomUses',0)+1)}
 const cellPx=()=>C*view.s;
-function helpNudge(kind){if(!G||G._helped||!touchy()||G.done)return;G._helped=true;
+function helpNudge(kind){if(!G||G._helped||!(touchy()||isTester())||G.done)return;G._helped=true;
   const msg=kind==='move'?'Tip: pinch to zoom in on part of the puzzle, then drag with two fingers to look around.'
     :panMode?'Tip: the letters are small at this size. Pinch to zoom in first, then tap the first and last letter of a word.'
     :'Tip: the letters are small at this size. Pinch to zoom in first, or tap the hand button at the top and then tap the first and last letter of a word.';
@@ -1810,7 +1810,7 @@ function helpNudge(kind){if(!G||G._helped||!touchy()||G.done)return;G._helped=tr
 function noteMiss(){if(!G||G.N<15)return;const now=performance.now(),m=G._miss=(G._miss||[]).filter(t=>now-t<45000);m.push(now);
   const px=cellPx();if((px<20&&m.length>=2)||(px<28&&m.length>=3))helpNudge('select')}
 /* a big puzzle left at full size for a while with nothing found and no zooming */
-function armMoveHelp(){clearTimeout(helpT);if(!G||G.N<40||G._zoomed||!touchy())return;helpT=setTimeout(()=>{if(!G||G._zoomed||G.done||!$('#ready').hidden||$('#game').hidden)return;if(view.s<=fitScale()*1.05&&!G.words.some(w=>w.f))helpNudge('move')},60000)}
+function armMoveHelp(){clearTimeout(helpT);if(!G||G.N<40||G._zoomed||!(touchy()||isTester()))return;helpT=setTimeout(()=>{if(!G||G._zoomed||G.done||!$('#ready').hidden||$('#game').hidden)return;if(view.s<=fitScale()*1.05&&!G.words.some(w=>w.f))helpNudge('move')},60000)}
 function commit(s){if(G&&G.done)return false; /* nothing more to find in a finished puzzle */
   commitHit=false;
   if(!s||s.len<1)return;
