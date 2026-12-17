@@ -2296,7 +2296,11 @@ $('#chips').addEventListener('click',e=>{
 $('#panBtn').onclick=()=>{panMode=!panMode;$('#panBtn').setAttribute('aria-pressed',panMode);if(G){G.move=panMode;saveGame()}setCursor();toast(panMode?'Move mode: one finger moves a zoomed-in puzzle, tap two letters to select':'Select mode: drag across letters to select')};
 $('#fitBtn').onclick=()=>{const s=fitScale();flyTo(G.nx*C/2,G.ny*C/2,s)};
 let toastT=0;
-function toast(t,ms){const el=$('#toast');if(!$('#game').hidden)document.documentElement.style.setProperty('--barH',$('#bar').offsetHeight+'px');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,ms||1600)}
+/* messages stay up long enough to read at a relaxed pace (about 3 words a second, plus a moment to notice them); longer ones can be tapped away */
+function toast(t,ms){const el=$('#toast');if(!$('#game').hidden)document.documentElement.style.setProperty('--barH',$('#bar').offsetHeight+'px');el.textContent=t;el.hidden=false;
+  const words=String(t).trim().split(/\s+/).length,d=Math.max(ms||1600,1800+words*340);el.style.pointerEvents=d>4000?'auto':'none';el.title=d>4000?'Tap to close':'';
+  clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,d)}
+$('#toast').addEventListener('click',()=>{$('#toast').hidden=true;clearTimeout(toastT)});
 let clockLast=0;
 const clockOn=()=>!document.hidden&&G&&!G.done&&!$('#game').hidden&&$('#sheet').hidden&&$('#help').hidden&&$('#ready').hidden&&!(gm&&gm.hold);
 /* Adds the exact time since the last reading. Called often, and once more at the moment a puzzle is finished. */
