@@ -783,7 +783,7 @@ details.cgrp .cbody{padding-bottom:8px;animation:cOpen .2s ease-out}
 <div class="panel prp" role="dialog" aria-labelledby="bgT">
 <div class="ph"><h2 id="bgT">Try a bigger grid</h2></div>
 <p class="prL">Size</p>
-<div class="rdtm" id="bgSize"><button data-l="5" aria-pressed="false">20×20<small>20 words</small></button><button data-l="6" aria-pressed="true">30×30<small>25 words</small></button><button data-l="7" aria-pressed="false">50×50<small>30 words</small></button></div>
+<div class="rdtm" id="bgSize"><button data-l="5" aria-pressed="false">20×20<small>40 words</small></button><button data-l="6" aria-pressed="true">30×30<small>75 words</small></button><button data-l="7" aria-pressed="false">50×50<small>140 words</small></button></div>
 <label for="bgSub" class="prL">Subject</label>
 <select id="bgSub"></select>
 <label class="sw"><span>Include shielded words<small>A few words are hidden more than once. Find every copy to break the shield.</small></span><input type="checkbox" id="bgShield" checked></label>
@@ -1391,7 +1391,7 @@ function syncSetup(){
   $$('#bonusBtns button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.b===(setup.bonus|0)));
   $('#lvlSum').textContent=levelSummary();if(typeof updPresetBtns==='function'&&!$('#savePreset').hidden)updPresetBtns();
   const big=setup.size>=150,wd=fz?`${setup.count} words (${setup.copies} copies each)`:`${setup.count===1?'one word':setup.count+' words'}`;
-  $$('.bigWarn').forEach(el=>{el.hidden=!big;if(big)el.innerHTML=`<b>Marathon puzzle:</b> about ${(setup.size*setup.size).toLocaleString()} letters with only ${wd} hidden. Expect a long search, maybe several sittings. Your progress saves on its own, so you can leave and come back any time.`});
+  $$('.bigWarn').forEach(el=>{el.hidden=!big;if(big)el.innerHTML=`<b>Marathon puzzle:</b> about ${(setup.size*setup.size).toLocaleString()} letters with ${wd} hidden. Expect a long search, maybe several sittings. Your progress saves on its own, so you can leave and come back any time.`});
   savePrefs();
 }
 const SUBJ_ICON={...Object.fromEntries(PACKS.map(p=>[p.name,p.icon])),Animals:'🐾',Food:'🍎',Nature:'🌿',Space:'🚀',Sports:'⚽',Music:'🎵',Countries:'🌍',Science:'🔬',Colors:'🎨',Jobs:'💼',Home:'🏠',Custom:'✏️'};
@@ -1437,16 +1437,16 @@ fetch('words.json').then(r=>r.json()).then(j=>{
 /* Nudge: on big grids with hints off, a second tap on a word shows a large area around it for a time cost. */
 const NUDGE_MIN=100,NUDGE_K=40,NUDGE_S=60;let nudgeAsk=null;
 const LEVELS=[
- {n:'Relaxed', size:8,  count:5,  minLen:3,maxLen:5,diag:false,back:false,tricky:false,hints:true, hintMode:'letter',fc:3, cp:2},
- {n:'Easy',    size:10, count:8,  minLen:3,maxLen:6,diag:false,back:false,tricky:false,hints:true, hintMode:'letter',fc:4, cp:2},
- {n:'Casual',  size:12, count:10, minLen:4,maxLen:7,diag:true, back:false,tricky:false,hints:true, hintMode:'letter',fc:5, cp:2},
- {n:'Medium',  size:15, count:15, minLen:4,maxLen:8,diag:true, back:true, tricky:false,hints:true, hintMode:'letter',fc:6, cp:3},
- {n:'Tricky',  size:20, count:20, minLen:4,maxLen:8,diag:true, back:true, tricky:false,hints:true, hintMode:'a5',    fc:8, cp:3},
- {n:'Hard',    size:30, count:25, minLen:5,maxLen:9,diag:true, back:true, tricky:true, hints:true, hintMode:'a10',   fc:10,cp:3},
- {n:'Harder',  size:50, count:30, minLen:5,maxLen:9,diag:true, back:true, tricky:true, hints:true, hintMode:'a20',   fc:12,cp:4},
- {n:'Expert',  size:75, count:35, minLen:5,maxLen:8,diag:true, back:true, tricky:true, hints:true, hintMode:'a40',   fc:15,cp:4},
- {n:'Master',  size:120,count:40, minLen:5,maxLen:8,diag:true, back:true, tricky:true, hints:false,hintMode:'a40',   fc:20,cp:5},
- {n:'Gigagrid',size:200,count:50, minLen:5,maxLen:8,diag:true, back:true, tricky:true, hints:false,hintMode:'a40',   fc:25,cp:5}];
+ {n:'Relaxed', size:8,  count:6,  minLen:3,maxLen:5,diag:false,back:false,tricky:false,hints:true, hintMode:'letter',fc:3, cp:2},
+ {n:'Easy',    size:10, count:10, minLen:3,maxLen:6,diag:false,back:false,tricky:false,hints:true, hintMode:'letter',fc:4, cp:2},
+ {n:'Casual',  size:12, count:15, minLen:4,maxLen:7,diag:true, back:false,tricky:false,hints:true, hintMode:'letter',fc:5, cp:2},
+ {n:'Medium',  size:15, count:24, minLen:4,maxLen:8,diag:true, back:true, tricky:false,hints:true, hintMode:'letter',fc:6, cp:3},
+ {n:'Tricky',  size:20, count:40, minLen:4,maxLen:8,diag:true, back:true, tricky:false,hints:true, hintMode:'a5',    fc:8, cp:3},
+ {n:'Hard',    size:30, count:75, minLen:5,maxLen:9,diag:true, back:true, tricky:true, hints:true, hintMode:'a10',   fc:10,cp:3},
+ {n:'Harder',  size:50, count:140, minLen:5,maxLen:9,diag:true, back:true, tricky:true, hints:true, hintMode:'a20',   fc:12,cp:4},
+ {n:'Expert',  size:75, count:220, minLen:5,maxLen:8,diag:true, back:true, tricky:true, hints:true, hintMode:'a40',   fc:15,cp:4},
+ {n:'Master',  size:120,count:350, minLen:5,maxLen:8,diag:true, back:true, tricky:true, hints:false,hintMode:'a40',   fc:20,cp:5},
+ {n:'Gigagrid',size:200,count:500, minLen:5,maxLen:8,diag:true, back:true, tricky:true, hints:false,hintMode:'a40',   fc:25,cp:5}];
 function applyLevel(t=setup){
   const L=LEVELS[Math.max(1,Math.min(10,t.level|0||4))-1];
   Object.assign(t,{size:L.size,diag:L.diag,back:L.back,hints:L.hints,hintMode:L.hintMode});
@@ -1495,7 +1495,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)startTex()
 function levelSummary(t=setup){
   const fz=t.mode==='frenzy',n=t.size,fl=frenzyLens(n);
   const dir=t.diag&&t.back?'all directions':t.diag?'across, down and diagonal':t.back?'across, down and backwards':'across and down';
-  const words=fz?`${t.count} words × ${t.copies} copies`:`${t.count} words`;
+  const uniq=!fz&&t.ui==='simple'?sourceWords(t).filter(w=>w.g.length>=t.minLen&&w.g.length<=Math.min(n,t.maxLen)).length:Infinity;
+  const words=fz?`${t.count} words × ${t.copies} copies`:uniq<t.count?`${t.count} words (${t.src==='subject'?esc(t.theme)+' has':'there are'} ${uniq} to use, so some are hidden more than once behind shields)`:`${t.count} words`;
   const len=fz?`${fl[0]}–${Math.min(n,fl[1])} letters`:`${t.minLen}–${t.maxLen} letters`;
   return `${n}×${n} grid · ${words} · ${len} · ${dir}${fz||t.tricky?' · tricky filler':''} · ${t.hints?HINT_NAMES[t.hintMode]||'hints':n>=NUDGE_MIN?`no hints (nudges cost ${NUDGE_S} s)`:'no hints'}${t.penalty>0?` · +${t.penalty} s per wrong guess`:''}${t.bonus>0?` · bonus words ${t.bonus}+ letters`:''}`;
 }
@@ -1633,6 +1634,15 @@ function generate(st){
   if(st.shieldWords>0){let got=0;for(const w of shuffle(words.filter(w=>w.g.length>=4))){if(got>=st.shieldWords)break;if(place(w,true)){if(got===0)place(w,true);got++}}} /* keep trying other words until enough have a copy */
   /* extra copies (custom Classic): hide words again, spread evenly across the list, until the number is reached or the grid is full */
   if(st.ui==='custom'&&st.extra>0&&words.length){const order=shuffle(words.slice());let placed=0,miss=0;for(let i=0;placed<st.extra&&miss<order.length*3&&performance.now()-t0<9000;i++){if(place(order[i%order.length],true)){placed++;miss=0}else miss++}}
+  /* difficulty levels fill the grid to their word count; when a subject runs out of words, words are hidden again
+     (behind shields) to make up the rest: spread evenly over the list, at most 5 copies of any word, same placement rules */
+  let reps=0;
+  {const L=st.ui==='simple'&&!st.set&&LEVELS[(st.level|0)-1];
+   if(L&&st.mode!=='frenzy'&&st.count===L.count&&words.length<st.count&&words.length){
+     const need=st.count-words.length,cnt=new Map(),order=shuffle(words.slice());let miss=0;
+     for(let i=0;reps<need&&miss<order.length*2&&performance.now()-t0<9000;i++){const w=order[i%order.length],c=cnt.get(w.g)||0;
+       if(c>=4){miss++;continue}if(place(w,true)){cnt.set(w.g,c+1);reps++;miss=0}else miss++}
+     if(reps)st.allCopies=true}}
   let pool=st.tricky?words.map(w=>w.g).join(''):'';
   if(!pool)pool='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   for(let i=0;i<cells.length;i++)if(!cells[i])cells[i]=pool.charCodeAt(rand(pool.length));
