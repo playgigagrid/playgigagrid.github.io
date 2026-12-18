@@ -3183,7 +3183,7 @@ function mailLink(kind){
 $('#supBtn').addEventListener('click',e=>{e.currentTarget.href=mailLink('support')});
 $('#featBtn').addEventListener('click',e=>{e.currentTarget.href=mailLink('feature')});
 try{const CapApp=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
-  if(CapApp&&CapApp.getInfo)CapApp.getInfo().then(i=>{APP_VER=`${i.version} (Android app)`;$('#verTxt').textContent=`Gigagrid version ${i.version}`}).catch(()=>{})}catch(e){}
+  if(CapApp&&CapApp.getInfo)CapApp.getInfo().then(i=>{APP_VER=`${i.version} build ${i.build} (Android app)`;$('#verTxt').textContent=`Gigagrid version ${i.version} (${i.build})`}).catch(()=>{})}catch(e){}
 function openHelp(){tickClock();$('#closeHelpTxt').textContent=!$('#game').hidden?'Back to game':curPage==='pgHelp'?'Back to Help':'Back to main menu';$('#help').hidden=false;$('#help .panel').scrollTop=0}
 const closeHelp=()=>{$('#help').hidden=true;store.set('ws.seenHelp',true)};
 $('#howBtn').onclick=openHelp;$('#howBtn2').onclick=openHelp;
