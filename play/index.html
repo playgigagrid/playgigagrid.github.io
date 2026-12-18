@@ -1427,8 +1427,8 @@ $('#minLenN').addEventListener('change',e=>setLen('min',e.target.value));$('#max
 $('#lenQuick').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const [a,c]=b.dataset.l.split(',').map(Number);setup.minLen=a;setup.maxLen=c;syncSetup()}});
 
 fetch('words.json').then(r=>r.json()).then(j=>{
-  DICT.common=j.common.split(' ').map(mk);
-  DICT.full=DICT.common.concat(j.more.split(' ').map(mk));
+  DICT.common=j.common.split(' ').map(mk).filter(w=>!blockedWord(w.g));
+  DICT.full=DICT.common.concat(j.more.split(' ').map(mk).filter(w=>!blockedWord(w.g)));
   $('#nCommon').textContent=DICT.common.length.toLocaleString();$('#nFull').textContent=DICT.full.length.toLocaleString();
   syncSetup();
 }).catch(()=>{$('#nCommon').textContent='offline';$('#nFull').textContent='offline';const all=[];for(const k in THEMES)all.push(...THEMES[k]);DICT.common=DICT.full=all;syncSetup()});
@@ -1581,13 +1581,37 @@ function generateFrenzy(st){
           cells[c]=nv;changed=true;
         }
       }
-      if(stuck)break;if(!changed){clean=true;break}
+      if(stuck)break;if(!changed){if(!cleanGrid(cells,N,N,used,pool)){clean=true;break}}
     }
     if(!clean)continue;
     return {N,nx:N,ny:N,cells,words,want,setup:{...st,tricky:true,allCopies:true},label:'Shield Frenzy',elapsed:0,hints:0,done:false};
   }
   return {N,nx:N,ny:N,cells:new Uint8Array(N*N),words:[],want:0,setup:{...st},label:'Shield Frenzy',elapsed:0,hints:0,done:false};
 }
+/* ---------- keep accidental rude words out of the grid ----------
+   Filler letters are random, so a rude word can turn up by chance in any of the 8 directions. After a puzzle is built,
+   any such word that uses a filler letter gets that letter changed, until the grid is clean. Hidden words are never touched.
+   The list is stored scrambled (ROT13) so the code itself isn't full of it. Dictionary words on the list are left out too. */
+const rot13=t=>t.replace(/[a-z]/gi,c=>String.fromCharCode((c<='Z'?90:122)>=(c=c.charCodeAt(0)+13)?c:c-26));
+const BLOCK=rot13('shpx shx spx fuvg fulg phag pbpx qvpx qvx cvff gjng fyhg juber ovgpu ovngpu onfgneq nff nefr snt snttbg avttre avttn avtn fcvp puvax xvxr tbbx jrgonpx ergneq encr encvfg cbea gvgf gvggl phz jnax jnaxre cevpx chffl qvyqb cravf intvan nany nahf wvmm qnza frk frkl anmv xxx qlxr genaal obare penc gheq qbhpur fxnax zvys ubeal ahqr ahqrf obbo obbof obyybpx ohttre pyvg pbba fchax').toUpperCase().split(' '),BLOCK_SET=new Set(BLOCK),BLOCK_STRONG=rot13('shpx phag avtt sntt juber ovgpu').toUpperCase().split(' ');
+const blockedWord=g=>BLOCK_SET.has(g)||BLOCK_STRONG.some(b=>g.includes(b));
+const BLOCK_BY=(()=>{const m={};for(const b of BLOCK)(m[b.charCodeAt(0)]=m[b.charCodeAt(0)]||[]).push(b);return m})();
+const D8=[[1,0],[0,1],[1,1],[1,-1],[-1,0],[0,-1],[-1,-1],[-1,1]];
+/* returns true if it changed any letter */
+function cleanGrid(cells,nx,ny,fixed,pool){let any=false;
+  for(let pass=0;pass<30;pass++){let changed=false;
+    for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const list=BLOCK_BY[cells[y*nx+x]];if(!list)continue;
+      for(const [dx,dy] of D8)for(const b of list){const L=b.length,ex=x+dx*(L-1),ey=y+dy*(L-1);if(ex<0||ey<0||ex>=nx||ey>=ny)continue;
+        let ok=true;for(let i=1;i<L;i++)if(cells[(y+dy*i)*nx+x+dx*i]!==b.charCodeAt(i)){ok=false;break}if(!ok)continue;
+        const free=[];for(let i=0;i<L;i++){const c=(y+dy*i)*nx+x+dx*i;if(!fixed[c])free.push(c)}
+        if(!free.length)continue; /* made only of hidden-word letters: left alone (extremely rare) */
+        const c=free[rand(free.length)],cur=cells[c];let nv=cur;
+        for(let k=0;k<12&&nv===cur;k++)nv=pool.charCodeAt(rand(pool.length));
+        if(nv===cur)nv=65+((cur-65+1+rand(25))%26);
+        cells[c]=nv;changed=any=true}}
+    if(!changed)break}
+  return any}
+
 function generate(st){
   if(st.mode==='frenzy')return generateFrenzy(st);
   const N=st.size;
@@ -1646,7 +1670,9 @@ function generate(st){
      if(reps)st.allCopies=true}}
   let pool=st.tricky?words.map(w=>w.g).join(''):'';
   if(!pool)pool='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const fixed=cells.map(c=>c?1:0);
   for(let i=0;i<cells.length;i++)if(!cells[i])cells[i]=pool.charCodeAt(rand(pool.length));
+  cleanGrid(cells,N,N,fixed,pool);
   if(st.allCopies||(st.ui==='custom'&&st.extra>0)){st.allCopies=true;const gg={nx:N,ny:N,cells};for(const w of words){w.all=[[w.x,w.y,w.dx,w.dy],...extrasFor(w,gg)];w.hit=[]}}
   const label=st.src==='dict'?(st.dict==='full'?'Full dictionary':'Common words'):st.theme;
   return {N,nx:N,ny:N,cells,words,want,setup:{...st},label,elapsed:0,hints:0,done:false};
