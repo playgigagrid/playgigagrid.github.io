@@ -407,6 +407,8 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 <label class="sw"><span>Diagonal words</span><input type="checkbox" id="diag"></label>
 <label class="sw"><span>Backwards words</span><input type="checkbox" id="back"></label>
 <label class="sw"><span>Tricky filler letters<small>Empty squares use letters from the hidden words</small></span><input type="checkbox" id="tricky"></label>
+<div class="prL" id="camoH">Decoys<small style="display:block;font-weight:500;color:var(--mute)">Look-alike words with a letter wrong or missing, and little clusters of a word's letters that catch your eye. They're never real words.</small></div>
+<div class="chips" id="camoBtns" role="group" aria-label="Decoys"><button data-c="0">Off</button><button data-c="1">Light</button><button data-c="2">Medium</button><button data-c="3">Heavy</button></div>
 <label class="sw" hidden><span>Find every copy (challenge)<small>Words that appear in more than one place carry a shield showing how many copies are left. A word is crossed off only when you find them all.</small></span><input type="checkbox" id="allCopies"></label>
 <label class="sw"><span>Allow hints<small>Tap a word in the list for a hint</small></span><input type="checkbox" id="hints"></label>
 <label class="sw" id="hintRow"><span>Hint type<small>Area hints highlight a square somewhere around the word without showing which letters</small></span><select id="hintMode" class="hsel"><option value="letter">Exact first letter (easiest)</option><option value="a5">Small area, 5×5</option><option value="a10">Medium area, 10×10</option><option value="a20">Large area, 20×20</option><option value="a40">Huge area, 40×40 (hardest)</option></select></label>
@@ -1062,7 +1064,7 @@ summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px}
 .pixfont #perfect .pfk{background:#000;color:#ffe600;border-color:#ffe600;border-radius:4px;box-shadow:0 0 18px #ffe600,0 0 0 4px #ff2bd6;text-shadow:0 0 10px #ffe600}
 .pixfont #perfect span{color:#00f0ff;font-family:"Press Start 2P",monospace;font-weight:400;font-size:10px}
 @media (prefers-reduced-motion:reduce){#perfect .pfk{animation:pfFade 1.7s both}#perfect .pfk::after{display:none}@keyframes pfFade{0%,100%{opacity:0}15%,80%{opacity:1}}}
-.wperf{display:block;margin-top:6px;font-weight:800;color:light-dark(#a16207,#ffd60a)}
+.wperf{display:block;margin-top:6px;font-weight:800;color:light-dark(#a16207,#ffd60a)}.wxtra{display:block;margin-top:6px;font-weight:700}.wxtra small{display:block;font-weight:500;color:var(--mute);font-size:12px;margin-top:2px;overflow-wrap:anywhere}
 .wcard{width:min(92vw,380px);background:var(--surf);border:2px solid var(--edge);animation:panelIn .22s ease-out;border-radius:20px;padding:24px;text-align:center;box-shadow:0 10px 40px rgb(0 0 0/.3)}
 .wcard h2{font-size:34px;line-height:1.05;margin:0 0 8px}
 .wcard p{color:var(--mute);margin:0 0 18px}
@@ -1313,6 +1315,9 @@ function drawScene(ctx,W,H,dpr,g,v,ex){
   if(ex.hideLetters){} /* paused: letters aren't drawn at all, so nothing can be read through the frost */
   else if(ex.snap&&C*s*dpr<ex.snap.cell*1.8){ctx.imageSmoothingEnabled=true;ctx.drawImage(ex.snap.cv,0,0,GW,GH)}
   else drawLetters(ctx,g,x0,x1,y0,y1);
+  if(!ex.hideLetters&&g.extraW&&g.extraW.length){ctx.save();{const bt=unlCur('boardTex');ctx.strokeStyle=bt!=='none'?BOARD_INK[bt]:(look.l1||'#888')}ctx.globalAlpha=.5;ctx.lineWidth=Math.max(C*.09,1.2/s);ctx.lineCap='round';
+    for(const e of g.extraW){const ax=(e.x+.5)*C,ay=(e.y+.5)*C,bx=(e.x+e.dx*e.len+.5)*C,by=(e.y+e.dy*e.len+.5)*C,ux=(bx-ax)||0,uy=(by-ay)||0,h=Math.hypot(ux,uy)||1,ext=C*.32;
+      ctx.beginPath();ctx.moveTo(ax-ux/h*ext,ay-uy/h*ext);ctx.lineTo(bx+ux/h*ext,by+uy/h*ext);ctx.stroke()}ctx.restore()}
   if(ex.anchor)ring(ctx,ex.anchor.x,ex.anchor.y,Math.max(C*.48,10/s),look.hlMode==='multi'?hlColor(ex.nextI||0,.4):rgba(look.hl,.9),v);
   if(ex.area){const a=ex.area,el=ex.now-a.t0,left=a.until-ex.now,fade=Math.min(1,el/250,left/700),beat=.75+.25*Math.sin(el/220);
     const x0=a.x*C,y0=a.y*C,z=a.k*C;ctx.fillStyle=`rgba(0,0,0,${.28*fade})`;
@@ -1335,7 +1340,7 @@ function drawPreview(cv){
 const drawPreviews=()=>{if(!$('#sheet').hidden)drawPreview($('#pv'))};
 
 /* ---------- setup screen ---------- */
-const DEFAULT_SETUP={extra:0,bonus:0,penalty:0,ui:'simple',level:4,mode:'classic',copies:3,hintMode:'letter',allCopies:true,minLen:3,maxLen:14,src:'subject',dict:'common',theme:'Animals',custom:'',size:15,count:20,diag:true,back:true,tricky:false,hints:true};
+const DEFAULT_SETUP={extra:0,bonus:0,penalty:0,ui:'simple',level:4,mode:'classic',copies:3,hintMode:'letter',allCopies:true,camo:1,minLen:3,maxLen:14,src:'subject',dict:'common',theme:'Animals',custom:'',size:15,count:20,diag:true,back:true,tricky:false,hints:true};
 const setup={...DEFAULT_SETUP};
 function parseCustom(t){const seen=new Set();return t.toUpperCase().split(/[,\n;]+/).map(s=>s.trim().replace(/[^A-Z ]/g,'').replace(/\s+/g,' ')).filter(Boolean).map(d=>({g:d.replace(/ /g,''),d})).filter(w=>w.g.length>=2&&!seen.has(w.g)&&seen.add(w.g))}
 function sourceWords(st=setup){
@@ -1389,6 +1394,7 @@ function syncSetup(){
   {const el=$('#tricky');el.disabled=fz;if(fz)el.checked=true;el.closest('label').style.opacity=fz?.55:1}
   if(!/^(letter|a5|a10|a20|a40)$/.test(setup.hintMode))setup.hintMode='letter';$('#hintMode').value=setup.hintMode;$('#hintMode2').value=setup.hintMode;$('#hintRow').hidden=!setup.hints;
   $$('#penBtns button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===(setup.penalty|0)));
+  setup.camo=setup.camo==null?1:Math.max(0,Math.min(3,setup.camo|0));$$('#camoBtns button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c===setup.camo));$('#camoH').hidden=$('#camoBtns').hidden=fz;
   $$('#bonusBtns button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.b===(setup.bonus|0)));
   $('#lvlSum').textContent=levelSummary();if(typeof updPresetBtns==='function'&&!$('#savePreset').hidden)updPresetBtns();
   const big=setup.size>=150,wd=fz?`${setup.count} words (${setup.copies} copies each)`:`${setup.count===1?'one word':setup.count+' words'}`;
@@ -1412,6 +1418,7 @@ for(const k of ['diag','back','tricky','hints','allCopies'])$('#'+k).addEventLis
 for(const id of ['hintMode','hintMode2'])$('#'+id).addEventListener('change',e=>{setup.hintMode=e.target.value;syncSetup()});
 $('#bonusBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setup.bonus=+b.dataset.b;syncSetup()});
 $('#penBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setup.penalty=+b.dataset.p;syncSetup()});
+$('#camoBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setup.camo=+b.dataset.c;syncSetup()});
 $('#modeClassic').onclick=()=>{setup.mode='classic';if(setup.ui==='simple')applyLevel();syncSetup()};
 $('#modeFrenzy').onclick=()=>{setup.mode='frenzy';if(setup.ui==='simple')applyLevel();syncSetup()};
 $('#uiSimple').onclick=()=>{setup.ui='simple';applyLevel();syncSetup()};
@@ -1499,7 +1506,7 @@ function levelSummary(t=setup){
   const uniq=!fz&&t.ui==='simple'?sourceWords(t).filter(w=>w.g.length>=t.minLen&&w.g.length<=Math.min(n,t.maxLen)).length:Infinity;
   const words=fz?`${t.count} words × ${t.copies} copies`:uniq<t.count?`${t.count} to find (${t.src==='subject'?esc(t.theme)+' has':'there are'} ${uniq} words to use, so some are hidden more than once behind shields)`:`${t.count} to find`;
   const len=fz?`${fl[0]}–${Math.min(n,fl[1])} letters`:`${t.minLen}–${t.maxLen} letters`;
-  return `${n}×${n} grid · ${words} · ${len} · ${dir}${fz||t.tricky?' · tricky filler':''} · ${t.hints?HINT_NAMES[t.hintMode]||'hints':n>=NUDGE_MIN?`no hints (nudges cost ${NUDGE_S} s)`:'no hints'}${t.penalty>0?` · +${t.penalty} s per wrong guess`:''}${t.bonus>0?` · bonus words ${t.bonus}+ letters`:''}`;
+  return `${n}×${n} grid · ${words} · ${len} · ${dir}${fz||t.tricky?' · tricky filler':''}${(c=>c>0?` · ${c<.4?'light':c<.75?'medium':'heavy'} decoys`:'')(camoLevel(t))} · ${t.hints?HINT_NAMES[t.hintMode]||'hints':n>=NUDGE_MIN?`no hints (nudges cost ${NUDGE_S} s)`:'no hints'}${t.penalty>0?` · +${t.penalty} s per wrong guess`:''}${t.bonus>0?` · bonus words ${t.bonus}+ letters`:''}`;
 }
 
 /* ---------- Shield Frenzy ---------- */
@@ -1562,6 +1569,7 @@ function generateFrenzy(st){
     }
     if(!words.length)continue;
     const pool=words.map(w=>w.g).join('');
+    plantCamo(cells,N,words,dirs,1);
     for(let i=0;i<cells.length;i++)if(!cells[i])cells[i]=pool.charCodeAt(rand(pool.length));
     /* make every word appear exactly M times: break up accidental copies by changing filler letters */
     const used=new Uint8Array(N*N);
@@ -1635,6 +1643,37 @@ function banFor(st,placed){
     return {words:{has:g=>words.has(g)||dict.has(g)},pre:{has:t=>pre.has(t)||dp.has(t)},max:Math.max(max,dp.max)}}
   return {words,pre,max}}
 const BAN_DICT_MIN=4;
+/* decoys (separate from tricky filler): look-alikes of the hidden words (one letter wrong, swapped or cut short) and small
+   jumbled clusters of a word's letters, some near the real word and some elsewhere, to catch the eye. They only go in empty
+   squares and are filler like any other letter, so the filler check still breaks up anything that spells a real word */
+const CAMO_LV=[0,0,0,.15,.3,.45,.6,.75,.9,1],CAMO_SET=[0,.35,.65,1];
+function camoLevel(st){if(st.mode==='frenzy')return 1;
+  if(st.ui==='custom')return CAMO_SET[Math.max(0,Math.min(3,st.camo==null?1:st.camo|0))];
+  if(st.ui==='simple'&&!st.set&&!st.shieldWords&&st.level)return CAMO_LV[Math.max(1,Math.min(10,st.level|0))-1];
+  return Math.max(0,Math.min(.6,(st.size-10)/70))} /* sets, daily and quick play: grows with the grid */
+function plantCamo(cells,N,words,dirs,c){if(c<=0||!words.length)return;
+  const empty=()=>{let n=0;for(let i=0;i<cells.length;i++)if(!cells[i])n++;return n},cap=Math.floor(empty()*.25);let used=0;
+  const lst=new Set(words.map(w=>w.g)),okWord=t=>!lst.has(t)&&!(DICT.full&&isRealWord(t));
+  const long=words.filter(w=>w.g.length>=5),mid=words.filter(w=>w.g.length>=4);
+  /* look-alikes */
+  const nm=Math.round(c*words.length*.25);
+  for(let n=0;n<nm&&long.length&&used<cap;n++){const g=long[rand(long.length)].g,L=g.length;let t;
+    const k=rand(3);
+    if(k===0){const i=1+rand(L-2),a=[...g];let ch;do ch=String.fromCharCode(65+rand(26));while(ch===a[i]);a[i]=ch;t=a.join('')}
+    else if(k===1){const i=1+rand(L-3),a=[...g];[a[i],a[i+1]]=[a[i+1],a[i]];t=a.join('')}
+    else t=g.slice(0,L-1-(L>=8&&rand(2)?1:0));
+    if(t===g||!okWord(t))continue;
+    for(let tr=0;tr<40;tr++){const [dx,dy]=dirs[rand(dirs.length)],TL=t.length,x=rand(N),y=rand(N),ex=x+dx*(TL-1),ey=y+dy*(TL-1);
+      if(ex<0||ey<0||ex>=N||ey>=N)continue;let ok=true;for(let i=0;i<TL;i++)if(cells[(y+dy*i)*N+x+dx*i]){ok=false;break}if(!ok)continue;
+      for(let i=0;i<TL;i++)cells[(y+dy*i)*N+x+dx*i]=t.charCodeAt(i);used+=TL;break}}
+  /* letter clusters: a square, an X or a plus of one word's letters, jumbled */
+  const SH=[[[-1,-1],[0,-1],[1,-1],[-1,0],[0,0],[1,0],[-1,1],[0,1],[1,1]],[[-1,-1],[1,-1],[0,0],[-1,1],[1,1],[-2,-2],[2,2]],[[0,-1],[-1,0],[0,0],[1,0],[0,1],[0,-2],[2,0]]];
+  const nc=Math.round(c*words.length*.3);
+  for(let n=0;n<nc&&mid.length&&used<cap;n++){const w=mid[rand(mid.length)],L=w.g.length;let cx,cy;
+    if(rand(2)){const k=rand(L),d=2+rand(3);cx=w.x+w.dx*k+(rand(2)?d:-d)*(rand(2)?1:0);cy=w.y+w.dy*k+(rand(2)?d:-d)*(rand(2)?1:0)}else{cx=rand(N);cy=rand(N)}
+    const sh=SH[rand(SH.length)],letters=shuffle([...w.g]).slice(0,Math.min(7,sh.length));let li=0;
+    for(const [ox,oy] of shuffle(sh.slice())){if(li>=letters.length)break;const x=cx+ox,y=cy+oy;if(x<0||y<0||x>=N||y>=N||cells[y*N+x])continue;cells[y*N+x]=letters[li++].charCodeAt(0);used++}}}
+
 /* every place each word appears in a grid that may still have empty cells (empty cells never match) */
 function occTotal(words,N,cells){const gg={nx:N,ny:N,cells};let t=0;for(const w of words)t+=1+extrasFor(w,gg).length;return t}
 function generate(st){
@@ -1710,6 +1749,7 @@ function generate(st){
   let pool=st.tricky?words.map(w=>w.g).join(''):'';
   if(!pool)pool='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   const fixed=cells.map(c=>c?1:0);
+  plantCamo(cells,N,words,dirs,camoLevel(st));
   for(let i=0;i<cells.length;i++)if(!cells[i])cells[i]=pool.charCodeAt(rand(pool.length));
   cleanGrid(cells,N,N,fixed,pool,banFor(st,words));
   /* every copy counts, in every game */
@@ -1874,7 +1914,7 @@ let commitHit=false,penNow=0,bonusNow='';
 let BONUS_SET=null;
 /* bonus time is taken off as long as the total stays within a quarter of the time played; anything over waits and applies as time goes on */
 function applyBonus(){if(!G||!G.bonusPend)return;const bt=G.bonusT||0,room=Math.max(0,(G.elapsed+bt)*.25-bt),a=Math.min(G.bonusPend,room);if(a>0){G.elapsed-=a;G.bonusT=bt+a;G.bonusPend-=a;if(G.bonusPend<1e-6)G.bonusPend=0}}
-function isRealWord(w){if(!BONUS_SET){const a=[];for(const x of DICT.full||[])a.push(x.g);for(const k in THEMES)for(const x of THEMES[k])a.push(x.g);BONUS_SET=new Set(a)}return BONUS_SET.has(w)}
+function isRealWord(w){if(!BONUS_SET||(BONUS_SET.partial&&DICT.full)){const a=[];for(const x of DICT.full||[])a.push(x.g);for(const k in THEMES)for(const x of THEMES[k])a.push(x.g);BONUS_SET=new Set(a);BONUS_SET.partial=!DICT.full}return BONUS_SET.has(w)}
 /* ---------- help on big grids: a plain reminder on the Ready card, and a nudge if selecting or moving looks hard ---------- */
 const touchy=()=>matchMedia('(pointer:coarse)').matches;
 /* shown before a big game starts, on touch screens, until the player has zoomed in a handful of times */
@@ -1901,6 +1941,7 @@ function nestedIn(i,s){const N=G.nx,n=s.len+1,cells=new Set();for(let k=0;k<n;k+
     for(const [x,y,dx,dy] of pl){if(x==null)continue;let hit=0;for(let k=0;k<L;k++)if(cells.has((y+dy*k)*N+x+dx*k))hit++;if(hit===n)return true}}
   return false}
 function cheer(){let k;do k=Math.floor(Math.random()*NEST_CHEERS.length);while(k===lastCheer&&NEST_CHEERS.length>1);lastCheer=k;return NEST_CHEERS[k]}
+const XW_MSG=['Not on the list, but it\u2019s a word!','That\u2019s a word! Just not one on the list','A real word, but not on the list'];
 function commit(s){if(G&&G.done)return false; /* nothing more to find in a finished puzzle */
   commitHit=false;
   if(!s||s.len<1)return;
@@ -1909,16 +1950,19 @@ function commit(s){if(G&&G.done)return false; /* nothing more to find in a finis
   if(i<0){i=G.words.findIndex(w=>!w.f&&w.g===rev);r=i>=0}
   if(i<0){
     const already=G.words.some(w=>w.f&&(w.g===str||w.g===rev));if(already)toast('Already found');
-    const bmin=(G.setup&&G.setup.bonus)|0;
-    if(bmin&&!already&&str.length>=bmin&&!G.done){
-      const bw=isRealWord(str)?str:isRealWord(rev)?rev:'';
-      if(bw){
+    /* a real word that isn't on the list: never counted as wrong. It gets a faded strike-through and goes in the end tally
+       (a quiet bonus to discover: not mentioned anywhere). With Bonus words on, long enough ones also take time off */
+    const xw=!already&&!G.done&&s.len>=2?(isRealWord(str)?str:isRealWord(rev)?rev:''):'';
+    if(xw){
+      G.extraW=G.extraW||[];
+      if(G.extraW.some(e=>e.g===xw)){toast('Already spotted');req();return}
+      G.extraW.push({g:xw,x:s.x,y:s.y,dx:s.dx,dy:s.dy,len:s.len});STATS.extraW=(STATS.extraW||0)+1;
+      const bmin=(G.setup&&G.setup.bonus)|0;
+      if(bmin&&xw.length>=bmin){
         G.bonusW=G.bonusW||[];G.bonusT=G.bonusT||0;
-        if(G.bonusW.includes(bw)){bonusNow='already counted';req();return}
-        const want=Math.min(5,bw.length-3);
-        G.bonusW.push(bw);if(timed()){G.bonusPend=(G.bonusPend||0)+want;applyBonus()}topTime();flashTime('bonflash');
-        bonusNow=timed()?`−${want} s`:'bonus word';sndFound(0);buzz(look.hapFound);saveGame();req();return;
-      }
+        if(!G.bonusW.includes(xw)){const want=Math.min(5,xw.length-3);G.bonusW.push(xw);if(timed()){G.bonusPend=(G.bonusPend||0)+want;applyBonus()}topTime();flashTime('bonflash');bonusNow=timed()?`−${want} s`:'bonus word'}
+      }else toast(XW_MSG[rand(XW_MSG.length)]);
+      sndFound(0);buzz(look.hapFound);saveGame();req();return;
     }
     const pen=(G.setup&&G.setup.penalty)|0;
     if(pen>0&&timed()&&!already&&s.len>=2&&!G.done){G.elapsed+=pen;G.pen=(G.pen||0)+1;penNow=pen;topTime();flashTime('penflash');saveGame()}
@@ -2603,9 +2647,10 @@ function win(){$('#pw').hidden=true,$('#pwBtn').hidden=true;closePwTray();
   $('#winAch').innerHTML=achThisGame.length?`<b>🏅 Unlocked</b><span>${achThisGame.map(a=>esc(a.n)).join(' · ')}</span>`:'';$('#winAch').hidden=!achThisGame.length;
   if(rb)$('#winBest').innerHTML=(rb.isNew?(rb.prev?`<b>🏆 New best time!</b><span>${(rb.prev.t-rb.t).toFixed(3)} s faster than your old best of ${fmtMs(rb.prev.t)}</span>`:`<b>🏆 Your first finish here</b><span>${fmtMs(rb.t)} is your time to beat</span>`):`<b>Your best: ${fmtMs(rb.prev.t)}</b><span>${(rb.t-rb.prev.t).toFixed(3)} s off your best</span>`)+`<small>${esc(bestLabel(rb.k))}</small>`;
   $('#winBest').classList.toggle('nb2',!!(rb&&rb.isNew));
-  $('#winTxt').textContent=`${G.words.length.toLocaleString()} word${G.words.length>1?'s':''} in a ${G.N}×${G.N} grid${timed()?' · '+fmtMs(G.elapsed):' · relaxed, no timer'}${G.hints?` · ${G.hints} hint${G.hints>1?'s':''}`:''}${G.nudges?` · ${G.nudges} nudge${G.nudges>1?'s':''}${timed()?` (+${G.nudges*NUDGE_S} s)`:''}`:''}${timed()&&(G.setup&&G.setup.penalty)>0?` · ${G.pen?`${G.pen} wrong (+${G.pen*G.setup.penalty} s)`:'no wrong guesses'}`:''}${(G.setup&&G.setup.bonus)>0&&timed()?` · ${(G.bonusW||[]).length} bonus word${(G.bonusW||[]).length===1?'':'s'}${G.bonusT?` (−${G.bonusT.toFixed(1)} s)`:''}`:''}`;
+  $('#winTxt').textContent=`${findTotal().toLocaleString()} found in a ${G.N}×${G.N} grid${timed()?' · '+fmtMs(G.elapsed):' · relaxed, no timer'}${G.hints?` · ${G.hints} hint${G.hints>1?'s':''}`:''}${G.nudges?` · ${G.nudges} nudge${G.nudges>1?'s':''}${timed()?` (+${G.nudges*NUDGE_S} s)`:''}`:''}${timed()&&(G.setup&&G.setup.penalty)>0?` · ${G.pen?`${G.pen} wrong (+${G.pen*G.setup.penalty} s)`:'no wrong guesses'}`:''}${(G.setup&&G.setup.bonus)>0&&timed()?` · ${(G.bonusW||[]).length} bonus word${(G.bonusW||[]).length===1?'':'s'}${G.bonusT?` (−${G.bonusT.toFixed(1)} s)`:''}`:''}`;
   if(G.pwUsed)$('#winTxt').insertAdjacentHTML('beforeend',` · ${G.pwUsed} power-up${G.pwUsed>1?'s':''} used`);
   if(perf)$('#winTxt').insertAdjacentHTML('beforeend','<span class="wperf">✨ Perfect game: not a single wrong guess</span>');
+  if(G.extraW&&G.extraW.length){const x=G.extraW.map(e=>e.g),n=x.length;$('#winTxt').insertAdjacentHTML('beforeend',`<span class="wxtra">You also spotted ${n} extra word${n>1?'s':''}<small>${esc(x.slice(0,30).join(', '))}${n>30?` and ${n-30} more`:''}</small></span>`)}
   sndWin();setTimeout(()=>buzz(look.hapWin),250);winConfetti();
   if(perf&&fxLevel()!=='off'){setTimeout(()=>{const el=$('#perfect');el.hidden=false;const k=el.firstElementChild;k.style.animation='none';void k.offsetWidth;k.style.animation='';sndPerfect();
     if(fxLevel()==='full')spawnBurst(W/2,(H-BOT)/2,40,6,PIX()?ARC:CONF);setTimeout(()=>{el.hidden=true},1750)},250)}
