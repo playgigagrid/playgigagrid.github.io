@@ -731,13 +731,15 @@ details.cgrp .cbody{padding-bottom:8px;animation:cOpen .2s ease-out}
 <div class="row"><label for="k10">Bold letters</label><input id="k10" type="checkbox" data-k="bold"></div>
 </div></details>
 <details class="grp cgrp" style="--hc:#a3e635"><summary><h3>Grid</h3></summary><div class="cbody">
-<div class="row"><label for="kmini">Mini-map on big grids<small class="rsub">For 50×50 and larger, while zoomed in.</small></label><select id="kmini" data-k="mini"><option value="auto">While moving</option><option value="always">Always</option><option value="off">Off</option></select></div>
-<div class="row"><label for="kstick">Control panel<small class="rsub">A slim panel along the bottom of the game with a thumbstick in the corner (push it to move around a zoomed-in puzzle: a little for slow, all the way for fast) and the hand, word list, whole-puzzle and power-up buttons. Off puts those buttons back at the top.</small></label><select id="kstick" data-k="stick"><option value="right">Right-handed</option><option value="left">Left-handed</option><option value="off">Off</option></select></div>
-<div class="row" data-show="mini:auto,always"><label for="kheat">Heatmap on the mini-map<small class="rsub">Shows where you’ve spent the most time (red) and the least (blue). Places you haven’t looked stay clear.</small></label><input id="kheat" type="checkbox" data-k="miniHeat"></div>
-<div class="row"><label for="k11">Panel color</label><input id="k11" type="color" data-k="board"></div>
-<div class="row"><label for="k12">Panel opacity</label><input id="k12" type="range" min="0" max="1" step="0.05" data-k="boardAlpha"></div>
+<div class="row"><label for="k11">Grid background color<small class="rsub">The color behind the letters.</small></label><input id="k11" type="color" data-k="board"></div>
+<div class="row"><label for="k12">Grid background strength<small class="rsub">From see-through to solid.</small></label><input id="k12" type="range" min="0" max="1" step="0.05" data-k="boardAlpha"></div>
 <div class="row"><label for="k13">Grid lines</label><input id="k13" type="checkbox" data-k="lines"></div>
 <div class="row"><label for="k14">Line and border color</label><input id="k14" type="color" data-k="lineColor"></div>
+</div></details>
+<details class="grp cgrp" style="--hc:#38bdf8"><summary><h3>Controls</h3></summary><div class="cbody">
+<div class="row"><label for="kstick">Control panel<small class="rsub">A slim panel along the bottom of the game with a thumbstick in the corner (push it to move around a zoomed-in puzzle: a little for slow, all the way for fast) and the hand, word list, whole-puzzle and power-up buttons. Off puts those buttons back at the top.</small></label><select id="kstick" data-k="stick"><option value="right">Right-handed</option><option value="left">Left-handed</option><option value="off">Off</option></select></div>
+<div class="row"><label for="kmini">Mini-map on big grids<small class="rsub">For 50×50 and larger, while zoomed in.</small></label><select id="kmini" data-k="mini"><option value="auto">While moving</option><option value="always">Always</option><option value="off">Off</option></select></div>
+<div class="row" data-show="mini:auto,always"><label for="kheat">Heatmap on the mini-map<small class="rsub">Shows where you’ve spent the most time (red) and the least (blue). Places you haven’t looked stay clear.</small></label><input id="kheat" type="checkbox" data-k="miniHeat"></div>
 </div></details>
 <details class="grp cgrp" style="--hc:#ff7eb6"><summary><h3>Found words</h3></summary><div class="cbody">
 <div class="row"><label for="k15">Marker</label><select id="k15" data-k="hlMode"><option value="single">One color</option><option value="multi">A new color each word</option><option value="arcade">Neon tubes</option></select></div>
