@@ -377,6 +377,7 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 <h2><span id="countHead">Hidden words</span> <output id="countOut"></output></h2>
 <div class="rng"><input type="range" id="count" min="1" aria-label="Number of hidden words"><input type="number" id="countN" min="1" inputmode="numeric" aria-label="Number of hidden words number"></div>
 <div class="quick" data-for="count"></div>
+<p id="fitNote" class="note"></p>
 <div id="copiesBox" hidden>
 <h2>Copies of each word <output id="copiesOut"></output></h2>
 <div class="rng"><input type="range" id="copies" min="2" max="10" aria-label="Copies of each word"><input type="number" id="copiesN" min="2" max="10" inputmode="numeric" aria-label="Copies of each word number"></div>
@@ -384,9 +385,9 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 <div id="extraBox" hidden>
 <h2>Extra copies <output id="extraOut"></output></h2>
 <div class="rng"><input type="range" id="extra" min="0" aria-label="Extra copies of words"><input type="number" id="extraN" min="0" inputmode="numeric" aria-label="Extra copies of words number"></div>
-<p class="note" id="extraNote">Fill a big grid with more to find: words are hidden again in other places, and each one carries a shield until you find every copy.</p>
+<div class="quick" data-for="extra"></div>
+<p class="note" id="extraNote">Fill a big grid with more to find. Each extra copy hides one of your words again somewhere else, so it’s one more thing to find, and that word carries a shield until you find every copy.</p>
 </div>
-<p id="fitNote" class="note"></p>
 <div id="lenBox">
 <h2>Word length <output id="lenOut"></output></h2>
 <p class="lwarn" id="lenWarn" hidden><b>Heads up:</b> two-letter words show up by chance all over the grid, so they repeat a lot and are easy to spot. With <b>Find every copy</b> on, their shields can have very high counts.</p>
@@ -1377,6 +1378,7 @@ function syncSetup(){
   {const avg=(lo+Math.max(lo,hi))/2,room=Math.floor(n*n*.4/Math.max(2,avg)),xmax=Math.max(0,Math.min(MAXW,room-setup.count));
     setup.extra=Math.max(0,Math.min(xmax,Math.round(+setup.extra)||0));$('#extraBox').hidden=fz||xmax<1;
     $('#extra').max=$('#extraN').max=xmax;$('#extra').value=$('#extraN').value=setup.extra;
+    $$('.quick[data-for=extra] button').forEach(b=>b.disabled=+b.dataset.v>xmax);
     $('#extraOut').textContent=setup.extra?`${setup.extra.toLocaleString()} · ${(setup.count+setup.extra).toLocaleString()} to find in all`:'off';}
   $$('.quick[data-for=count] button').forEach(b=>b.disabled=+b.dataset.v>max);
   $$('.quick[data-for] button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===setup[b.parentNode.dataset.for]));
@@ -1386,7 +1388,7 @@ function syncSetup(){
   let note='';
   if(!loading&&!avail.length)note=setup.theme==='Custom'&&setup.src==='subject'&&!parseCustom(setup.custom).length?'Type some words above to play with your own list.':setup.minLen>n?`Words of ${setup.minLen}+ letters cannot fit a ${n}×${n} grid. Make the grid bigger or allow shorter words.`:'No words of that length in this list. Try a different word length.';
   else if(fz)note=setup.count>=max&&!loading?`That's the most that fits: ${max} words × ${setup.copies} copies in a ${n}×${n} grid.`:'';
-  else if(!loading&&setup.count>=MAXW)note=`${MAXW.toLocaleString()} different words is the most one puzzle can hold. Want even more to find? Add Extra copies below.`;
+  else if(!loading&&setup.count>=MAXW)note=`${MAXW.toLocaleString()} different words is the most one puzzle can hold. Want even more to find? Add Extra copies just below.`;
   else if(!loading&&setup.count>=max&&avail.length<MAXW)note=`That's every word in ${setup.src==='subject'?(setup.theme==='Custom'?'your list':esc(setup.theme)):'this word list'} with ${setup.minLen===setup.maxLen?setup.minLen:setup.minLen+'–'+Math.min(n,setup.maxLen)} letters. For more, allow other word lengths, or add Extra copies below.`;
   else if(letters>n*n*.7)note='That is a tight squeeze. As many words as fit will be hidden.';
   else if(setup.count===1&&n>=100)note=`One word hidden among ${(n*n).toLocaleString()} letters. Good luck.`;
@@ -1411,8 +1413,8 @@ $('#themes').addEventListener('click',e=>{const b=e.target.closest('button');if(
 $('#dictSizes').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setup.src='dict';setup.dict=b.dataset.d;syncSetup()}});
 $('#custom').value=setup.custom;
 $('#custom').addEventListener('input',e=>{setup.custom=e.target.value;syncSetup()});
-const quick={size:[5,10,15,25,50,100,150,200],count:[1,5,10,25,50,100,250,500,1000]};
-for(const k in quick)$(`.quick[data-for=${k}]`).innerHTML=quick[k].map(v=>`<button data-v="${v}">${v}</button>`).join('');
+const quick={size:[5,10,15,25,50,100,150,200],count:[1,5,10,25,50,100,250,500,1000,2000],extra:[0,25,50,100,250,500,1000,2000]};
+for(const k in quick)$(`.quick[data-for=${k}]`).innerHTML=quick[k].map(v=>`<button data-v="${v}">${v?v.toLocaleString():'Off'}</button>`).join('');
 $$('.quick[data-for]').forEach(q=>q.addEventListener('click',e=>{const b=e.target.closest('button');if(b){setup[q.dataset.for]=+b.dataset.v;syncSetup()}}));
 $('#size').addEventListener('input',e=>{setup.size=+e.target.value;syncSetup()});
 $('#count').addEventListener('input',e=>{setup.count=+e.target.value;syncSetup()});
