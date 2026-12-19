@@ -1311,13 +1311,10 @@ function drawScene(ctx,W,H,dpr,g,v,ex){
     if(w.all){const col=hlColor(i),colR=hlColor(i,Math.max(.2,look.hlAlpha*.65)-look.hlAlpha);for(const ci of w.hit){const a=w.all[ci];if(!a)continue;const rvd=w.rvc&&w.rvc.includes(ci);let len=w.g.length-1;const sk=i+':'+ci;if(ex.sweep&&ex.sweep.has(sk)){const k=ex.sweep.get(sk);len*=k;ctx.lineWidth=C*(.8+.25*Math.sin(k*Math.PI))}else ctx.lineWidth=C*.8;capsule(ctx,a[0],a[1],a[2],a[3],len,rvd?colR:col)}continue}
     if(!w.f)continue;let len=w.g.length-1;if(ex.sweep&&ex.sweep.has(i)){const k=ex.sweep.get(i);len*=k;ctx.lineWidth=C*(.8+.25*Math.sin(k*Math.PI))}else ctx.lineWidth=C*.8;const col=w.rv?hlColor(i,Math.max(.2,look.hlAlpha*.65)-look.hlAlpha):hlColor(i);capsule(ctx,w.x,w.y,w.dx,w.dy,len,col);if(w.e)for(const e of w.e)capsule(ctx,e[0],e[1],e[2],e[3],len,col)}
   if(ex.sel){ctx.lineWidth=C*.8;capsule(ctx,ex.sel.x,ex.sel.y,ex.sel.dx,ex.sel.dy,ex.sel.len,hlColor(ex.nextI||0,.2))}
-  if(ex.miss){ctx.lineWidth=C*.8;const m=ex.miss.sel;capsule(ctx,m.x,m.y,m.dx,m.dy,m.len,'rgba(225,36,59,.4)')}
+  if(ex.miss){ctx.lineWidth=C*.8;const m=ex.miss.sel;capsule(ctx,m.x,m.y,m.dx,m.dy,m.len,ex.miss.soft?'rgba(150,150,150,.32)':'rgba(225,36,59,.4)')}
   if(ex.hideLetters){} /* paused: letters aren't drawn at all, so nothing can be read through the frost */
   else if(ex.snap&&C*s*dpr<ex.snap.cell*1.8){ctx.imageSmoothingEnabled=true;ctx.drawImage(ex.snap.cv,0,0,GW,GH)}
   else drawLetters(ctx,g,x0,x1,y0,y1);
-  if(!ex.hideLetters&&g.extraW&&g.extraW.length){ctx.save();{const bt=unlCur('boardTex');ctx.strokeStyle=bt!=='none'?BOARD_INK[bt]:(look.l1||'#888')}ctx.globalAlpha=.5;ctx.lineWidth=Math.max(C*.09,1.2/s);ctx.lineCap='round';
-    for(const e of g.extraW){const ax=(e.x+.5)*C,ay=(e.y+.5)*C,bx=(e.x+e.dx*e.len+.5)*C,by=(e.y+e.dy*e.len+.5)*C,ux=(bx-ax)||0,uy=(by-ay)||0,h=Math.hypot(ux,uy)||1,ext=C*.32;
-      ctx.beginPath();ctx.moveTo(ax-ux/h*ext,ay-uy/h*ext);ctx.lineTo(bx+ux/h*ext,by+uy/h*ext);ctx.stroke()}ctx.restore()}
   if(ex.anchor)ring(ctx,ex.anchor.x,ex.anchor.y,Math.max(C*.48,10/s),look.hlMode==='multi'?hlColor(ex.nextI||0,.4):rgba(look.hl,.9),v);
   if(ex.area){const a=ex.area,el=ex.now-a.t0,left=a.until-ex.now,fade=Math.min(1,el/250,left/700),beat=.75+.25*Math.sin(el/220);
     const x0=a.x*C,y0=a.y*C,z=a.k*C;ctx.fillStyle=`rgba(0,0,0,${.28*fade})`;
@@ -1950,19 +1947,19 @@ function commit(s){if(G&&G.done)return false; /* nothing more to find in a finis
   if(i<0){i=G.words.findIndex(w=>!w.f&&w.g===rev);r=i>=0}
   if(i<0){
     const already=G.words.some(w=>w.f&&(w.g===str||w.g===rev));if(already)toast('Already found');
-    /* a real word that isn't on the list: never counted as wrong. It gets a faded strike-through and goes in the end tally
+    /* a real word that isn't on the list: never counted as wrong. It flashes soft grey (nothing stays on the grid) and goes in the end tally
        (a quiet bonus to discover: not mentioned anywhere). With Bonus words on, long enough ones also take time off */
     const xw=!already&&!G.done&&s.len>=2?(isRealWord(str)?str:isRealWord(rev)?rev:''):'';
     if(xw){
       G.extraW=G.extraW||[];
-      if(G.extraW.some(e=>e.g===xw)){toast('Already spotted');req();return}
+      if(G.extraW.some(e=>e.g===xw)){toast('You already spotted that one');miss={sel:s,until:performance.now()+600,soft:true};req();return}
       G.extraW.push({g:xw,x:s.x,y:s.y,dx:s.dx,dy:s.dy,len:s.len});STATS.extraW=(STATS.extraW||0)+1;
       const bmin=(G.setup&&G.setup.bonus)|0;
       if(bmin&&xw.length>=bmin){
         G.bonusW=G.bonusW||[];G.bonusT=G.bonusT||0;
         if(!G.bonusW.includes(xw)){const want=Math.min(5,xw.length-3);G.bonusW.push(xw);if(timed()){G.bonusPend=(G.bonusPend||0)+want;applyBonus()}topTime();flashTime('bonflash');bonusNow=timed()?`−${want} s`:'bonus word'}
       }else toast(XW_MSG[rand(XW_MSG.length)]);
-      sndFound(0);buzz(look.hapFound);saveGame();req();return;
+      miss={sel:s,until:performance.now()+600,soft:true};sndFound(0);buzz(look.hapFound);saveGame();req();return;
     }
     const pen=(G.setup&&G.setup.penalty)|0;
     if(pen>0&&timed()&&!already&&s.len>=2&&!G.done){G.elapsed+=pen;G.pen=(G.pen||0)+1;penNow=pen;topTime();flashTime('penflash');saveGame()}
