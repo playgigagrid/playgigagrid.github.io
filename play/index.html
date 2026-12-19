@@ -1016,7 +1016,7 @@ summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px}
 <h3><i>3</i>Use the word list</h3>
 <ul><li>Found words are crossed out. Use <b>Search</b> or <b>Hide found</b> on long lists.</li><li><b>Tap a word</b> you haven't found for a hint (if hints are on), or a found word to jump to it.</li><li>The <b>list button</b> moves the list to the right, left, bottom, or a pop-up.</li></ul>
 <h3><i>4</i>Shields</h3>
-<ul><li>With <b>Find every copy</b> on, words hidden in more than one place show a shield with the number of copies left.</li><li>Find every copy to break the shield and cross the word off.</li><li><b>Shield Frenzy</b> mode hides every word the same number of times, all behind shields, with tricky filler to camouflage them.</li></ul>
+<ul><li>With <b>Find every copy</b> on, words hidden in more than one place show a shield with the number of copies left.</li><li>Find every copy to break the shield and cross the word off.</li><li>Copies can hide inside longer words, like SHELF inside BOOKSHELF. Those count too!</li><li><b>Shield Frenzy</b> mode hides every word the same number of times, all behind shields, with tricky filler to camouflage them.</li></ul>
 <h3><i>5</i>Saving and players</h3>
 <ul><li>Tap the <b>word count</b> at the top (with the pause sign) to pause. The puzzle is hidden until you tap Resume, and the game also pauses by itself when you leave the app.</li><li><b>Collection</b> (Appearance › 🎁 Collection): extra finish celebrations, marker styles and puzzle boards that unlock as you play, like finishing puzzles, solving puzzles of the day or completing a Puzzle set. Once earned they're yours to keep.</li><li><b>Seasonal packs</b> switch on by themselves for whole weeks, Monday to Sunday, around holidays and seasons (New Year, Valentines, Spring, Summer, Autumn, Halloween, Thanksgiving, Winter and Winter holidays). A holiday gets the week it falls in (Halloween and Canadian Thanksgiving get two weeks). The current one joins the subjects for Quick play, Puzzle sets and custom games, and the puzzle of the day uses it every day of a holiday and on weekends in a season.</li><li><b>Puzzle of the day</b> is the same for everyone, wherever they play. It's small on Monday and grows each day to a big Sunday puzzle. Solve it to stamp your calendar, then share how it went.</li><li><b>Puzzle sets</b> are a ladder of quick games: each starts at 5×5, you play 3 games per tier, and every tier's grid jumps a little more than the last (5, 6, 8, 11, 15…), with more words and shields. Choose Coffee Break (3 tiers) up to the Gigagrid Epic (15 tiers, ending at 110×110). Your place is saved, and giving up starts the climb over.</li><li><b>Power-ups</b> (the round ✨ button in a game): Lantern glows softly where a few hidden words are, Spotlight flashes their first letters, Shield breaker finds a copy of a shielded word, and Freeze stops the timer for a while. Lantern and Spotlight last a few seconds and work on what's on your screen. Bigger puzzles get stronger power-ups: more words lit, for longer, more shields broken and a longer freeze. You get one as a gift each day you play, and more for finishing Puzzle sets. You can hold up to 5 of each. Games where you use one don't set best times.</li><li>Stuck for good? On the Paused screen, <b>Give up and show the answers</b> reveals every remaining word (after three confirmations). That game doesn’t count toward your time, stats or achievements.</li><li>Every puzzle <b>saves automatically.</b> Tap <b>Continue</b> on the home screen to jump back in, or open <b>Saved games</b> for older puzzles. Finished puzzles are kept under <b>Options › Stats and achievements</b>.</li><li>Each player has their own games and settings. Open <b>Options › Players and backup</b> to add players or back them up.</li></ul>
 <h3><i>6</i>Make it yours</h3>
@@ -1851,6 +1851,14 @@ function noteMiss(){if(!G||G.N<15)return;const now=performance.now(),m=G._miss=(
   const px=cellPx();if((px<20&&m.length>=2)||(px<28&&m.length>=3))helpNudge('select')}
 /* a big puzzle left at full size for a while with nothing found and no zooming */
 function armMoveHelp(){clearTimeout(helpT);if(!G||G.N<40||G._zoomed||!(touchy()||isTester()))return;helpT=setTimeout(()=>{if(!G||G._zoomed||G.done||!$('#ready').hidden||$('#game').hidden)return;if(view.s<=fitScale()*1.05&&!G.words.some(w=>w.f))helpNudge('move')},60000)}
+/* a find that sits inside another hidden word (SHELF in BOOKSHELF) gets a little cheer. The cheer never names the bigger word, so it spoils nothing */
+const NEST_CHEERS=['Aha!','Clever!','Sneaky!','Nice eye!','Well spotted!','Ooh, tricky!','Hidden in plain sight!','Sharp!','🤓'];let lastCheer=-1;
+function nestedIn(i,s){const N=G.nx,n=s.len+1,cells=new Set();for(let k=0;k<n;k++)cells.add((s.y+s.dy*k)*N+s.x+s.dx*k);
+  for(let j=0;j<G.words.length;j++){if(j===i)continue;const o=G.words[j],L=o.g.length;if(L<=n)continue;
+    const pl=[[o.x,o.y,o.dx,o.dy],...(o.all||[]),...(o.e||[])];
+    for(const [x,y,dx,dy] of pl){if(x==null)continue;let hit=0;for(let k=0;k<L;k++)if(cells.has((y+dy*k)*N+x+dx*k))hit++;if(hit===n)return true}}
+  return false}
+function cheer(){let k;do k=Math.floor(Math.random()*NEST_CHEERS.length);while(k===lastCheer&&NEST_CHEERS.length>1);lastCheer=k;return NEST_CHEERS[k]}
 function commit(s){if(G&&G.done)return false; /* nothing more to find in a finished puzzle */
   commitHit=false;
   if(!s||s.len<1)return;
@@ -1877,6 +1885,7 @@ function commit(s){if(G&&G.done)return false; /* nothing more to find in a finis
     miss={sel:s,until:performance.now()+380};sndMiss();buzz(look.hapMiss);req();return;
   }
   const w=G.words[i];commitHit=true;lastFoundD=w.d;
+  const nest=nestedIn(i,s)?cheer():'';
   if(w.all){
     const L=w.g.length-1,nk=(x,y,dx,dy)=>{const a=y*G.nx+x,b=(y+dy*L)*G.nx+x+dx*L;return a<b?a+','+b:b+','+a},sk=nk(s.x,s.y,s.dx,s.dy);
     let ci=w.all.findIndex(a=>nk(a[0],a[1],a[2],a[3])===sk);
@@ -1888,9 +1897,9 @@ function commit(s){if(G&&G.done)return false; /* nothing more to find in a finis
     /* shielded words: a crack for each copy, the shatter alone when the shield breaks; the found chime is for plain words */
     if(brk)sndShatter();else if(w.all.length>1)sndCrack();else sndFound();
     celebrateGrid(i,ci,brk);
-    if(left>0){shieldFx(i);saveGame();req();toast(`${left} more to find`);return}
+    if(left>0){shieldFx(i);saveGame();req();toast(nest?`${nest} ${left} more to find`:`${left} more to find`);return}
     w.f=1;STATS.words++;if(brk)STATS.shields++;logFind();{const ch=$(`#chips [data-i="${i}"]`);if(ch){ch.classList.remove('part');if(!brk){const sh=ch.querySelector('.sh');if(sh)sh.remove()}}}chipFx(i,{shatter:brk});updateMeta();saveGame();req();
-    if(foundN()===G.words.length)win();else if(w.all.length>1)toast(`All ${w.all.length} copies found!`);
+    if(foundN()===G.words.length)win();else if(w.all.length>1)toast(nest?`${nest} All ${w.all.length} copies found!`:`All ${w.all.length} copies found!`);else if(nest)toast(nest);
     return;
   }
   if(r){w.x=s.x+s.dx*s.len;w.y=s.y+s.dy*s.len;w.dx=-s.dx;w.dy=-s.dy}else{w.x=s.x;w.y=s.y;w.dx=s.dx;w.dy=s.dy}
@@ -1898,7 +1907,7 @@ function commit(s){if(G&&G.done)return false; /* nothing more to find in a finis
   if(foundN()<G.words.length)buzz(look.hapFound);
   sndFound();celebrateGrid(i);chipFx(i);
   updateMeta();saveGame();req();
-  if(foundN()===G.words.length)win();else if(w.e.length)toast(`Found in ${w.e.length+1} places`);
+  if(foundN()===G.words.length)win();else if(w.e.length)toast(nest?`${nest} Found in ${w.e.length+1} places`:`Found in ${w.e.length+1} places`);else if(nest)toast(nest);
 }
 /* double tap: zoomed in -> zoom out to the whole puzzle; at the whole puzzle -> zoom in where tapped.
    The first tap still works instantly; if a second tap lands within 300 ms near it, the first tap is undone. */
@@ -2473,7 +2482,7 @@ function drawPwFx(ctx){if(!pwFx)return false;const k=(performance.now()-pwFx.t0)
     ctx.globalAlpha=1}
   ctx.setTransform(dpr,0,0,dpr,0,0);return true}
 function startPlay(){if($('#ready').hidden)return;$('#ready').hidden=true;setTimeout(armMoveHelp,0);testerFill();setTimeout(updPw,0);
-  if(G.setup.allCopies&&G.words.some(w=>Array.isArray(w.all)&&w.all.length>1)&&!store.get('ws.shieldTip',false)){store.set('ws.shieldTip',true);setTimeout(()=>toast('🛡 Words with a shield are hidden more than once. Find every copy to cross them off.',5500),400)}markPlayedToday();startTimer();req()}
+  if(G.setup.allCopies&&G.words.some(w=>Array.isArray(w.all)&&w.all.length>1)&&!store.get('ws.shieldTip',false)){store.set('ws.shieldTip',true);setTimeout(()=>toast('🛡 Words with a shield are hidden more than once. Find every copy to cross them off. Copies can even hide inside longer words!',6500),400)}markPlayedToday();startTimer();req()}
 $('#rdyGo').onclick=startPlay;
 /* give up: three confirmations, then every remaining word is shown (paler, with dashed list chips). No time, best time,
    stats or achievements are recorded for the game */
