@@ -2323,7 +2323,8 @@ function tone(f,t,d,type,g,f2){const o=AC.createOscillator(),e=AC.createGain();o
 /* ---------- haptics: Capacitor Haptics plugin in the Android app, the browser's vibrate() elsewhere ---------- */
 const HAP_DEF={hapLetter:'tick',hapFound:'medium',hapMiss:'error',hapCrack:'medium',hapShatter:'heavy',hapWin:'success'};
 const HapPlug=(()=>{try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.Haptics||null}catch(e){return null}})();
-const HAP_WEB={tick:8,light:15,medium:28,heavy:50,double:[28,90,28],long:320,success:[20,70,45],warning:[45,90,45],error:[60,50,60,50,60]};
+/* browsers can only play plain buzzes, and many phones don't feel pulses under ~25 ms, so the web patterns are a little stronger than the app's */
+const HAP_WEB={tick:12,light:22,medium:32,heavy:55,double:[34,80,34],long:320,success:[36,60,60],warning:[50,80,50],error:[55,45,55,45,55]};
 function buzz(kind,force){
   if((!look.hap&&!force)||!kind||kind==='off')return;
   try{
