@@ -2647,7 +2647,7 @@ function setCard(sr){
   const d=sr.d,a=$('#again');$('#winPreset').hidden=true;
   if(sr.next){const tEnd=sr.k%TIER===0;$('#winH').textContent=look.fxStyle==='pixel'?(tEnd?`TIER ${tierOf(sr.k-1)+1} CLEAR!`:`STAGE ${sr.k} CLEAR!`):(tEnd?`Tier ${tierOf(sr.k-1)+1} complete!`:`Game ${(sr.k-1)%TIER+1} of ${TIER} done!`);a.firstChild.textContent=tEnd?'Next tier':'Next game';$('#againSub').textContent=`${setPos(d,sr.k)} · ${setSz(sr.k)}`;$('#winTxt').insertAdjacentHTML('beforeend',setBarHTML(d.len,sr.k,false))}
   else if(sr.complete){const R=sr.run;$('#winH').textContent=look.fxStyle==='pixel'?'SET COMPLETE!':'Set complete!';
-    $('#winTxt').innerHTML=`You climbed the whole ${esc(d.name)}: ${d.len} games in ${d.len/TIER} tiers, 5×5 to ${setSz(d.len-1)}, ${R.words.toLocaleString()} words found${look.timer==='show'?' in '+fmt(R.secs):''}${R.hints?'':', without a single hint'}.`+(sr.rw&&sr.rw.length?`<span class="wperf">🎁 Reward: ${esc(pwList(sr.rw))}</span>`:'')+setBarHTML(d.len,d.len,false);
+    $('#winTxt').innerHTML=`You climbed the whole ${esc(d.name)}: ${d.len} games in ${d.len/TIER} tiers, 5×5 to ${setSz(d.len-1)}, ${R.words.toLocaleString()} words found${look.timer==='show'?' in '+fmt(R.secs):''}${R.hints?'':', without a single hint'}.`+(sr.rw&&sr.rw.length?`<span class="wperf">🎁 Reward: ${esc(pwList(sr.rw))}</span>`:'')+((nx=>nx&&(STATS.setDone||{})[d.id]===1?`<span class="wperf">🔓 ${esc(nx.name)} is now unlocked</span>`:'')(SETS[SETS.findIndex(x=>x.id===d.id)+1]))+setBarHTML(d.len,d.len,false);
     a.firstChild.textContent='Choose another set';$('#againSub').textContent=`${(STATS.setsDone||0).toLocaleString()} set${STATS.setsDone===1?'':'s'} completed`}
   else if(sr.ended){a.firstChild.textContent=`Try ${d.name} again`;$('#againSub').textContent='Start over at 5×5'}
 }
@@ -2789,7 +2789,8 @@ const SETS=[
   {id:'uphill',len:15,name:'Uphill Hike',blurb:'Steady climbing, better views'},
   {id:'long',len:24,name:'Long Haul',blurb:'Pack a snack, it’s a journey'},
   {id:'epic',len:45,name:'Gigagrid Epic',blurb:'From a puddle to the ocean'}];
-const SET_DEMO=['milk','coffee'];
+/* sets open one after another: finish a set to unlock the next (the first is always open; testers get them all) */
+const setOpen=id=>{const i=SETS.findIndex(x=>x.id===id);if(i<=0||isTester())return i===0||i>0;const p=SETS[i-1].id;return !!((STATS.setDone||{})[p])};
 const setDef=id=>SETS.find(x=>x.id===id);
 /* tiers of 3 games; each tier's grid jumps one more than the last: 5, 6, 8, 11, 15, 20, 26 … */
 const TIER=3,tierOf=k=>Math.floor(k/TIER),setN=k=>{const t=tierOf(k);return 5+t*(t+1)/2},setSz=k=>`${setN(k)}×${setN(k)}`;
@@ -2816,9 +2817,9 @@ const setBarHTML=(len,k,cur)=>`<div class="setBar" aria-hidden="true">${Array.fr
 function renderSets(){
   const r=curSet(),d=r&&setDef(r.id),box=$('#setNow');box.hidden=!d;
   if(d)box.innerHTML=`<h3>${esc(d.name)}</h3><p>${setPos(d,r.k)} · next up ${setSz(r.k)}</p>${setBarHTML(d.len,r.k,true)}<div class="row2"><button class="primary" type="button" id="setCont">Continue</button><button class="ghost" type="button" id="setQuit">Leave this set</button></div>`;
-  if(!SETS.some(x=>x.id===setPick)||(DEMO&&!SET_DEMO.includes(setPick)))setPick='milk';
+  if(!SETS.some(x=>x.id===setPick)||!setOpen(setPick))setPick='milk';
   const done=STATS.setDone||{};
-  $('#setList').innerHTML=SETS.map(x=>{const lock=DEMO&&!SET_DEMO.includes(x.id);return `<button class="setOpt" type="button" role="radio" aria-checked="${x.id===setPick}" data-id="${x.id}"${lock?' disabled':''}><span class="sl">${x.len/TIER}</span><span class="sn"><b>${esc(x.name)}</b><small>${lock?'In the full game':`${esc(x.blurb)} · ${x.len/TIER} tiers, 5×5 to ${setSz(x.len-1)}`}${done[x.id]?` · <span class="ok">✓ ${done[x.id]>1?done[x.id]+'×':'done'}</span>`:''}</small></span></button>`}).join('');
+  $('#setList').innerHTML=SETS.map((x,i)=>{const lock=!setOpen(x.id);return `<button class="setOpt" type="button" role="radio" aria-checked="${x.id===setPick}" data-id="${x.id}"${lock?' disabled':''}><span class="sl">${x.len/TIER}</span><span class="sn"><b>${esc(x.name)}</b><small>${lock?`🔒 Finish ${esc(SETS[i-1].name)} to unlock · ${x.len/TIER} tiers, 5×5 to ${setSz(x.len-1)}`:`${esc(x.blurb)} · ${x.len/TIER} tiers, 5×5 to ${setSz(x.len-1)}`}${done[x.id]?` · <span class="ok">✓ ${done[x.id]>1?done[x.id]+'×':'done'}</span>`:''}</small></span></button>`}).join('');
   $('#setGo').textContent=d?'Start a new set':'Start';
 }
 $('#navSet').onclick=()=>{if(curSet())continueSet();else showPage('pgSets')};
