@@ -502,7 +502,7 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 #wrap.crt::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:repeating-linear-gradient(to bottom,rgb(0 0 0/.22) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 60%,rgb(0 0 0/.35))}
 .pixfont #time,.pixfont #winH,.pixfont #rdyT{font-family:"Press Start 2P",ui-monospace,monospace;font-weight:400;letter-spacing:0}
 .pixfont #time{font-size:13px}.pixfont #time small{font-size:8px}.pixfont #winH{font-size:20px;line-height:1.4}.pixfont #rdyT{font-size:18px;line-height:1.5}
-#dfoot{display:flex;align-items:center;gap:10px;flex:none}#dfcol{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}#dfcol .dtools{margin:0}#stick{position:relative;flex:none;width:92px;height:92px;margin:4px 2px;border-radius:50%;background:rgb(127 127 127/.16);border:2px solid rgb(127 127 127/.35);touch-action:none;user-select:none;-webkit-user-select:none;transition:opacity .2s}#stick[hidden]{display:none}#stick.L{order:-1}#stick.R{margin-left:auto}#stick.idle{opacity:.4}#stick.idle .sk{opacity:.6}#stick .sk{position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;background:light-dark(#fff,#e9e9e9);border:1px solid rgb(127 127 127/.35);box-shadow:0 2px 8px rgb(0 0 0/.45);transition:transform .16s ease-out;pointer-events:none}#stick.on .sk{transition:none}#stick .sa{position:absolute;width:0;height:0;border:6px solid transparent;pointer-events:none;opacity:.7}#stick .sa1{left:50%;top:5px;margin-left:-6px;border-bottom-color:var(--mute);border-top:0}#stick .sa2{left:50%;bottom:5px;margin-left:-6px;border-top-color:var(--mute);border-bottom:0}#stick .sa3{top:50%;left:5px;margin-top:-6px;border-right-color:var(--mute);border-left:0}#stick .sa4{top:50%;right:5px;margin-top:-6px;border-left-color:var(--mute);border-right:0}
+#deck{position:relative;flex:none;height:calc(54px + env(safe-area-inset-bottom));z-index:7}#deck[hidden]{display:none}#deck .dkbg{position:absolute;left:0;bottom:0;width:100%;overflow:visible;pointer-events:none}#deck .dkbg path{fill:var(--bg);stroke:var(--line);stroke-width:1}#deck.L .dkbg{transform:scaleX(-1)}#dkb{position:absolute;left:0;right:0;top:0;height:54px;display:flex;align-items:center;justify-content:space-evenly;padding:0 6px}#deck.R #dkb{right:124px}#deck.L #dkb{left:124px}#dkb .ib,#dkb #pwBtn{width:46px!important;height:46px!important;border-radius:50%}#stick{position:absolute;bottom:calc(6px + env(safe-area-inset-bottom));width:92px;height:92px;border-radius:50%;background:rgb(127 127 127/.16);border:2px solid rgb(127 127 127/.35);touch-action:none;user-select:none;-webkit-user-select:none;transition:opacity .2s}#deck.R #stick{right:12px}#deck.L #stick{left:12px}#stick.idle{opacity:.45}#stick.idle .sk{opacity:.6}#game.hasDeck #chips{padding-bottom:58px}#stick .sk{position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;background:light-dark(#fff,#e9e9e9);border:1px solid rgb(127 127 127/.35);box-shadow:0 2px 8px rgb(0 0 0/.45);transition:transform .16s ease-out;pointer-events:none}#stick.on .sk{transition:none}#stick .sa{position:absolute;width:0;height:0;border:6px solid transparent;pointer-events:none;opacity:.7}#stick .sa1{left:50%;top:5px;margin-left:-6px;border-bottom-color:var(--mute);border-top:0}#stick .sa2{left:50%;bottom:5px;margin-left:-6px;border-top-color:var(--mute);border-bottom:0}#stick .sa3{top:50%;left:5px;margin-top:-6px;border-right-color:var(--mute);border-left:0}#stick .sa4{top:50%;right:5px;margin-top:-6px;border-left-color:var(--mute);border-right:0}
 #mini{position:absolute;right:10px;top:10px;border-radius:10px;border:2px solid var(--ink);box-shadow:0 6px 18px rgb(0 0 0/.35);opacity:0;pointer-events:none;transition:opacity .35s;touch-action:none;background:var(--bg)}
 #mini.on{opacity:.94;pointer-events:auto}
 @media (max-width:420px){#bar{gap:0;padding-left:2px;padding-right:2px}#bar .ib{width:40px}.stat{padding:2px 6px 2px 4px;gap:4px}.stat .pz{width:16px;height:16px}}
@@ -596,7 +596,7 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 <div id="rdySet" hidden></div><p id="rdyInfo"></p>
 <p class="rdtml" id="rdyTmL">Timer</p><div id="rdyTm" class="rdtm" role="group" aria-labelledby="rdyTmL"><button data-tm="hide">Hidden</button><button data-tm="show">Shown</button><button data-tm="off">Relaxed</button></div>
 <p id="rdyTmNote" class="rdtmn"></p>
-<p id="rdyBig" hidden><b>Big puzzle tip</b>Pinch to zoom in, then move around with two fingers. Or tap the hand button at the top for Move mode: one finger moves the puzzle, and you tap a word’s first and last letter.</p>
+<p id="rdyBig" hidden><b>Big puzzle tip</b>Pinch to zoom in, then move around with two fingers. Or tap the hand button for Move mode: one finger moves the puzzle, and you tap a word’s first and last letter.</p>
 <button id="rdyGo" class="rdgo">Start</button>
 <button id="giveUp" class="rdgu" type="button" hidden>Give up and show the answers</button>
 <button id="testWin" class="rdgu" type="button" hidden>🧪 Tester: finish this game now</button>
@@ -608,10 +608,11 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 <div id="dbody">
 <div class="dtools"><input id="q" type="search" placeholder="Search the list" aria-label="Search the word list"><label><input type="checkbox" id="hideF">Hide found</label></div>
 <div id="chips"></div>
-<div id="dfoot"><div id="dfcol"><p class="tip" id="tip"></p></div><div id="stick" hidden aria-label="Move around the puzzle"><i class="sa sa1"></i><i class="sa sa2"></i><i class="sa sa3"></i><i class="sa sa4"></i><i class="sk"></i></div></div>
+<p class="tip" id="tip"></p>
 </div>
 </div>
 </div>
+<div id="deck" hidden><svg class="dkbg" aria-hidden="true"><path/></svg><div class="dkb" id="dkb"></div><div id="stick" aria-label="Move around the puzzle"><i class="sa sa1"></i><i class="sa sa2"></i><i class="sa sa3"></i><i class="sa sa4"></i><i class="sk"></i></div></div>
 </div>
 
 <div id="sheet" class="ov" hidden>
@@ -731,7 +732,7 @@ details.cgrp .cbody{padding-bottom:8px;animation:cOpen .2s ease-out}
 </div></details>
 <details class="grp cgrp" style="--hc:#a3e635"><summary><h3>Grid</h3></summary><div class="cbody">
 <div class="row"><label for="kmini">Mini-map on big grids<small class="rsub">For 50×50 and larger, while zoomed in.</small></label><select id="kmini" data-k="mini"><option value="auto">While moving</option><option value="always">Always</option><option value="off">Off</option></select></div>
-<div class="row"><label for="kstick">Thumbstick for moving<small class="rsub">Sits at the bottom of the word list, beside the tips, so it never covers the puzzle. Push it to move around a zoomed-in puzzle: a little for slow, all the way for fast.</small></label><select id="kstick" data-k="stick"><option value="right">Right hand</option><option value="left">Left hand</option><option value="off">Off</option></select></div>
+<div class="row"><label for="kstick">Control panel<small class="rsub">A slim panel along the bottom of the game with a thumbstick in the corner (push it to move around a zoomed-in puzzle: a little for slow, all the way for fast) and the hand, word list, whole-puzzle and power-up buttons. Off puts those buttons back at the top.</small></label><select id="kstick" data-k="stick"><option value="right">Right-handed</option><option value="left">Left-handed</option><option value="off">Off</option></select></div>
 <div class="row" data-show="mini:auto,always"><label for="kheat">Heatmap on the mini-map<small class="rsub">Shows where you’ve spent the most time (red) and the least (blue). Places you haven’t looked stay clear.</small></label><input id="kheat" type="checkbox" data-k="miniHeat"></div>
 <div class="row"><label for="k11">Panel color</label><input id="k11" type="color" data-k="board"></div>
 <div class="row"><label for="k12">Panel opacity</label><input id="k12" type="range" min="0" max="1" step="0.05" data-k="boardAlpha"></div>
@@ -1828,11 +1829,22 @@ function zoomTip(){if(!G||store.get('ws.zoomTip',false)||view.s<fitScale()*1.6||
   toast(panMode?'Tip: double-tap to see the whole puzzle again.':look.selMode==='hold'?'Tip: swipe to move around, touch and hold a letter to select, double-tap to zoom out.':'Tip: move around with two fingers, or double-tap to zoom out.',4200)}
 /* thumbstick: move around a zoomed-in puzzle with one thumb. Speed grows with how far it is pushed; a small dead zone in the middle */
 const stk=$('#stick'),stkK=stk.querySelector('.sk');let stkOn=false,stkV=[0,0],stkLast=0;
-function updStick(){const want=!!G&&look.stick!=='off';
-  /* with the stick on, the search box and Hide found share its row, so the list loses as little room as possible */
-  {const dt=$('#dbody .dtools'),col=$('#dfcol');if(dt){if(want&&dt.parentNode!==col)col.prepend(dt);else if(!want&&dt.parentNode===col)$('#dbody').insertBefore(dt,$('#chips'))}}
-  if(stk.hidden===want)stk.hidden=!want;if(!want)return;
-  const side=look.stick==='left'?'L':'R';if(!stk.classList.contains(side)){stk.classList.remove('L','R');stk.classList.add(side)}
+/* the control panel: "hardware" along the bottom of the game, contoured around the round stick so the screen keeps the rest */
+const DECK_BTNS=['panBtn','listBtn','fitBtn','pwBtn'],deckHome={};for(const id of DECK_BTNS){const b=$('#'+id);deckHome[id]={p:b.parentNode,n:b.nextSibling}}
+let deckKey='';
+function deckShape(){const dk=$('#deck'),Wd=dk.clientWidth;if(!Wd)return;const Hs=54,D=92,R=54,rise=52,Ht=Hs+rise,key=Wd+'';if(key===deckKey)return;deckKey=key;
+  const cx=Wd-12-D/2,cy=rise+Hs-6-D/2,t=32*Math.PI/180,P=[cx-R*Math.cos(t),cy-R*Math.sin(t)];
+  const lam=(rise-P[1])/Math.cos(t),C=[P[0]-lam*Math.sin(t),rise],dCP=Math.hypot(C[0]-P[0],C[1]-P[1]),S=[C[0]-dCP,rise];
+  /* along the top: flat, a smooth shoulder up onto the round pocket, over the top of it, and down the right edge */
+  const top=Math.max(0,cy-R),d=`M0,${rise} H${S[0].toFixed(1)} Q${C[0].toFixed(1)},${C[1]} ${P[0].toFixed(1)},${P[1].toFixed(1)} A${R},${R} 0 0 1 ${Math.min(Wd,cx+R).toFixed(1)},${(cy+(cx+R>Wd?0:0)).toFixed(1)} L${Wd},${cy.toFixed(1)} L${Wd},${Ht+200} L0,${Ht+200} Z`;
+  const svg=dk.querySelector('.dkbg');svg.setAttribute('viewBox',`0 0 ${Wd} ${Ht+200}`);svg.style.height=(Ht+200)+'px';svg.style.bottom=-200+'px';svg.querySelector('path').setAttribute('d',d)}
+function updStick(){const want=!!G&&look.stick!=='off',dk=$('#deck');
+  if(dk.hidden===want){dk.hidden=!want;$('#game').classList.toggle('hasDeck',want);
+    for(const id of DECK_BTNS){const b=$('#'+id);if(want){if(b.parentNode!==$('#dkb'))$('#dkb').appendChild(b)}else if(b.parentNode!==deckHome[id].p)deckHome[id].p.insertBefore(b,deckHome[id].n)}
+    deckKey='';if(typeof resize==='function')requestAnimationFrame(()=>{resize();if(G&&!$('#game').hidden){fit();req()}})}
+  if(!want)return;
+  const side=look.stick==='left'?'L':'R';if(!dk.classList.contains(side)){dk.classList.remove('L','R');dk.classList.add(side)}
+  deckShape();
   const idle=!stkOn&&(panMode||!canPan());if(stk.classList.contains('idle')!==idle)stk.classList.toggle('idle',idle)}
 function stickStep(t){if(!stkOn)return;const dt=Math.min(.05,(t-(stkLast||t))/1000);stkLast=t;
   if(stkV[0]||stkV[1]){const vmax=Math.max(700,Math.min(W,H)*2.4);view.ox-=stkV[0]*vmax*dt;view.oy-=stkV[1]*vmax*dt;clampView();flyUntil=performance.now()+120;req()}
@@ -1942,7 +1954,7 @@ const cellPx=()=>C*view.s;
 function helpNudge(kind){if(!G||G._helped||!(touchy()||isTester())||G.done)return;G._helped=true;
   const msg=kind==='move'?'Tip: pinch to zoom in on part of the puzzle, then drag with two fingers to look around.'
     :panMode?'Tip: the letters are small at this size. Pinch to zoom in first, then tap the first and last letter of a word.'
-    :'Tip: the letters are small at this size. Pinch to zoom in first, or tap the hand button at the top and then tap the first and last letter of a word.';
+    :'Tip: the letters are small at this size. Pinch to zoom in first, or tap the hand button and then tap the first and last letter of a word.';
   toast(msg,7000);if(kind!=='move'&&!panMode){const b=$('#panBtn');b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge');setTimeout(()=>b.classList.remove('nudge'),3000)}}
 /* misses while the letters are small: two close together when tiny, or three when just small */
 function noteMiss(){if(!G||G.N<15)return;const now=performance.now(),m=G._miss=(G._miss||[]).filter(t=>now-t<45000);m.push(now);
@@ -2541,6 +2553,8 @@ $('#pwBtn').onclick=e=>{e.stopPropagation();const t=$('#pwTray');if(!t.hidden){c
 /* the tray hangs from the ✨ button, over the word list: below the button when there's room, otherwise above it */
 function placePwTray(){const w=$('#pw'),r=$('#pwBtn').getBoundingClientRect();if(!r.width){closePwTray();return}w.style.top=w.style.bottom='auto';
   w.classList.remove('prow');let tw=w.offsetWidth,th=w.offsetHeight;
+  /* button on the bottom control panel: stack the power-ups straight up above it */
+  if($('#pwBtn').parentNode.id==='dkb'){w.style.left=Math.max(8,Math.min(innerWidth-tw-8,r.left+r.width/2-tw+r.width/2))+'px';w.style.top=Math.max(8,r.top-10-th)+'px';return}
   if(r.bottom+10+th<=innerHeight-8||r.top<innerHeight/2){w.style.left=Math.max(8,Math.min(innerWidth-tw-8,r.right-tw))+'px';w.style.top=Math.min(innerHeight-th-8,r.bottom+10)+'px';return}
   /* not enough room under the button (list under the puzzle): lay the power-ups out in a row beside it, over the word list, so the puzzle stays clear */
   w.classList.add('prow');tw=w.offsetWidth;th=w.offsetHeight;
