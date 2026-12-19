@@ -873,6 +873,12 @@ details.cgrp .cbody{padding-bottom:8px;animation:cOpen .2s ease-out}
 .dcal button.pf::after{content:"✨"}.dcal button.gu::after{content:"👀";font-size:9px}
 .dcal span{visibility:hidden}
 #setList{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.lk{width:1.15em;height:1.15em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}.lk rect{fill:currentColor;stroke:none}.lk .shk{transform-box:fill-box;transform-origin:100% 100%}
+.unlk{display:block;margin-top:6px;font-weight:800;color:light-dark(#a16207,#ffd60a);opacity:0;animation:unlkIn .5s ease-out .8s forwards}.unlk .lk{animation:lkWig .5s ease-in-out 1.1s}.unlk .shk{animation:lkOpen .35s ease-out 1.55s forwards}
+@keyframes unlkIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes lkWig{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(5deg)}}@keyframes lkOpen{to{transform:translateY(-4px) rotate(28deg)}}
+.setOpt{position:relative;overflow:hidden}.setOpt .unov{position:absolute;inset:0;display:grid;place-items:center;background:light-dark(rgb(250 248 243/.88),rgb(22 22 22/.86));color:var(--ink);font-size:30px;pointer-events:none;animation:unovOut .45s ease-in 1.5s forwards}.setOpt .unov .lk{animation:lkWig .55s ease-in-out .35s}.setOpt .unov .shk{animation:lkOpen .35s ease-out .95s forwards}.setOpt.justUnl{animation:setGlow 1.6s ease-out 1.6s}
+@keyframes unovOut{to{opacity:0;transform:scale(1.25)}}@keyframes setGlow{0%{box-shadow:0 0 0 0 rgb(255 214 10/0)}35%{box-shadow:0 0 0 4px rgb(255 214 10/.65),0 0 26px rgb(255 214 10/.5)}100%{box-shadow:0 0 0 0 rgb(255 214 10/0)}}
+.fx-off .unlk,.fx-off .unlk *,.fx-off .setOpt .unov,.fx-off .setOpt.justUnl{animation:none!important;opacity:1}.fx-off .setOpt .unov{display:none}
 .setOpt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
 .setOpt[aria-checked=true]{border-color:var(--c-sets);background:color-mix(in srgb,var(--c-sets) 14%,var(--card));box-shadow:inset 0 0 0 1px var(--c-sets)}
 .setOpt .sn{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.setOpt b{font-size:18px}.setOpt small{font-size:14px;color:var(--mute)}
@@ -2343,6 +2349,7 @@ const ARCS=()=>look.sfx==='arcade';
 function sndFound(){const a=audio();if(!a)return;try{const n=performance.now();streak=n-lastFoundT<20000?Math.min(streak+1,6):0;lastFoundT=n;const t=a.currentTime+.01,up=Math.pow(2,streak/6);
   if(ARCS()){tone(988*up,t,.08,'square',.07);tone(1319*up,t+.08,.32,'square',.07);return} /* coin */
  [523.25,659.25,783.99,1046.5].forEach((f,k)=>tone(f*up,t+k*.06,.28,'triangle',.22));tone(2093*up,t+.24,.5,'sine',.06)}catch(e){}}
+function sndUnlock(){const a=audio();if(!a)return;try{const t=a.currentTime+.02;if(ARCS()){tone(784,t,.07,'square',.06);tone(1175,t+.08,.18,'square',.06);return}tone(880,t,.12,'triangle',.18);tone(1318.5,t+.09,.35,'triangle',.18);tone(2637,t+.12,.4,'sine',.04)}catch(e){}}
 function sndWin(){const a=audio();if(!a)return;try{const t=a.currentTime+.05;
   if(ARCS()){[[523.25,.1],[659.25,.1],[783.99,.1],[1046.5,.2],[783.99,.1],[1046.5,.1],[1318.5,.6]].reduce((at,[f,d])=>{tone(f,at,d*.95,'square',.07);tone(f/2,at,d*.95,'triangle',.12);return at+d+.02},t);return} /* stage clear */
  [523.25,659.25,783.99,1046.5,783.99,1046.5,1318.5].forEach((f,k)=>tone(f,t+k*.11,k===6?.9:.3,'triangle',.25))}catch(e){}}
@@ -2647,7 +2654,8 @@ function setCard(sr){
   const d=sr.d,a=$('#again');$('#winPreset').hidden=true;
   if(sr.next){const tEnd=sr.k%TIER===0;$('#winH').textContent=look.fxStyle==='pixel'?(tEnd?`TIER ${tierOf(sr.k-1)+1} CLEAR!`:`STAGE ${sr.k} CLEAR!`):(tEnd?`Tier ${tierOf(sr.k-1)+1} complete!`:`Game ${(sr.k-1)%TIER+1} of ${TIER} done!`);a.firstChild.textContent=tEnd?'Next tier':'Next game';$('#againSub').textContent=`${setPos(d,sr.k)} · ${setSz(sr.k)}`;$('#winTxt').insertAdjacentHTML('beforeend',setBarHTML(d.len,sr.k,false))}
   else if(sr.complete){const R=sr.run;$('#winH').textContent=look.fxStyle==='pixel'?'SET COMPLETE!':'Set complete!';
-    $('#winTxt').innerHTML=`You climbed the whole ${esc(d.name)}: ${d.len} games in ${d.len/TIER} tiers, 5×5 to ${setSz(d.len-1)}, ${R.words.toLocaleString()} words found${look.timer==='show'?' in '+fmt(R.secs):''}${R.hints?'':', without a single hint'}.`+(sr.rw&&sr.rw.length?`<span class="wperf">🎁 Reward: ${esc(pwList(sr.rw))}</span>`:'')+((nx=>nx&&(STATS.setDone||{})[d.id]===1?`<span class="wperf">🔓 ${esc(nx.name)} is now unlocked</span>`:'')(SETS[SETS.findIndex(x=>x.id===d.id)+1]))+setBarHTML(d.len,d.len,false);
+    $('#winTxt').innerHTML=`You climbed the whole ${esc(d.name)}: ${d.len} games in ${d.len/TIER} tiers, 5×5 to ${setSz(d.len-1)}, ${R.words.toLocaleString()} words found${look.timer==='show'?' in '+fmt(R.secs):''}${R.hints?'':', without a single hint'}.`+(sr.rw&&sr.rw.length?`<span class="wperf">🎁 Reward: ${esc(pwList(sr.rw))}</span>`:'')+((nx=>nx&&(STATS.setDone||{})[d.id]===1?`<span class="unlk"><svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><path class="shk" d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3"/><rect x="5" y="11" width="14" height="10" rx="2.5"/></svg> ${esc(nx.name)} is now unlocked</span>`:'')(SETS[SETS.findIndex(x=>x.id===d.id)+1]))+setBarHTML(d.len,d.len,false);
+    {const u=$('#winTxt .unlk');if(u){if(fxLevel()==='off')u.className='wperf';else setTimeout(sndUnlock,1500)}}
     a.firstChild.textContent='Choose another set';$('#againSub').textContent=`${(STATS.setsDone||0).toLocaleString()} set${STATS.setsDone===1?'':'s'} completed`}
   else if(sr.ended){a.firstChild.textContent=`Try ${d.name} again`;$('#againSub').textContent='Start over at 5×5'}
 }
@@ -2819,7 +2827,11 @@ function renderSets(){
   if(d)box.innerHTML=`<h3>${esc(d.name)}</h3><p>${setPos(d,r.k)} · next up ${setSz(r.k)}</p>${setBarHTML(d.len,r.k,true)}<div class="row2"><button class="primary" type="button" id="setCont">Continue</button><button class="ghost" type="button" id="setQuit">Leave this set</button></div>`;
   if(!SETS.some(x=>x.id===setPick)||!setOpen(setPick))setPick='milk';
   const done=STATS.setDone||{};
-  $('#setList').innerHTML=SETS.map((x,i)=>{const lock=!setOpen(x.id);return `<button class="setOpt" type="button" role="radio" aria-checked="${x.id===setPick}" data-id="${x.id}"${lock?' disabled':''}><span class="sl">${x.len/TIER}</span><span class="sn"><b>${esc(x.name)}</b><small>${lock?`🔒 Finish ${esc(SETS[i-1].name)} to unlock · ${x.len/TIER} tiers, 5×5 to ${setSz(x.len-1)}`:`${esc(x.blurb)} · ${x.len/TIER} tiers, 5×5 to ${setSz(x.len-1)}`}${done[x.id]?` · <span class="ok">✓ ${done[x.id]>1?done[x.id]+'×':'done'}</span>`:''}</small></span></button>`}).join('');
+  /* a set that opened since you last looked plays its unlock once: the lock wiggles, springs open and fades, and the card glows */
+  if(!Array.isArray(STATS.setSeen)){STATS.setSeen=SETS.filter(x=>setOpen(x.id)).map(x=>x.id);saveStats()}
+  const fresh=SETS.filter((x,i)=>i>0&&setOpen(x.id)&&!STATS.setSeen.includes(x.id)).map(x=>x.id),anim=fresh.length&&fxLevel()!=='off';
+  if(fresh.length&&(anim||fxLevel()==='off')){STATS.setSeen=[...STATS.setSeen,...fresh];saveStats();if(anim)setTimeout(sndUnlock,1000)}
+  $('#setList').innerHTML=SETS.map((x,i)=>{const lock=!setOpen(x.id),nu=anim&&fresh.includes(x.id);return `<button class="setOpt${nu?' justUnl':''}" type="button" role="radio" aria-checked="${x.id===setPick}" data-id="${x.id}"${lock?' disabled':''}>${nu?'<span class="unov"><svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><path class="shk" d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3"/><rect x="5" y="11" width="14" height="10" rx="2.5"/></svg></span>':''}<span class="sl">${x.len/TIER}</span><span class="sn"><b>${esc(x.name)}</b><small>${lock?`🔒 Finish ${esc(SETS[i-1].name)} to unlock · ${x.len/TIER} tiers, 5×5 to ${setSz(x.len-1)}`:`${esc(x.blurb)} · ${x.len/TIER} tiers, 5×5 to ${setSz(x.len-1)}`}${done[x.id]?` · <span class="ok">✓ ${done[x.id]>1?done[x.id]+'×':'done'}</span>`:''}</small></span></button>`}).join('');
   $('#setGo').textContent=d?'Start a new set':'Start';
 }
 $('#navSet').onclick=()=>{if(curSet())continueSet();else showPage('pgSets')};
