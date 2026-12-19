@@ -1369,14 +1369,14 @@ function syncSetup(){
   const fz=setup.mode==='frenzy';setup.copies=Math.max(2,Math.min(10,Math.round(setup.copies)||3));
   const fl=frenzyLens(n),lo=fz?fl[0]:setup.minLen,hi=fz?Math.min(n,fl[1]):Math.min(n,setup.maxLen),avail=sourceWords().filter(w=>w.g.length>=lo&&w.g.length<=hi);
   const loading=setup.src==='dict'&&!DICT[setup.dict];
-  const max=loading?MAXW:Math.max(1,Math.min(MAXW,avail.length,fz?frenzyCap(n,setup.copies):MAXW));
+  const max=loading?MAXW:Math.max(1,fz?Math.min(MAXW,avail.length,frenzyCap(n,setup.copies)):avail.length?MAXW:1),short=!fz&&!loading&&setup.count>avail.length;
   /* difficulty levels keep their full count even when the subject has fewer words: the rest are shielded repeats */
-  setup.count=Math.max(1,Math.min(setup.count,setup.ui==='simple'&&!fz&&avail.length?MAXW:max));
+  setup.count=Math.max(1,Math.min(setup.count,max));
   $('#minLen').value=$('#minLenN').value=setup.minLen;$('#maxLen').value=$('#maxLenN').value=setup.maxLen;
   $('#lenOut').textContent=setup.minLen===setup.maxLen?`exactly ${setup.minLen} letters`:`${setup.minLen} to ${setup.maxLen} letters`+(setup.maxLen>n?` (up to ${n} fit this grid)`:'');
   $('#size').value=n;$('#sizeN').value=n;$('#sizeOut').textContent=`${n} × ${n} = ${(n*n).toLocaleString()} letters`;
   $('#count').max=max;$('#countN').max=max;$('#count').value=setup.count;$('#countN').value=setup.count;
-  $('#countOut').textContent=loading?'loading dictionary…':fz?`${setup.count.toLocaleString()} words × ${setup.copies} copies`:(setup.count>=max&&avail.length<MAXW?`${setup.count.toLocaleString()} · all the words that fit`:`${setup.count.toLocaleString()} word${setup.count===1?'':'s'}`);
+  $('#countOut').textContent=loading?'loading dictionary…':fz?`${setup.count.toLocaleString()} words × ${setup.copies} copies`:(short?`${setup.count.toLocaleString()} to find`:`${setup.count.toLocaleString()} word${setup.count===1?'':'s'}`);
   $('#modeClassic').setAttribute('aria-pressed',!fz);$('#modeFrenzy').setAttribute('aria-pressed',fz);
   $('#modeNote').textContent=fz?`Every word is hidden ${setup.copies} times, each behind a shield. Word length is set by the grid: ${fl[0]}–${Math.min(n,fl[1])} letters for ${n}×${n}. Tricky filler is always on.`:'';
   $('#lenWarn').hidden=true;$('#copyWarn').hidden=true;
@@ -1397,7 +1397,7 @@ function syncSetup(){
   if(!loading&&!avail.length)note=setup.theme==='Custom'&&setup.src==='subject'&&!parseCustom(setup.custom).length?'Type some words above to play with your own list.':setup.minLen>n?`Words of ${setup.minLen}+ letters cannot fit a ${n}×${n} grid. Make the grid bigger or allow shorter words.`:'No words of that length in this list. Try a different word length.';
   else if(fz)note=setup.count>=max&&!loading?`That's the most that fits: ${max} words × ${setup.copies} copies in a ${n}×${n} grid.`:'';
   else if(!loading&&setup.count>=MAXW)note=`${MAXW.toLocaleString()} different words is the most one puzzle can hold. Want even more to find? Add Extra copies just below.`;
-  else if(!loading&&setup.count>=max&&avail.length<MAXW)note=`That's every word in ${setup.src==='subject'?(setup.theme==='Custom'?'your list':esc(setup.theme)):'this word list'} with ${setup.minLen===setup.maxLen?setup.minLen:setup.minLen+'–'+Math.min(n,setup.maxLen)} letters. For more, allow other word lengths, or add Extra copies below.`;
+  else if(short)note=`${setup.src==='subject'?(setup.theme==='Custom'?'Your list':esc(setup.theme)):'This word list'} has ${avail.length.toLocaleString()} word${avail.length===1?'':'s'} with ${setup.minLen===setup.maxLen?setup.minLen:setup.minLen+'–'+Math.min(n,setup.maxLen)} letters, so the rest are copies of them, hidden behind shields.`;
   else if(letters>n*n*.7)note='That is a tight squeeze. As many words as fit will be hidden.';
   else if(setup.count===1&&n>=100)note=`One word hidden among ${(n*n).toLocaleString()} letters. Good luck.`;
   $('#fitNote').textContent=note;
@@ -1744,11 +1744,11 @@ function generate(st){
      (behind shields) to make up the rest: spread evenly over the list, same placement rules */
   let total=occTotal(words,N,cells);
   {const L=st.ui==='simple'&&!st.set&&LEVELS[(st.level|0)-1];
-   if(L&&st.count===L.count&&total<target&&words.length){
-     /* each word can be hidden as often as the number needs (spread evenly), at least 5 copies each */
-     const need=target-total,cap=Math.max(4,Math.ceil(target/words.length)-1),cnt=new Map(),order=shuffle(words.slice());let miss=0,reps=0;
-     for(let i=0;reps<need&&miss<order.length*3&&performance.now()-t0<12000;i++){const w=order[i%order.length],c=cnt.get(w.g)||0;
-       if(c>=cap){miss++;continue}if(place(w,true)){cnt.set(w.g,c+1);reps++;miss=0}else miss++}
+   if((st.ui==='custom'||L&&st.count===L.count)&&total<target&&words.length){
+     /* no limit per word: copies go round the list in turn (so they spread evenly), and a word that no longer fits
+        anywhere is simply skipped while the others (usually the shorter ones) keep filling, until the number is reached */
+     const need=target-total,cnt=new Map(),order=shuffle(words.slice());let miss=0,reps=0;
+     for(let i=0;reps<need&&miss<order.length*3&&performance.now()-t0<15000;i++){const w=order[i%order.length],c=cnt.get(w.g)||0;if(place(w,true)){cnt.set(w.g,c+1);reps++;miss=0}else miss++}
      total=occTotal(words,N,cells)}}
   /* a word can also show up inside another (SHELF in BOOKSHELF) and that copy counts too. If that pushes the total
      past the number, take out a few plain words that cross nothing, so the number is exact */
