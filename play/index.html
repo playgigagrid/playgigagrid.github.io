@@ -2328,6 +2328,8 @@ function audio(){
 function tone(f,t,d,type,g,f2){const o=AC.createOscillator(),e=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);e.gain.setValueAtTime(.0001,t);e.gain.exponentialRampToValueAtTime(g,t+.012);e.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(e);e.connect(master);o.start(t);o.stop(t+d+.05)}
 /* ---------- haptics: Capacitor Haptics plugin in the Android app, the browser's vibrate() elsewhere ---------- */
 const HAP_DEF={hapLetter:'tick',hapFound:'medium',hapMiss:'error',hapCrack:'medium',hapShatter:'heavy',hapWin:'success'};
+/* Windows app (portable .exe): saves go next to the .exe itself */
+const TAURI=(()=>{try{return window.__TAURI__&&window.__TAURI__.core||null}catch(e){return null}})();
 const HapPlug=(()=>{try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.Haptics||null}catch(e){return null}})();
 /* browsers can only play plain buzzes, and many phones don't feel pulses under ~25 ms, so the web patterns are a little stronger than the app's */
 const HAP_WEB={tick:12,light:22,medium:32,heavy:55,double:[34,80,34],long:320,success:[36,60,60],warning:[50,80,50],error:[55,45,55,45,55]};
@@ -3258,6 +3260,12 @@ async function buildBackup(pids){
 async function offerBackup(text,who){
   const d=new Date(),stamp=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const name=`gigagrid-${who.replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')||'backup'}-${stamp}.json`;
+  if(TAURI){
+    const hm=`${String(d.getHours()).padStart(2,'0')}-${String(d.getMinutes()).padStart(2,'0')}`,nice=(who.replace(/[^A-Za-z0-9 ]+/g,' ').trim()||'backup').slice(0,40);
+    const fn=`Gigagrid backup ${nice} ${stamp} ${hm}.json`;
+    try{await TAURI.invoke('backup_write',{name:fn,content:text});toast(`Backup saved next to Gigagrid.exe: ${fn}`,4500);return}
+    catch(e){toast(`Couldn't save the backup there (${String(e).slice(0,80)}). Copy the backup code instead.`,5000)}
+  }
   if(dlNS){
     try{await dlNS.save({filename:name,data:text});toast('Backup saved');return}
     catch(e){if(e&&(e.code==='declined'||e.code==='rate_limited'))return}
@@ -3271,7 +3279,7 @@ async function offerBackup(text,who){
       toast('Backup file ready. Keep it somewhere safe.',3000);return;
     }catch(e){if(/cancel/i.test(String(e&&(e.message||e))))return}
   }
-  if(!window.claude&&!window.Capacitor){
+  if(!window.claude&&!window.Capacitor&&!TAURI){
     try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000);toast('Backup saved');return}catch(e){}
   }
   $('#code').value=text;$('#codeBox').open=true;toast('Saving files is not available here. Copy the backup code instead.',4000);
@@ -3350,6 +3358,9 @@ function mailLink(kind){
 }
 $('#supBtn').addEventListener('click',e=>{e.currentTarget.href=mailLink('support')});
 $('#featBtn').addEventListener('click',e=>{e.currentTarget.href=mailLink('feature')});
+if(TAURI){Promise.all([window.__TAURI__.app.getVersion(),TAURI.invoke('build_info')]).then(([v,b])=>{APP_VER=`${v} build ${b} (Windows app)`;$('#verTxt').textContent=`Gigagrid version ${v} (${b}) · Windows`}).catch(()=>{});
+  /* links (Discord, Reddit, email) open in the PC's web browser or mail app, not inside the game window */
+  document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href');if(/^(https?:|mailto:)/i.test(h)){e.preventDefault();TAURI.invoke('plugin:opener|open_url',{url:a.href}).catch(()=>{})}},true)}
 try{const CapApp=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
   if(CapApp&&CapApp.getInfo)CapApp.getInfo().then(i=>{APP_VER=`${i.version} build ${i.build} (Android app)`;$('#verTxt').textContent=`Gigagrid version ${i.version} (${i.build})`}).catch(()=>{})}catch(e){}
 function openHelp(){tickClock();$('#closeHelpTxt').textContent=!$('#game').hidden?'Back to game':curPage==='pgHelp'?'Back to Help':'Back to main menu';$('#help').hidden=false;$('#help .panel').scrollTop=0}
