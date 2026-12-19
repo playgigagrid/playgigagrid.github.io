@@ -81,6 +81,7 @@ textarea{width:100%;min-height:110px;margin-top:10px;padding:10px;border:1.5px s
 .pbar .av{width:44px;height:44px;font-size:19px}
 .pwho{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;line-height:1.2}
 .pwho small{font-size:12px;color:var(--mute);font-weight:600}
+.gav{flex:none;border:0;background:none;padding:0 2px;display:grid;place-items:center;cursor:pointer}.gav .av{width:32px;height:32px;font-size:14px}.pwho{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 6px;font-size:14px;color:var(--mute)}.pwho .av{width:26px;height:26px;font-size:12px}.pwho b{color:var(--ink);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60vw}#lookWho{justify-content:flex-start;margin:4px 0 8px}#rdyWho:not([hidden]),#lookWho:not([hidden]){display:flex!important;flex-direction:row!important}#rdyWho>*,#lookWho>*{display:inline-block!important;margin:0!important}#rdyWho .av,#lookWho .av{display:grid!important}
 .av{width:36px;height:36px;flex:none;border-radius:50%;box-shadow:0 0 0 1.5px light-dark(rgb(0 0 0/.15),rgb(255 255 255/.35));display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px}
 .pbar b{font-size:18px;max-width:100%;overflow-wrap:anywhere;line-height:1.2}
 .pbar button{min-height:40px;padding:4px 14px;border:1.5px solid var(--ink);border-radius:999px;background:var(--bg);font-weight:600;font-size:14px}
@@ -581,7 +582,7 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 #game:not([data-panel=popup]) .chip{flex:0 0 calc((100% - (var(--kc) - 1)*4px)/var(--kc));height:auto;border-radius:8px;text-align:start;padding:6px 8px;min-height:32px;font-size:var(--fs);line-height:1.2;letter-spacing:0;overflow-wrap:anywhere;white-space:normal}
 </style>
 <header id="bar">
-<button id="backBtn" class="ib" aria-label="Save and go to the menu" title="Save and go to the menu"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button id="backBtn" class="ib" aria-label="Save and go to the menu" title="Save and go to the menu"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="gAv" class="gav" type="button" hidden></button>
 <button id="viewBar" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Done looking</button><button class="stat" id="pauseBtn" type="button" aria-label="Pause" title="Pause"><svg class="pz" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span class="stt"><b id="time">0:00</b><span id="meta"></span></span></button>
 <button id="panBtn" class="ib" aria-pressed="false" aria-label="Move mode: one finger moves the puzzle"><svg viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></button>
 <button id="listBtn" class="ib" aria-label="Move the word list"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM14 5v14M16.5 9h1.5M16.5 12h1.5M16.5 15h1.5"/></svg></button>
@@ -593,6 +594,7 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 <div id="wrap"><div id="pw" hidden><div id="pwTray" hidden></div></div><canvas id="cv" aria-label="Word search grid"></canvas><canvas id="mini" aria-label="Mini-map: tap to jump there"></canvas></div>
 <div id="ready" hidden role="dialog" aria-modal="true" aria-labelledby="rdyT">
 <div class="rdc">
+<p id="rdyWho" class="pwho" hidden></p>
 <h2 id="rdyT">Ready?</h2>
 <div id="rdySet" hidden></div><p id="rdyInfo"></p>
 <p class="rdtml" id="rdyTmL">Timer</p><div id="rdyTm" class="rdtm" role="group" aria-labelledby="rdyTmL"><button data-tm="hide">Hidden</button><button data-tm="show">Shown</button><button data-tm="off">Relaxed</button></div>
@@ -696,7 +698,7 @@ details.cgrp .cbody{padding-bottom:8px;animation:cOpen .2s ease-out}
 #resetLook{width:100%;margin-top:12px}
 </style>
 <div class="panel" role="dialog" aria-label="Appearance">
-<div class="lookTop"><div class="ph"><h2>Appearance</h2><button id="closeLook" class="backbtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="closeLookTxt">Save and return to menu</span></button></div>
+<div class="lookTop"><div class="ph"><h2>Appearance</h2><button id="closeLook" class="backbtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="closeLookTxt">Save and return to menu</span></button></div><p id="lookWho" class="pwho" hidden></p>
 <canvas id="pv" aria-label="Preview"></canvas></div>
 <div class="hist"><button id="undoLook" class="ghost" type="button">↶ Undo</button><button id="redoLook" class="ghost" type="button">↷ Redo</button><button id="revertLook" class="ghost" type="button">Back to how it was</button></div>
 <div class="presets" id="presets"></div>
@@ -2387,7 +2389,13 @@ function flashTime(cls){if(tmOf()!=='show')return;const t=$('#time');t.classList
 /* second line: subject and size; on narrow screens the size is dropped so the subject always shows in full */
 function fitMeta(){if(!G)return;const m=$('#meta');m.textContent=`${G.label} · ${G.N}×${G.N}`;const r=m.getBoundingClientRect();if(!r.width)return;const avail=$('#pauseBtn').getBoundingClientRect().right-r.left-10;if(m.scrollWidth>avail)m.textContent=G.label;m.style.fontSize='';if(m.scrollWidth>avail)m.style.fontSize='11px'}
 addEventListener('resize',()=>{if(G&&!$('#game').hidden)fitMeta()});
-function updateMeta(){
+/* who's playing: a small picture in the toolbar, and a line on the Ready/Paused card and in Appearance */
+function syncWho(){const p=prof(),b=$('#gAv');if(!p){b.hidden=true;$('#rdyWho').hidden=true;return}
+  const k=p.id+'|'+p.name+'|'+p.icon+'|'+p.color;if(b.dataset.k!==k){b.dataset.k=k;b.innerHTML=avSpan(p);b.setAttribute('aria-label',`Playing as ${p.name}`);b.title=`Playing as ${p.name}`;
+    $('#rdyWho').innerHTML=`${avSpan(p)}<span>Playing as</span><b>${esc(p.name)}</b>`}
+  b.hidden=false;$('#rdyWho').hidden=false}
+$('#gAv').onclick=()=>{const p=prof();if(p)toast(`Playing as ${p.name}`)};
+function updateMeta(){syncWho();
   $('#cnt').textContent=`${findGot().toLocaleString()}/${findTotal().toLocaleString()}`;
   fitMeta();$('#pauseBtn').title=`Pause · ${G.label} · ${G.N}×${G.N}${tmOf()==='off'?' · relaxed game':''}`;topTime();
 }
@@ -2527,7 +2535,7 @@ document.addEventListener('visibilitychange',()=>{
   const ms=awayMs();if(hiddenAt&&ms&&Date.now()-hiddenAt>ms&&META&&META.profiles.length>1&&!freshStart()&&$('#files').hidden&&$('#welcome').hidden)toPlayerSelect();hiddenAt=0;
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden){saveGame();if(G&&!G.done&&!$('#game').hidden){showReady();try{render()}catch(e){}}}});
-function showReady(){closePwTray();$('#pw').hidden=true,$('#pwBtn').hidden=true;
+function showReady(){syncWho();closePwTray();$('#pw').hidden=true,$('#pwBtn').hidden=true;
   tickClock();
   if(!G||G.done){$('#ready').hidden=true;return}
   const f=findGot(),n=findTotal();
@@ -3363,7 +3371,7 @@ $$('#sheet [data-k]').forEach(el=>{
   const ev=el.type==='checkbox'||el.tagName==='SELECT'?'change':'input';
   el.addEventListener(ev,()=>{beforeLook(ev==='change');look[el.dataset.k]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;lookChanged();syncDirBtns()});
 });
-const openLook=()=>{tickClock();lastTimer=look.timer;$('#closeLookTxt').textContent=$('#game').hidden?'Save and return to menu':'Save and return to game';startLook=JSON.stringify(look);lastPush=0;syncHist();syncLook();renderUnl();$('#sheet').hidden=false;requestAnimationFrame(()=>drawPreview($('#pv')))};
+const openLook=()=>{tickClock();{const p=prof(),w=$('#lookWho');if(p&&!$('#game').hidden){w.innerHTML=`${avSpan(p)}<span>Playing as</span><b>${esc(p.name)}</b>`;w.hidden=false}else w.hidden=true}lastTimer=look.timer;$('#closeLookTxt').textContent=$('#game').hidden?'Save and return to menu':'Save and return to game';startLook=JSON.stringify(look);lastPush=0;syncHist();syncLook();renderUnl();$('#sheet').hidden=false;requestAnimationFrame(()=>drawPreview($('#pv')))};
 $('#lookBtn').onclick=openLook;$('#lookBtn2').onclick=openLook;
 $('#closeLook').onclick=()=>{$('#sheet').hidden=true;savePrefs();if(prof()&&startLook!==JSON.stringify(look))toast(`Appearance saved for ${prof().name}. It applies to all of their games.`,3000);if(G&&!$('#game').hidden&&!snap)buildSnap()};
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('#closeLook').click()});
