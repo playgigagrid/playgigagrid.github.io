@@ -1367,7 +1367,7 @@ function syncSetup(){
   $('#lenOut').textContent=setup.minLen===setup.maxLen?`exactly ${setup.minLen} letters`:`${setup.minLen} to ${setup.maxLen} letters`+(setup.maxLen>n?` (up to ${n} fit this grid)`:'');
   $('#size').value=n;$('#sizeN').value=n;$('#sizeOut').textContent=`${n} × ${n} = ${(n*n).toLocaleString()} letters`;
   $('#count').max=max;$('#countN').max=max;$('#count').value=setup.count;$('#countN').value=setup.count;
-  $('#countOut').textContent=loading?'loading dictionary…':fz?`${setup.count.toLocaleString()} words × ${setup.copies} copies`:`${setup.count.toLocaleString()} of ${avail.length.toLocaleString()} that fit`;
+  $('#countOut').textContent=loading?'loading dictionary…':fz?`${setup.count.toLocaleString()} words × ${setup.copies} copies`:(avail.length>MAXW?`${setup.count.toLocaleString()} of ${MAXW.toLocaleString()} max · ${avail.length.toLocaleString()} words to pick from`:`${setup.count.toLocaleString()} of ${avail.length.toLocaleString()} words to pick from`);
   $('#modeClassic').setAttribute('aria-pressed',!fz);$('#modeFrenzy').setAttribute('aria-pressed',fz);
   $('#modeNote').textContent=fz?`Every word is hidden ${setup.copies} times, each behind a shield. Word length is set by the grid: ${fl[0]}–${Math.min(n,fl[1])} letters for ${n}×${n}. Tricky filler is always on.`:'';
   $('#lenWarn').hidden=true;$('#copyWarn').hidden=true;
@@ -1386,6 +1386,7 @@ function syncSetup(){
   let note='';
   if(!loading&&!avail.length)note=setup.theme==='Custom'&&setup.src==='subject'&&!parseCustom(setup.custom).length?'Type some words above to play with your own list.':setup.minLen>n?`Words of ${setup.minLen}+ letters cannot fit a ${n}×${n} grid. Make the grid bigger or allow shorter words.`:'No words of that length in this list. Try a different word length.';
   else if(fz)note=setup.count>=max&&!loading?`That's the most that fits: ${max} words × ${setup.copies} copies in a ${n}×${n} grid.`:'';
+  else if(!loading&&setup.count>=MAXW&&avail.length>MAXW)note=`${MAXW.toLocaleString()} different words is the most one puzzle can hold (the word list would get unwieldy past that). The list has ${avail.length.toLocaleString()} to pick from, so every puzzle gets a fresh mix. Want even more to find? Add Extra copies below.`;
   else if(letters>n*n*.7)note='That is a tight squeeze. As many words as fit will be hidden.';
   else if(setup.count===1&&n>=100)note=`One word hidden among ${(n*n).toLocaleString()} letters. Good luck.`;
   $('#fitNote').textContent=note;
