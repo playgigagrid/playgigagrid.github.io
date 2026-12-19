@@ -1741,13 +1741,14 @@ function generate(st){
   /* extra copies (custom Classic): hide words again, spread evenly across the list, until the number is reached or the grid is full */
   if(st.ui==='custom'&&st.extra>0&&words.length){const order=shuffle(words.slice());let placed=0,miss=0;for(let i=0;placed<st.extra&&miss<order.length*3&&performance.now()-t0<9000;i++){if(place(order[i%order.length],true)){placed++;miss=0}else miss++}}
   /* difficulty levels fill the grid to their number; when a subject runs out of words, words are hidden again
-     (behind shields) to make up the rest: spread evenly over the list, at most 5 copies of any word, same placement rules */
+     (behind shields) to make up the rest: spread evenly over the list, same placement rules */
   let total=occTotal(words,N,cells);
   {const L=st.ui==='simple'&&!st.set&&LEVELS[(st.level|0)-1];
    if(L&&st.count===L.count&&total<target&&words.length){
-     const need=target-total,cnt=new Map(),order=shuffle(words.slice());let miss=0,reps=0;
-     for(let i=0;reps<need&&miss<order.length*2&&performance.now()-t0<9000;i++){const w=order[i%order.length],c=cnt.get(w.g)||0;
-       if(c>=4){miss++;continue}if(place(w,true)){cnt.set(w.g,c+1);reps++;miss=0}else miss++}
+     /* each word can be hidden as often as the number needs (spread evenly), at least 5 copies each */
+     const need=target-total,cap=Math.max(4,Math.ceil(target/words.length)-1),cnt=new Map(),order=shuffle(words.slice());let miss=0,reps=0;
+     for(let i=0;reps<need&&miss<order.length*3&&performance.now()-t0<12000;i++){const w=order[i%order.length],c=cnt.get(w.g)||0;
+       if(c>=cap){miss++;continue}if(place(w,true)){cnt.set(w.g,c+1);reps++;miss=0}else miss++}
      total=occTotal(words,N,cells)}}
   /* a word can also show up inside another (SHELF in BOOKSHELF) and that copy counts too. If that pushes the total
      past the number, take out a few plain words that cross nothing, so the number is exact */
