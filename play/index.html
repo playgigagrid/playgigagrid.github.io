@@ -502,7 +502,7 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 #wrap.crt::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:repeating-linear-gradient(to bottom,rgb(0 0 0/.22) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 60%,rgb(0 0 0/.35))}
 .pixfont #time,.pixfont #winH,.pixfont #rdyT{font-family:"Press Start 2P",ui-monospace,monospace;font-weight:400;letter-spacing:0}
 .pixfont #time{font-size:13px}.pixfont #time small{font-size:8px}.pixfont #winH{font-size:20px;line-height:1.4}.pixfont #rdyT{font-size:18px;line-height:1.5}
-#deck{position:relative;flex:none;height:calc(54px + env(safe-area-inset-bottom));z-index:7}#deck[hidden]{display:none}#deck .dkbg{position:absolute;left:0;bottom:0;width:100%;overflow:visible;pointer-events:none}#deck .dkbg path{fill:var(--bg);stroke:var(--line);stroke-width:1}#deck.L .dkbg{transform:scaleX(-1)}#dkb{position:absolute;left:0;right:0;top:0;height:54px;display:flex;align-items:center;justify-content:space-evenly;padding:0 6px}#deck.R #dkb{right:124px}#deck.L #dkb{left:124px}#dkb .ib,#dkb #pwBtn{width:46px!important;height:46px!important;border-radius:50%}#stick{position:absolute;bottom:calc(6px + env(safe-area-inset-bottom));width:92px;height:92px;border-radius:50%;background:rgb(127 127 127/.16);border:2px solid rgb(127 127 127/.35);touch-action:none;user-select:none;-webkit-user-select:none;transition:opacity .2s}#deck.R #stick{right:12px}#deck.L #stick{left:12px}#stick.idle{opacity:.45}#stick.idle .sk{opacity:.6}#game.hasDeck #chips{padding-bottom:58px}#stick .sk{position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;background:light-dark(#fff,#e9e9e9);border:1px solid rgb(127 127 127/.35);box-shadow:0 2px 8px rgb(0 0 0/.45);transition:transform .16s ease-out;pointer-events:none}#stick.on .sk{transition:none}#stick .sa{position:absolute;width:0;height:0;border:6px solid transparent;pointer-events:none;opacity:.7}#stick .sa1{left:50%;top:5px;margin-left:-6px;border-bottom-color:var(--mute);border-top:0}#stick .sa2{left:50%;bottom:5px;margin-left:-6px;border-top-color:var(--mute);border-bottom:0}#stick .sa3{top:50%;left:5px;margin-top:-6px;border-right-color:var(--mute);border-left:0}#stick .sa4{top:50%;right:5px;margin-top:-6px;border-left-color:var(--mute);border-right:0}
+#deck{position:relative;flex:none;height:calc(54px + env(safe-area-inset-bottom));z-index:7}#deck[hidden]{display:none}#deck .dkbg{position:absolute;left:0;bottom:0;width:100%;overflow:visible;pointer-events:none}#deck .dkbg path{fill:var(--bg);stroke:var(--line);stroke-width:1}#deck.L .dkbg{transform:scaleX(-1)}#dkb{position:absolute;left:0;right:0;top:0;height:54px;display:flex;align-items:center;justify-content:space-evenly;padding:0 6px}#deck.R #dkb{right:124px}#deck.L #dkb{left:124px}#dkb .ib,#dkb #pwBtn{width:46px!important;height:46px!important;border-radius:50%}#stick{position:absolute;bottom:calc(6px + env(safe-area-inset-bottom));width:92px;height:92px;border-radius:50%;background:rgb(127 127 127/.16);border:2px solid rgb(127 127 127/.35);touch-action:none;user-select:none;-webkit-user-select:none;transition:opacity .2s}#deck.R #stick{right:12px}#deck.L #stick{left:12px}#stick.idle{opacity:.45}#stick.idle .sk{opacity:.6}#game.dkR[data-panel=popup] .tip{padding-right:128px}#game.dkL[data-panel=popup] .tip{padding-left:128px}.dtools.dkpadR{padding-right:122px}.dtools.dkpadL{padding-left:122px}.chipSp{flex:0 0 118px;height:46px;pointer-events:none;visibility:hidden}#game.dkR .chipSp{margin-left:auto}#game.dkL .chipSp{flex-basis:100%}#stick .sk{position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;background:light-dark(#fff,#e9e9e9);border:1px solid rgb(127 127 127/.35);box-shadow:0 2px 8px rgb(0 0 0/.45);transition:transform .16s ease-out;pointer-events:none}#stick.on .sk{transition:none}#stick .sa{position:absolute;width:0;height:0;border:6px solid transparent;pointer-events:none;opacity:.7}#stick .sa1{left:50%;top:5px;margin-left:-6px;border-bottom-color:var(--mute);border-top:0}#stick .sa2{left:50%;bottom:5px;margin-left:-6px;border-top-color:var(--mute);border-bottom:0}#stick .sa3{top:50%;left:5px;margin-top:-6px;border-right-color:var(--mute);border-left:0}#stick .sa4{top:50%;right:5px;margin-top:-6px;border-left-color:var(--mute);border-right:0}
 #mini{position:absolute;right:10px;top:10px;border-radius:10px;border:2px solid var(--ink);box-shadow:0 6px 18px rgb(0 0 0/.35);opacity:0;pointer-events:none;transition:opacity .35s;touch-action:none;background:var(--bg)}
 #mini.on{opacity:.94;pointer-events:auto}
 @media (max-width:420px){#bar{gap:0;padding-left:2px;padding-right:2px}#bar .ib{width:40px}.stat{padding:2px 6px 2px 4px;gap:4px}.stat .pz{width:16px;height:16px}}
@@ -1838,12 +1838,24 @@ function deckShape(){const dk=$('#deck'),Wd=dk.clientWidth;if(!Wd)return;const H
   /* along the top: flat, a smooth shoulder up onto the round pocket, over the top of it, and down the right edge */
   const top=Math.max(0,cy-R),d=`M0,${rise} H${S[0].toFixed(1)} Q${C[0].toFixed(1)},${C[1]} ${P[0].toFixed(1)},${P[1].toFixed(1)} A${R},${R} 0 0 1 ${Math.min(Wd,cx+R).toFixed(1)},${(cy+(cx+R>Wd?0:0)).toFixed(1)} L${Wd},${cy.toFixed(1)} L${Wd},${Ht+200} L0,${Ht+200} Z`;
   const svg=dk.querySelector('.dkbg');svg.setAttribute('viewBox',`0 0 ${Wd} ${Ht+200}`);svg.style.height=(Ht+200)+'px';svg.style.bottom=-200+'px';svg.querySelector('path').setAttribute('d',d)}
+/* the list never hides anything behind the control panel's hump: at the end of the list a gap the hump's size sits in its corner
+   (the last words wrap beside it), and the pop-up's tip text wraps beside it too */
+function deckOverList(){if(!G||look.stick==='off')return false;const m=panelMode();return m==='bottom'||m==='popup'||m===(look.stick==='left'?'left':'right')}
+function syncChipSp(){const c=$('#chips'),dt=$('#dbody .dtools');if(!c)return;let sp=c.querySelector('.chipSp');
+  const over=deckOverList()&&panelMode()!=='popup',short=$('#drawer').classList.contains('short'),side=look.stick==='left'?'L':'R';
+  /* the search row moves under the list, beside the hump, so the list itself never reaches it; short lists (no search row) get a gap instead */
+  if(dt){if(over&&!short){if(dt.previousElementSibling!==c)c.after(dt);dt.classList.toggle('dkpadR',side==='R');dt.classList.toggle('dkpadL',side==='L')}
+    else{if(dt.nextElementSibling!==c)c.before(dt);dt.classList.remove('dkpadR','dkpadL')}}
+  const need=over&&short;
+  if(need){if(!sp){sp=document.createElement('i');sp.className='chipSp';sp.setAttribute('aria-hidden','true')}if(c.lastElementChild!==sp)c.appendChild(sp)}else if(sp)sp.remove()}
+/* when the hump sits over the puzzle area (list on the other side), keep the whole-puzzle view clear of it */
+function deckReserve(){if(!G||look.stick==='off')return 0;const m=panelMode();return (m==='left'&&look.stick!=='left')||(m==='right'&&look.stick==='left')?52:0}
 function updStick(){const want=!!G&&look.stick!=='off',dk=$('#deck');
-  if(dk.hidden===want){dk.hidden=!want;$('#game').classList.toggle('hasDeck',want);
+  if(dk.hidden===want){dk.hidden=!want;$('#game').classList.toggle('hasDeck',want);if(!want){dk.classList.remove('L','R');$('#game').classList.remove('dkL','dkR')}setTimeout(()=>{if(typeof applyLayout==='function')applyLayout();syncChipSp()},0);
     for(const id of DECK_BTNS){const b=$('#'+id);if(want){if(b.parentNode!==$('#dkb'))$('#dkb').appendChild(b)}else if(b.parentNode!==deckHome[id].p)deckHome[id].p.insertBefore(b,deckHome[id].n)}
     deckKey='';if(typeof resize==='function')requestAnimationFrame(()=>{resize();if(G&&!$('#game').hidden){fit();req()}})}
   if(!want)return;
-  const side=look.stick==='left'?'L':'R';if(!dk.classList.contains(side)){dk.classList.remove('L','R');dk.classList.add(side)}
+  const side=look.stick==='left'?'L':'R';if(!dk.classList.contains(side)){dk.classList.remove('L','R');dk.classList.add(side);const g=$('#game');g.classList.remove('dkL','dkR');g.classList.add('dk'+side);syncChipSp()}
   deckShape();
   const idle=!stkOn&&(panMode||!canPan());if(stk.classList.contains('idle')!==idle)stk.classList.toggle('idle',idle)}
 function stickStep(t){if(!stkOn)return;const dt=Math.min(.05,(t-(stkLast||t))/1000);stkLast=t;
@@ -2342,7 +2354,7 @@ function applyLayout(){
   const m=panelMode(),g=$('#game'),f=FS[look.panelFs]||FS.m;
   g.dataset.panel=m;g.style.setProperty('--cols',look.panelCols);g.style.setProperty('--ph',look.panelH+'%');
   g.style.setProperty('--fs',f[0]+'px');g.style.setProperty('--cw',f[1]+'px');
-  BOT=m==='popup'?56:0;
+  BOT=(m==='popup'?56:0)+(typeof deckReserve==='function'?deckReserve():0);if(typeof syncChipSp==='function')syncChipSp();
   if(m!=='popup')setDrawer(false);
   sizePanel();
 }
@@ -2378,7 +2390,7 @@ function renderChips(){
   $('#drawer').classList.toggle('short',G.words.length<20);if(G.words.length<20){$('#q').value='';$('#hideF').checked=false}
   $('#chips').innerHTML=idx.map(i=>{const w=G.words[i],left=w.all?w.all.length-w.hit.length:0;return `<button class="chip${w.f?' f':''}${w.rv?' rv':''}${w.h?' h':''}${w.all&&w.hit.length&&!w.f?' part':''}" data-i="${i}">${esc(w.d)}${w.all&&w.all.length>1&&!w.f?`<span class="sh" title="${left} ${left===1?'copy':'copies'} left to find"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.2-8 11-4.6-1.8-8-6-8-11V5z"/><path class="ck" d="M12.5 4.5l-2.2 5 3.2 2.3-2.4 5.2"/></svg><b>${left}</b></span>`:''}</button>`}).join('');
   $('#tip').textContent=G.setup.hints?(G.setup.allCopies?'Tap a word to flash its first letter. Words with a shield show a random copy you have not found yet. Tap a found word to jump to it.':'Tap a word for a hint. Tap a found word to jump to it.'):(G.nx>=NUDGE_MIN?`Hints are off, but you can tap a word twice for a nudge (+${NUDGE_S} s). Tap a found word to jump to it.`:'Hints are off for this puzzle. Tap a found word to jump to it.');
-  filterChips();sizePanel();
+  filterChips();syncChipSp();sizePanel();
 }
 function filterChips(){
   const q=$('#q').value.trim().toUpperCase().replace(/[^A-Z]/g,''),hf=$('#hideF').checked;
