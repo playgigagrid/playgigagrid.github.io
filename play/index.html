@@ -2031,7 +2031,7 @@ function commit(s){if(G&&G.done)return false; /* nothing more to find in a finis
     /* shielded words: a crack for each copy, the shatter alone when the shield breaks; the found chime is for plain words */
     if(brk)sndShatter();else if(w.all.length>1)sndCrack();else sndFound();
     celebrateGrid(i,ci,brk);
-    if(left>0){shieldFx(i);saveGame();req();toast(nest?`${nest} ${left} more to find`:`${left} more to find`);return}
+    if(left>0){shieldFx(i);updateMeta();topTime();saveGame();req();toast(nest?`${nest} ${left} more to find`:`${left} more to find`);return}
     w.f=1;STATS.words++;if(brk)STATS.shields++;logFind();{const ch=$(`#chips [data-i="${i}"]`);if(ch){ch.classList.remove('part');if(!brk){const sh=ch.querySelector('.sh');if(sh)sh.remove()}}}chipFx(i,{shatter:brk});updateMeta();saveGame();req();
     if(foundN()===G.words.length)win();else if(w.all.length>1)toast(nest?`${nest} All ${w.all.length} copies found!`:`All ${w.all.length} copies found!`);else if(nest)toast(nest);
     return;
