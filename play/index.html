@@ -2321,7 +2321,9 @@ function applyLayout(){
 addEventListener('resize',()=>{if(look.panelPos==='auto'&&!$('#game').hidden)applyLayout()});
 new ResizeObserver(()=>{const w=$('#chips').clientWidth,f=FS[look.panelFs]||FS.m;if(w)$('#game').style.setProperty('--bcols',Math.max(1,Math.floor((w+4)/(f[1]+4))))}).observe($('#chips'));
 const POS_NAMES={right:'right side',left:'left side',bottom:'bottom',popup:'pop-up'};
-$('#listBtn').onclick=()=>{const order=['right','left','bottom','popup'],cur=panelMode();look.panelPos=order[(order.indexOf(cur)+1)%order.length];lookChanged();toast(`Word list: ${POS_NAMES[look.panelPos]}`)};
+$('#listBtn').onclick=()=>{const order=['right','left','bottom','popup'],cur=panelMode(),wasFit=G&&W&&view.s<=fitScale()*1.03;look.panelPos=order[(order.indexOf(cur)+1)%order.length];lookChanged();toast(`Word list: ${POS_NAMES[look.panelPos]}`);
+  /* the play area changes shape: once the new layout has settled, re-fit (or re-centre) the puzzle so it never sits off to one side */
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!G||$('#game').hidden)return;resize();if(wasFit)fit();else clampView();req()}))};
 
 /* ---------- game UI ---------- */
 const fmtMs=t=>{t=Math.max(0,+t||0);const ms=Math.floor(t*1000)%1000;return fmt(t)+'.'+String(ms).padStart(3,'0')};
@@ -2386,7 +2388,7 @@ function sizePanel(keep){
 addEventListener('resize',()=>{if(G&&!$('#game').hidden)sizePanel()});
 function setDrawer(open){$('#drawer').classList.toggle('open',open);$('#dh').setAttribute('aria-expanded',open);
   if(!G||$('#game').hidden)return;
-  requestAnimationFrame(()=>{if(!W||!G||$('#game').hidden){dInset=0;return} /* a game that is just opening gets fitted by enterGame; don't slide it from the last game's spot */
+  requestAnimationFrame(()=>{if(!W||!G||$('#game').hidden||panelMode()!=='popup'){dInset=0;return} /* side and bottom lists have no pop-up to make room for (the list button re-fits the puzzle itself). A game that is just opening gets fitted by enterGame; don't slide it from the last game's spot */
     const wr=$('#wrap').getBoundingClientRect(),dr=$('#drawer').getBoundingClientRect();
     dInset=open&&panelMode()==='popup'?Math.max(0,Math.min(wr.height*.85,wr.bottom-dr.top)):0;
     const from=view.oy;clampView();const to=view.oy;if(Math.abs(to-from)<1){req();return}
