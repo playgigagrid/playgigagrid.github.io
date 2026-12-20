@@ -1744,7 +1744,7 @@ function generate(st){
      (behind shields) to make up the rest: spread evenly over the list, same placement rules */
   let total=occTotal(words,N,cells);
   {const L=st.ui==='simple'&&!st.set&&LEVELS[(st.level|0)-1];
-   if((st.ui==='custom'||L&&st.count===L.count)&&total<target&&words.length){
+   if((st.ui==='custom'||st.fill||L&&st.count===L.count)&&total<target&&words.length){
      /* no limit per word: copies go round the list in turn (so they spread evenly), and a word that no longer fits
         anywhere is simply skipped while the others (usually the shorter ones) keep filling, until the number is reached */
      const need=target-total,cnt=new Map(),order=shuffle(words.slice());let miss=0,reps=0;
@@ -2506,7 +2506,7 @@ $('#toast').addEventListener('click',()=>{$('#toast').hidden=true;clearTimeout(t
 let clockLast=0;
 const clockOn=()=>!document.hidden&&G&&!G.done&&!$('#game').hidden&&$('#sheet').hidden&&$('#help').hidden&&$('#ready').hidden&&!(gm&&gm.hold);
 /* Adds the exact time since the last reading. Called often, and once more at the moment a puzzle is finished. */
-function tickClock(){const n=performance.now();if(clockOn()&&clockLast){const dt=(n-clockLast)/1000;heatTick(dt);if(G.freezeLeft>0){G.freezeLeft=Math.max(0,G.freezeLeft-dt);if(!G.freezeLeft)toast('The timer is running again')}else G.elapsed+=dt;STATS.playSec+=dt;if(G.bonusPend)applyBonus();topTime()}clockLast=n}
+function tickClock(){const n=performance.now();if(clockOn()&&clockLast){const dt=(n-clockLast)/1000;heatTick(dt);if(G.freezeLeft>0){G.frozenT=(G.frozenT||0)+Math.min(dt,G.freezeLeft);G.freezeLeft=Math.max(0,G.freezeLeft-dt);if(!G.freezeLeft)toast('The timer is running again')}else G.elapsed+=dt;STATS.playSec+=dt;if(G.bonusPend)applyBonus();topTime()}clockLast=n}
 function heatTick(dt){
   if(!G||Math.max(G.nx,G.ny)<50||!(dt>0&&dt<1)||view.s<=fitScale()*1.05)return;
   if(!G.heat||!Array.isArray(G.heat.d)){const b=Math.max(1,Math.ceil(Math.max(G.nx,G.ny)/40)),w=Math.ceil(G.nx/b),h=Math.ceil(G.ny/b);G.heat={b,w,h,d:new Array(w*h).fill(0)}}
@@ -2717,7 +2717,7 @@ function win(){$('#pw').hidden=true,$('#pwBtn').hidden=true;closePwTray();
   $('#winAch').innerHTML=achThisGame.length?`<b>🏅 Unlocked</b><span>${achThisGame.map(a=>esc(a.n)).join(' · ')}</span>`:'';$('#winAch').hidden=!achThisGame.length;
   if(rb)$('#winBest').innerHTML=(rb.isNew?(rb.prev?`<b>🏆 New best time!</b><span>${(rb.prev.t-rb.t).toFixed(3)} s faster than your old best of ${fmtMs(rb.prev.t)}</span>`:`<b>🏆 Your first finish here</b><span>${fmtMs(rb.t)} is your time to beat</span>`):`<b>Your best: ${fmtMs(rb.prev.t)}</b><span>${(rb.t-rb.prev.t).toFixed(3)} s off your best</span>`)+`<small>${esc(bestLabel(rb.k))}</small>`;
   $('#winBest').classList.toggle('nb2',!!(rb&&rb.isNew));
-  $('#winTxt').textContent=`${findTotal().toLocaleString()} found in a ${G.N}×${G.N} grid${timed()?' · '+fmtMs(G.elapsed):' · relaxed, no timer'}${G.hints?` · ${G.hints} hint${G.hints>1?'s':''}`:''}${G.nudges?` · ${G.nudges} nudge${G.nudges>1?'s':''}${timed()?` (+${G.nudges*NUDGE_S} s)`:''}`:''}${timed()&&(G.setup&&G.setup.penalty)>0?` · ${G.pen?`${G.pen} wrong (+${G.pen*G.setup.penalty} s)`:'no wrong guesses'}`:''}${(G.setup&&G.setup.bonus)>0&&timed()?` · ${(G.bonusW||[]).length} bonus word${(G.bonusW||[]).length===1?'':'s'}${G.bonusT?` (−${G.bonusT.toFixed(1)} s)`:''}`:''}`;
+  $('#winTxt').textContent=`${findTotal().toLocaleString()} found in a ${G.N}×${G.N} grid${timed()?' · '+fmtMs(G.elapsed)+(G.frozenT>=1?` (❄️ ${fmtLong(G.frozenT)} frozen)`:''):' · relaxed, no timer'}${G.hints?` · ${G.hints} hint${G.hints>1?'s':''}`:''}${G.nudges?` · ${G.nudges} nudge${G.nudges>1?'s':''}${timed()?` (+${G.nudges*NUDGE_S} s)`:''}`:''}${timed()&&(G.setup&&G.setup.penalty)>0?` · ${G.pen?`${G.pen} wrong (+${G.pen*G.setup.penalty} s)`:'no wrong guesses'}`:''}${(G.setup&&G.setup.bonus)>0&&timed()?` · ${(G.bonusW||[]).length} bonus word${(G.bonusW||[]).length===1?'':'s'}${G.bonusT?` (−${G.bonusT.toFixed(1)} s)`:''}`:''}`;
   if(G.pwUsed)$('#winTxt').insertAdjacentHTML('beforeend',` · ${G.pwUsed} power-up${G.pwUsed>1?'s':''} used`);
   if(perf)$('#winTxt').insertAdjacentHTML('beforeend','<span class="wperf">✨ Perfect game: not a single wrong guess</span>');
   if(G.extraW&&G.extraW.length){const x=G.extraW.map(e=>e.g),n=x.length;$('#winTxt').insertAdjacentHTML('beforeend',`<span class="wxtra">You also spotted ${n} extra word${n>1?'s':''}<small>${esc(x.slice(0,30).join(', '))}${n>30?` and ${n-30} more`:''}</small></span>`)}
@@ -2812,11 +2812,15 @@ let setCtx=null,setPick='milk';
 /* game k (0-based): grid 5+k, words grow with it, longer words, diagonals from game 3, backwards from game 6, a shield every second game */
 function setGameSt(k,id){
   const easy=id==='milk'; /* Coffee Break eases in: across and down first, diagonals from tier 2, never backwards */
-  const t=tierOf(k),N=setN(k),count=Math.floor(Math.min(80,1.5+N*.6)),maxLen=Math.min(N,4+t,12),minLen=3;
-  const ok=th=>(THEMES[th]||[]).filter(w=>w.g.length>=minLen&&w.g.length<=maxLen).length>=count+3;
-  const all=SUBJECTS.filter(th=>th!=='Custom'&&THEMES[th]),pool=all.filter(ok),list=pool.length?pool:all;
+  /* words grow with the number of letters (rows × columns), not just the width: about one word per 9 letters on small
+     grids, easing to one per 18 by 50×50 (the same density as the difficulty levels): 26×26 has 51, 50×50 has 139 */
+  const t=tierOf(k),N=setN(k),count=Math.max(3,Math.min(MAXW,Math.round(N*N/(8+N*.2)))),maxLen=Math.min(N,4+t,12),minLen=3;
+  const fit=th=>(THEMES[th]||[]).filter(w=>w.g.length>=minLen&&w.g.length<=maxLen).length;
+  const all=SUBJECTS.filter(th=>th!=='Custom'&&THEMES[th]),pool=all.filter(th=>fit(th)>=count+3);
+  /* big grids: if no subject has enough words, pick from the roomiest ones; the rest are shielded copies */
+  const list=pool.length?pool:all.slice().sort((a,b)=>fit(b)-fit(a)).slice(0,6);
   const sh=Math.min(t,Math.floor(count/3));
-  return {...setup,mode:'classic',src:'subject',theme:list[rand(list.length)],ui:'simple',size:N,count,minLen,maxLen,diag:!easy||t>=1,back:!easy,tricky:t>=5,hints:true,hintMode:'letter',allCopies:true,shieldWords:sh,penalty:0,bonus:0,extra:0};
+  return {...setup,mode:'classic',src:'subject',theme:list[rand(list.length)],ui:'simple',size:N,count,minLen,maxLen,diag:!easy||t>=1,back:!easy,tricky:t>=5,hints:true,hintMode:'letter',allCopies:true,shieldWords:sh,penalty:0,bonus:0,extra:0,fill:true};
 }
 function startSetGame(){const r=curSet();if(!r)return;newGame(setGameSt(r.k,r.id),{set:{run:r.run,id:r.id,k:r.k}})}
 function continueSet(){const r=curSet();if(!r){showPage('pgSets');return}
@@ -3598,8 +3602,8 @@ function markPlayedToday(){
   STATS.streak=STATS.lastDay===dayKey(y)?STATS.streak+1:1;STATS.lastDay=k;STATS.bestStreak=Math.max(STATS.bestStreak,STATS.streak);saveStats();checkAch();
 }
 /* best times are kept per kind of puzzle: mode, grid size and number of words (and copies in Shield Frenzy) */
-const bestKey=g=>{const st=g.setup||{},p=((st.penalty|0)>0?`|p${st.penalty|0}`:'')+((st.bonus|0)>0?`|b${st.bonus|0}`:'');return (st.mode==='frenzy'?`frenzy|${g.N}|${g.words.length}x${st.copies||3}`:`classic|${g.N}|${g.words.length}`)+p};
-function bestLabel(k){const [m,n,c,...rest]=k.split('|'),[w,cp]=c.split('x'),pp=rest.find(x=>x[0]==='p'),bb=rest.find(x=>x[0]==='b');return `${m==='frenzy'?'Shield Frenzy':'Classic'} · ${n}×${n} · ${w} word${w==='1'?'':'s'}${cp?` × ${cp} copies`:''}${pp?` · +${pp.slice(1)} s penalty`:''}${bb?` · bonus ${bb.slice(1)}+`:''}`}
+const bestKey=g=>{const st=g.setup||{},p=((st.penalty|0)>0?`|p${st.penalty|0}`:'')+((st.bonus|0)>0?`|b${st.bonus|0}`:'');return (st.mode==='frenzy'?`frenzy|${g.N}|${g.words.length}x${st.copies||3}`:`classic|${g.N}|${findTotal(g)}`)+p};
+function bestLabel(k){const [m,n,c,...rest]=k.split('|'),[w,cp]=c.split('x'),pp=rest.find(x=>x[0]==='p'),bb=rest.find(x=>x[0]==='b');return `${m==='frenzy'?'Shield Frenzy':'Classic'} · ${n}×${n} · ${cp?`${w} word${w==='1'?'':'s'} × ${cp} copies`:`${w} to find`}${pp?` · +${pp.slice(1)} s penalty`:''}${bb?` · bonus ${bb.slice(1)}+`:''}`}
 const fmtLong=sec=>{sec=Math.floor(sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return h?`${h} h ${m} min`:m?`${m} min`:`${sec} s`};
 function recordWin(){
   const st=G.setup||{};
