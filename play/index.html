@@ -1699,7 +1699,7 @@ function generate(st){
   const dirs=[[1,0],[0,1]];
   if(st.diag)dirs.push([1,1],[1,-1]);
   if(st.back){dirs.push([-1,0],[0,-1]);if(st.diag)dirs.push([-1,-1],[-1,1])}
-  const cells=new Uint8Array(N*N),words=[],tries=N<=12?500:250;
+  const cells=new Uint8Array(N*N),words=[],tries=N<=12?500:250,axisAt=new Int8Array(N*N).fill(-1),AXIS=(dx,dy)=>dx===0?0:dy===0?1:dx===dy?2:3;
   /* directions are dealt out evenly (like cards from a shuffled deck), so every allowed direction really shows up,
      even in small puzzles; each word tries its dealt direction first, then any direction */
   let deck=[];const deal=()=>{if(!deck.length)deck=shuffle(dirs.slice());return deck.pop()};
@@ -1714,20 +1714,28 @@ function generate(st){
   const place=(w,copy)=>{
     const L=w.g.length,prev=spots.get(w.g)||[];let pref=deal();
     if(prev.length)for(let n=0;n<dirs.length&&prev.some(p=>p[2]===pref[0]&&p[3]===pref[1]||p[2]===-pref[0]&&p[3]===-pref[1]);n++)pref=deal();
-    for(let t=0;t<tries;t++){
+    /* look at several spots that fit and take the best: words that cross others (sharing a letter) score up, words that
+       would run right alongside a parallel word score down, as in a well-made word search */
+    let best=null,found=0;
+    for(let t=0;t<tries&&found<14;t++){
       const [dx,dy]=t<tries*.6?pref:dirs[rand(dirs.length)];
       const xa=dx<0?L-1:0,xb=dx>0?N-L:N-1,ya=dy<0?L-1:0,yb=dy>0?N-L:N-1;
       if(xb<xa||yb<ya)continue;
       const x=xa+rand(xb-xa+1),y=ya+rand(yb-ya+1);
-      let ok=true,fresh=false;
-      for(let i=0;i<L;i++){const c=cells[(y+dy*i)*N+x+dx*i];if(!c)fresh=true;else if(c!==w.g.charCodeAt(i)){ok=false;break}}
+      let ok=true,fresh=false,cross=0;
+      for(let i=0;i<L;i++){const c=cells[(y+dy*i)*N+x+dx*i];if(!c)fresh=true;else if(c!==w.g.charCodeAt(i)){ok=false;break}else cross++}
       if(!ok||!fresh)continue;
       if(prev.length&&!apart(w.g,x,y,dx,dy,prev,t<tries*.7))continue;
-      for(let i=0;i<L;i++)cells[(y+dy*i)*N+x+dx*i]=w.g.charCodeAt(i);
-      prev.push([x,y,dx,dy]);spots.set(w.g,prev);
-      if(!copy)words.push({g:w.g,d:w.d,x,y,dx,dy,f:0,h:0});return true;
+      const ax=AXIS(dx,dy);let par=0;
+      for(let i=0;i<L;i++){const cx=x+dx*i,cy=y+dy*i;for(const [ox,oy] of [[-dy,dx],[dy,-dx]]){const nx=cx+ox,ny=cy+oy;if(nx>=0&&ny>=0&&nx<N&&ny<N&&axisAt[ny*N+nx]===ax)par++}}
+      const sc=cross*3-par*2+Math.random();found++;
+      if(!best||sc>best.sc)best={x,y,dx,dy,sc};
     }
-    return false;
+    if(!best)return false;
+    {const {x,y,dx,dy}=best,ax=AXIS(dx,dy);
+      for(let i=0;i<L;i++){const c=(y+dy*i)*N+x+dx*i;cells[c]=w.g.charCodeAt(i);axisAt[c]=ax}
+      prev.push([x,y,dx,dy]);spots.set(w.g,prev);
+      if(!copy)words.push({g:w.g,d:w.d,x,y,dx,dy,f:0,h:0});return true}
   };
   /* the number to find counts every copy: showcase shields come out of the total, not on top of it */
   const target=st.ui==='custom'?st.count+(st.extra|0):st.count,showN=st.shieldWords>0?st.shieldWords+1:0;
