@@ -2827,11 +2827,11 @@ function continueSet(){const r=curSet();if(!r){showPage('pgSets');return}
   if(r.gid&&SAVES.some(x=>x.id===r.gid&&!x.done)){openSave(r.gid);return}startSetGame()}
 function beginSet(id){putSet({v:2,id,run:uid(),k:0,gid:null,hints:0,secs:0,words:0,started:Date.now()});startSetGame()}
 function updSetBtn(){const r=curSet(),d=r&&setDef(r.id);if(!$('#navSetT'))return;
-  $('#navSetT').textContent=d?`Continue ${d.name}`:'Puzzle sets';$('#navSetS').textContent=d?`${setPos(d,r.k)} · ${setSz(r.k)}`:'Climb from 5×5 up, one game at a time'}
+  $('#navSetT').textContent='Puzzle sets';$('#navSetS').textContent=d?`In ${d.name}: ${setPos(d,r.k).toLowerCase()} · ${setSz(r.k)}`:'Climb from 5×5 up, one game at a time'}
 const setBarHTML=(len,k,cur)=>`<div class="setBar" aria-hidden="true">${Array.from({length:len},(_,i)=>`<i class="${i<k?'d':i===k&&cur?'c':''}"${i&&i%TIER===0?' style="margin-left:5px"':''}></i>`).join('')}</div>`;
 function renderSets(){
   const r=curSet(),d=r&&setDef(r.id),box=$('#setNow');box.hidden=!d;
-  if(d)box.innerHTML=`<h3>${esc(d.name)}</h3><p>${setPos(d,r.k)} · next up ${setSz(r.k)}</p>${setBarHTML(d.len,r.k,true)}<div class="row2"><button class="primary" type="button" id="setCont">Continue</button><button class="ghost" type="button" id="setQuit">Leave this set</button></div>`;
+  if(d)box.innerHTML=`<h3>${esc(d.name)}</h3><p>${setPos(d,r.k)} · next up ${setSz(r.k)}</p>${setBarHTML(d.len,r.k,true)}<div class="row2"><button class="primary" type="button" id="setCont">Continue</button><button class="ghost" type="button" id="setQuit">Leave this set</button></div><p class="note" style="margin:8px 0 0">Or pick another set below to start it instead.</p>`;
   if(!SETS.some(x=>x.id===setPick)||!setOpen(setPick))setPick='milk';
   const done=STATS.setDone||{};
   /* a set that opened since you last looked plays its unlock once: the lock wiggles, springs open and fades, and the card glows */
@@ -2841,7 +2841,8 @@ function renderSets(){
   $('#setList').innerHTML=SETS.map((x,i)=>{const lock=!setOpen(x.id),nu=anim&&fresh.includes(x.id);return `<button class="setOpt${nu?' justUnl':''}" type="button" role="radio" aria-checked="${x.id===setPick}" data-id="${x.id}"${lock?' disabled':''}>${nu?'<span class="unov"><svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><path class="shk" d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3"/><rect x="5" y="11" width="14" height="10" rx="2.5"/></svg></span>':''}<span class="sl">${x.len/TIER}</span><span class="sn"><b>${esc(x.name)}</b><small>${lock?`🔒 Finish ${esc(SETS[i-1].name)} to unlock · ${x.len/TIER} tiers, 5×5 to ${setSz(x.len-1)}`:`${esc(x.blurb)} · ${x.len/TIER} tiers, 5×5 to ${setSz(x.len-1)}`}${done[x.id]?` · <span class="ok">✓ ${done[x.id]>1?done[x.id]+'×':'done'}</span>`:''}</small></span></button>`}).join('');
   $('#setGo').textContent=d?'Start a new set':'Start';
 }
-$('#navSet').onclick=()=>{if(curSet())continueSet();else showPage('pgSets')};
+/* always opens the sets page: Continue is the first button there, next to Leave this set and the other sets */
+$('#navSet').onclick=()=>showPage('pgSets');
 $('#setList').addEventListener('click',e=>{const b=e.target.closest('.setOpt');if(!b||b.disabled)return;setPick=b.dataset.id;renderSets()});
 $('#setNow').addEventListener('click',async e=>{
   if(e.target.closest('#setCont'))continueSet();
