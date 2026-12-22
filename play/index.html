@@ -283,7 +283,7 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 <section class="page" id="pgSets" data-ac="sets" hidden>
 <header class="pgh"><button class="pgback" type="button" data-back>‹ <span>Home</span></button><h2 tabindex="-1">Puzzle sets</h2></header>
 <section class="card" id="setNow" hidden></section>
-<section class="card"><p class="note">Every set starts small, at 5×5 with short words. You play 3 games at each tier, then the grid grows: by one row and column, then two, then three, and so on, with more words and another shield each tier. Words go in every direction, except in Coffee Break, which eases you in. Finish them all to complete the set. Give up and the climb starts over.</p><div id="setList" role="radiogroup" aria-label="Choose a set"></div></section>
+<section class="card"><p class="note">A climb from a quick coffee break to the summit. Coffee Break starts small, at 5×5 with short words, and each set after it starts bigger, around where the one before got hard. You play 3 games at each tier, then the grid grows, with more words and another shield each tier. Words go in every direction, except in Coffee Break, which eases you in. Finish them all to complete the set. Give up and the climb starts over.</p><div id="setList" role="radiogroup" aria-label="Choose a set"></div></section>
 <button id="setGo" class="primary bigGo" type="button">Start</button>
 </section>
 <section class="page" id="pgPresets" data-ac="new" hidden>
@@ -2663,9 +2663,9 @@ function setCard(sr){
   sr=sr||lastSR;lastSR=null;if(!sr&&G&&G.daily){$('#winPreset').hidden=true;if(!G.gaveUp)$('#winH').textContent=look.fxStyle==='pixel'?'DAILY CLEAR!':'Daily puzzle solved!';$('#again').firstChild.textContent='Share result';$('#againSub').textContent='A new puzzle tomorrow';return}
   if(!sr){$('#again').firstChild.textContent='Play again';return}
   const d=sr.d,a=$('#again');$('#winPreset').hidden=true;
-  if(sr.next){const tEnd=sr.k%TIER===0;$('#winH').textContent=look.fxStyle==='pixel'?(tEnd?`TIER ${tierOf(sr.k-1)+1} CLEAR!`:`STAGE ${sr.k} CLEAR!`):(tEnd?`Tier ${tierOf(sr.k-1)+1} complete!`:`Game ${(sr.k-1)%TIER+1} of ${TIER} done!`);a.firstChild.textContent=tEnd?'Next tier':'Next game';$('#againSub').textContent=`${setPos(d,sr.k)} · ${setSz(sr.k)}`;$('#winTxt').insertAdjacentHTML('beforeend',setBarHTML(d.len,sr.k,false))}
+  if(sr.next){const tEnd=sr.k%TIER===0;$('#winH').textContent=look.fxStyle==='pixel'?(tEnd?`TIER ${tierOf(sr.k-1)+1} CLEAR!`:`STAGE ${sr.k} CLEAR!`):(tEnd?`Tier ${tierOf(sr.k-1)+1} complete!`:`Game ${(sr.k-1)%TIER+1} of ${TIER} done!`);a.firstChild.textContent=tEnd?'Next tier':'Next game';$('#againSub').textContent=`${setPos(d,sr.k)} · ${setSz(sr.k,d.id)}`;$('#winTxt').insertAdjacentHTML('beforeend',setBarHTML(d.len,sr.k,false))}
   else if(sr.complete){const R=sr.run;$('#winH').textContent=look.fxStyle==='pixel'?'SET COMPLETE!':'Set complete!';
-    $('#winTxt').innerHTML=`You climbed the whole ${esc(d.name)}: ${d.len} games in ${d.len/TIER} tiers, 5×5 to ${setSz(d.len-1)}, ${R.words.toLocaleString()} words found${look.timer==='show'?' in '+fmt(R.secs):''}${R.hints?'':', without a single hint'}.`+(sr.rw&&sr.rw.length?`<span class="wperf">🎁 Reward: ${esc(pwList(sr.rw))}</span>`:'')+((nx=>nx&&(STATS.setDone||{})[d.id]===1?`<span class="unlk"><svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><path class="shk" d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3"/><rect x="5" y="11" width="14" height="10" rx="2.5"/></svg> ${esc(nx.name)} is now unlocked</span>`:'')(SETS[SETS.findIndex(x=>x.id===d.id)+1]))+setBarHTML(d.len,d.len,false);
+    $('#winTxt').innerHTML=`You climbed the whole ${esc(d.name)}: ${d.len} games in ${d.len/TIER} tiers, ${setSz(0,d.id)} to ${setSz(d.len-1,d.id)}, ${R.words.toLocaleString()} words found${look.timer==='show'?' in '+fmt(R.secs):''}${R.hints?'':', without a single hint'}.`+(sr.rw&&sr.rw.length?`<span class="wperf">🎁 Reward: ${esc(pwList(sr.rw))}</span>`:'')+((nx=>nx&&(STATS.setDone||{})[d.id]===1?`<span class="unlk"><svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><path class="shk" d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3"/><rect x="5" y="11" width="14" height="10" rx="2.5"/></svg> ${esc(nx.name)} is now unlocked</span>`:'')(SETS[SETS.findIndex(x=>x.id===d.id)+1]))+setBarHTML(d.len,d.len,false);
     {const u=$('#winTxt .unlk');if(u){if(fxLevel()==='off')u.className='wperf';else setTimeout(sndUnlock,1500)}}
     a.firstChild.textContent='Choose another set';$('#againSub').textContent=`${(STATS.setsDone||0).toLocaleString()} set${STATS.setsDone===1?'':'s'} completed`}
   else if(sr.ended){a.firstChild.textContent=`Try ${d.name} again`;$('#againSub').textContent='Start over at 5×5'}
@@ -2806,13 +2806,18 @@ const SETS=[
   {id:'milk',len:9,name:'Coffee Break',blurb:'Just long enough for a cup'},
   {id:'coffee',len:12,name:'Milk Run',blurb:'A steady little errand'},
   {id:'uphill',len:15,name:'Uphill Hike',blurb:'Steady climbing, better views'},
-  {id:'long',len:24,name:'Long Haul',blurb:'Pack a snack, it’s a journey'},
-  {id:'epic',len:45,name:'Gigagrid Epic',blurb:'From a puddle to the ocean'}];
+  {id:'long',len:24,name:'Base Camp',blurb:'Gear up for the summit'},
+  {id:'epic',len:45,name:'Gigagrid Epic',blurb:'The summit: all the way up to 150×150'}];
 /* sets open one after another: finish a set to unlock the next (the first is always open; testers get them all) */
 const setOpen=id=>{const i=SETS.findIndex(x=>x.id===id);if(i<=0||isTester())return i===0||i>0;const p=SETS[i-1].id;return !!((STATS.setDone||{})[p])};
 const setDef=id=>SETS.find(x=>x.id===id);
 /* tiers of 3 games; each tier's grid jumps one more than the last: 5, 6, 8, 11, 15, 20, 26 … */
-const TIER=3,tierOf=k=>Math.floor(k/TIER),setN=k=>{const t=tierOf(k);return 5+t*(t+1)/2},setSz=k=>`${setN(k)}×${setN(k)}`;
+/* each set starts around where the one before it got hard, then keeps climbing with growing steps
+   (5, 6, 8, 11, 15, 20, 26, 33…); Gigagrid Epic climbs every tier in even steps from 20×20 to the 150×150 summit */
+const TIER=3,tierOf=k=>Math.floor(k/TIER),SET_OFF={milk:0,coffee:2,uphill:3,long:4,epic:5};
+const setT=(k,id)=>tierOf(k)+(SET_OFF[id]||0);
+const setN=(k,id)=>{if(id==='epic'){const n=setDef('epic').len/TIER-1;return Math.round(20*Math.pow(150/20,tierOf(k)/n))}const T=setT(k,id);return Math.min(150,5+T*(T+1)/2)};
+const setSz=(k,id)=>`${setN(k,id)}×${setN(k,id)}`;
 const setPos=(d,k)=>`Tier ${tierOf(k)+1} of ${d.len/TIER} · Game ${k%TIER+1} of ${TIER}`;
 const curSet=()=>{const r=PREFS_RAW&&PREFS_RAW.set;return r&&r.v===2&&setDef(r.id)&&r.k>=0&&r.k<setDef(r.id).len?r:null};
 const putSet=r=>{PREFS_RAW={...PREFS_RAW,set:r};if(META)KV.set('prefs:'+META.active,PREFS_RAW);updSetBtn()};
@@ -2822,7 +2827,7 @@ function setGameSt(k,id){
   const easy=id==='milk'; /* Coffee Break eases in: across and down first, diagonals from tier 2, never backwards */
   /* words grow with the number of letters (rows × columns), not just the width: about one word per 9 letters on small
      grids, easing to one per 18 by 50×50 (the same density as the difficulty levels): 26×26 has 51, 50×50 has 139 */
-  const t=tierOf(k),N=setN(k),count=Math.max(3,Math.min(MAXW,Math.round(N*N/(8+N*.2)))),maxLen=Math.min(N,4+t,12),minLen=3;
+  const t=setT(k,id),N=setN(k,id),count=Math.max(3,Math.min(MAXW,Math.round(N*N/(8+N*.2)))),maxLen=Math.min(N,4+t,12),minLen=3;
   const fit=th=>(THEMES[th]||[]).filter(w=>w.g.length>=minLen&&w.g.length<=maxLen).length;
   const all=SUBJECTS.filter(th=>th!=='Custom'&&THEMES[th]),pool=all.filter(th=>fit(th)>=count+3);
   /* big grids: if no subject has enough words, pick from the roomiest ones; the rest are shielded copies */
@@ -2835,18 +2840,18 @@ function continueSet(){const r=curSet();if(!r){showPage('pgSets');return}
   if(r.gid&&SAVES.some(x=>x.id===r.gid&&!x.done)){openSave(r.gid);return}startSetGame()}
 function beginSet(id){putSet({v:2,id,run:uid(),k:0,gid:null,hints:0,secs:0,words:0,started:Date.now()});startSetGame()}
 function updSetBtn(){const r=curSet(),d=r&&setDef(r.id);if(!$('#navSetT'))return;
-  $('#navSetT').textContent='Puzzle sets';$('#navSetS').textContent=d?`In ${d.name}: ${setPos(d,r.k).toLowerCase()} · ${setSz(r.k)}`:'Climb from 5×5 up, one game at a time'}
+  $('#navSetT').textContent='Puzzle sets';$('#navSetS').textContent=d?`In ${d.name}: ${setPos(d,r.k).toLowerCase()} · ${setSz(r.k,r.id)}`:'From a coffee break to the summit, one game at a time'}
 const setBarHTML=(len,k,cur)=>`<div class="setBar" aria-hidden="true">${Array.from({length:len},(_,i)=>`<i class="${i<k?'d':i===k&&cur?'c':''}"${i&&i%TIER===0?' style="margin-left:5px"':''}></i>`).join('')}</div>`;
 function renderSets(){
   const r=curSet(),d=r&&setDef(r.id),box=$('#setNow');box.hidden=!d;
-  if(d)box.innerHTML=`<h3>${esc(d.name)}</h3><p>${setPos(d,r.k)} · next up ${setSz(r.k)}</p>${setBarHTML(d.len,r.k,true)}<div class="row2"><button class="primary" type="button" id="setCont">Continue</button><button class="ghost" type="button" id="setQuit">Leave this set</button></div><p class="note" style="margin:8px 0 0">Or pick another set below to start it instead.</p>`;
+  if(d)box.innerHTML=`<h3>${esc(d.name)}</h3><p>${setPos(d,r.k)} · next up ${setSz(r.k,r.id)}</p>${setBarHTML(d.len,r.k,true)}<div class="row2"><button class="primary" type="button" id="setCont">Continue</button><button class="ghost" type="button" id="setQuit">Leave this set</button></div><p class="note" style="margin:8px 0 0">Or pick another set below to start it instead.</p>`;
   if(!SETS.some(x=>x.id===setPick)||!setOpen(setPick))setPick='milk';
   const done=STATS.setDone||{};
   /* a set that opened since you last looked plays its unlock once: the lock wiggles, springs open and fades, and the card glows */
   if(!Array.isArray(STATS.setSeen)){STATS.setSeen=SETS.filter(x=>setOpen(x.id)).map(x=>x.id);saveStats()}
   const fresh=SETS.filter((x,i)=>i>0&&setOpen(x.id)&&!STATS.setSeen.includes(x.id)).map(x=>x.id),anim=fresh.length&&fxLevel()!=='off';
   if(fresh.length&&(anim||fxLevel()==='off')){STATS.setSeen=[...STATS.setSeen,...fresh];saveStats();if(anim)setTimeout(sndUnlock,1000)}
-  $('#setList').innerHTML=SETS.map((x,i)=>{const lock=!setOpen(x.id),nu=anim&&fresh.includes(x.id);return `<button class="setOpt${nu?' justUnl':''}" type="button" role="radio" aria-checked="${x.id===setPick}" data-id="${x.id}"${lock?' disabled':''}>${nu?'<span class="unov"><svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><path class="shk" d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3"/><rect x="5" y="11" width="14" height="10" rx="2.5"/></svg></span>':''}<span class="sl">${x.len/TIER}</span><span class="sn"><b>${esc(x.name)}</b><small>${lock?`🔒 Finish ${esc(SETS[i-1].name)} to unlock · ${x.len/TIER} tiers, 5×5 to ${setSz(x.len-1)}`:`${esc(x.blurb)} · ${x.len/TIER} tiers, 5×5 to ${setSz(x.len-1)}`}${done[x.id]?` · <span class="ok">✓ ${done[x.id]>1?done[x.id]+'×':'done'}</span>`:''}</small></span></button>`}).join('');
+  $('#setList').innerHTML=SETS.map((x,i)=>{const lock=!setOpen(x.id),nu=anim&&fresh.includes(x.id);return `<button class="setOpt${nu?' justUnl':''}" type="button" role="radio" aria-checked="${x.id===setPick}" data-id="${x.id}"${lock?' disabled':''}>${nu?'<span class="unov"><svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><path class="shk" d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3"/><rect x="5" y="11" width="14" height="10" rx="2.5"/></svg></span>':''}<span class="sl">${x.len/TIER}</span><span class="sn"><b>${esc(x.name)}</b><small>${lock?`🔒 Finish ${esc(SETS[i-1].name)} to unlock · ${x.len/TIER} tiers, ${setSz(0,x.id)} to ${setSz(x.len-1,x.id)}`:`${esc(x.blurb)} · ${x.len/TIER} tiers, ${setSz(0,x.id)} to ${setSz(x.len-1,x.id)}`}${done[x.id]?` · <span class="ok">✓ ${done[x.id]>1?done[x.id]+'×':'done'}</span>`:''}</small></span></button>`}).join('');
   $('#setGo').textContent=d?'Start a new set':'Start';
 }
 /* always opens the sets page: Continue is the first button there, next to Leave this set and the other sets */
