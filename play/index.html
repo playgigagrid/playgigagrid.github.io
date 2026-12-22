@@ -1746,6 +1746,8 @@ function generate(st){
   while(words.length<want2&&rest.length&&performance.now()-t0<5000)place(rest.shift());
   /* shield showcase: hide a few words more than once (one of them three times), so they carry shields */
   if(st.shieldWords>0){let got=0;for(const w of shuffle(words.filter(w=>w.g.length>=4))){if(got>=st.shieldWords)break;if(place(w,true)){if(got===0)place(w,true);got++}}} /* keep trying other words until enough have a copy */
+  /* small grids may have no room for the showcase copies (copies must sit apart): fill the gap with more different words first */
+  {let tot=occTotal(words,N,cells);while(tot<target&&rest.length&&performance.now()-t0<6000){if(place(rest.shift()))tot++}}
   /* extra copies (custom Classic): hide words again, spread evenly across the list, until the number is reached or the grid is full */
   if(st.ui==='custom'&&st.extra>0&&words.length){const order=shuffle(words.slice());let placed=0,miss=0;for(let i=0;placed<st.extra&&miss<order.length*3&&performance.now()-t0<9000;i++){if(place(order[i%order.length],true)){placed++;miss=0}else miss++}}
   /* difficulty levels fill the grid to their number; when a subject runs out of words, words are hidden again
