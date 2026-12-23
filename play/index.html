@@ -2727,7 +2727,7 @@ function enterGame(){
   if(!store.get('ws.seenHelp',false))setTimeout(openHelp,600);
   if(matchMedia('(pointer:fine)').matches&&store.get('ws.seenHelp',false)&&!store.get('ws.mouseTip',false)){store.set('ws.mouseTip',true);setTimeout(()=>toast('Mouse: drag letters to select. Wheel zooms. Shift-drag, Space-drag or right-drag moves.',5000),400)}
 }
-function goHome(o){if($('#pw'))$('#pw').hidden=true,$('#pwBtn').hidden=true;pwFx=null;const quiet=!!(o&&o.quiet),wasOn=G&&!G.done&&!$('#game').hidden;$('#viewBar').hidden=true;$('#game').classList.remove('viewing');$('#selPop').hidden=true;tickClock();saveGame();clearInterval(timer);clockLast=0;if(wasOn&&!quiet)setTimeout(()=>toast('Game saved. Tap Continue to keep playing.',3000),50);$('#game').hidden=true;$('#win').hidden=true;$('#home').hidden=false;showPage('pgHome',{back:true});renderSaves();requestAnimationFrame(drawPreviews)}
+function goHome(o){setTimeout(renderWallet,0);if($('#pw'))$('#pw').hidden=true,$('#pwBtn').hidden=true;pwFx=null;const quiet=!!(o&&o.quiet),wasOn=G&&!G.done&&!$('#game').hidden;$('#viewBar').hidden=true;$('#game').classList.remove('viewing');$('#selPop').hidden=true;tickClock();saveGame();clearInterval(timer);clockLast=0;if(wasOn&&!quiet)setTimeout(()=>toast('Game saved. Tap Continue to keep playing.',3000),50);$('#game').hidden=true;$('#win').hidden=true;$('#home').hidden=false;showPage('pgHome',{back:true});renderSaves();requestAnimationFrame(drawPreviews)}
 function win(){$('#pw').hidden=true,$('#pwBtn').hidden=true;closePwTray();
   $('#winH').textContent=look.fxStyle==='pixel'?'STAGE CLEAR!':'All found!';
   setTimeout(()=>setCard(),0);
@@ -3035,7 +3035,7 @@ function applyPlayerColor(){
   r.setProperty('--pcInk',c==='#111111'?'light-dark(#ffffff,#0a0a0a)':c==='#c99700'?'#0a0a0a':'#ffffff');
 }
 const avatar=(el,p)=>{el.innerHTML=avInner(p.icon,p.name);el.style.background=p.color};
-function renderPlayerBar(){const p=prof();if(!p)return;$('#playersTxt').textContent=META.profiles.length>1?'Switch player':'Players';applyPlayerColor();avatar($('#pav'),p);$('#pname0').textContent=p.name;$('#nameLink').hidden=!p.unnamed}
+function renderPlayerBar(){const p=prof();if(!p)return;$('#playersTxt').textContent=META.profiles.length>1?'Switch player':'Players';applyPlayerColor();avatar($('#pav'),p);$('#pname0').textContent=p.name;$('#nameLink').hidden=!p.unnamed;renderWallet()}
 function ago(t){const s=(Date.now()-t)/1000;if(s<60)return'just now';if(s<3600)return`${Math.floor(s/60)} min ago`;if(s<86400)return`${Math.floor(s/3600)} hr ago`;const d=Math.floor(s/86400);return d<30?`${d} day${d>1?'s':''} ago`:new Date(t).toLocaleDateString()}
 const TRASH='<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
 const saveRow=s=>{const pct=s.total?Math.round(s.found/s.total*100):0;return `<div class="sv${s.done?' done':''}" data-id="${esc(s.id)}"><button class="svm" data-act="open"><b>${esc(s.label)} · ${s.N}×${s.N}</b><span><span class="st">${s.gu?'Answers shown':s.done?'✓ Completed':`${s.found.toLocaleString()} of ${s.total.toLocaleString()} found (${pct}%)`}</span> · ${s.gu?'Not counted':s.tm==='off'?'Relaxed':s.done?fmtMs(s.elapsed):s.tm==='show'?fmt(s.elapsed):'In progress'} · ${ago(s.updated)}</span><span class="pg" aria-hidden="true"><i style="width:${s.done?100:pct}%"></i></span></button><button class="svd" data-act="del" aria-label="${s.done?'Delete this finished puzzle':'Delete this saved game'}">${TRASH}</button></div>`};
