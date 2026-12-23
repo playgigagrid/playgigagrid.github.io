@@ -78,17 +78,18 @@ textarea{width:100%;min-height:110px;margin-top:10px;padding:10px;border:1.5px s
 </style>
 <style>
 .pedPw{flex-basis:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}.pedPw>small{font-weight:700;color:var(--mute)}
-.pwWal{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 8px;padding:0 2px}.pwWal:empty{display:none}
+.pwWal{flex-basis:100%;display:flex;justify-content:center;margin:-4px 0 0;padding-top:8px;border-top:1px solid var(--line)}.pwWal:empty{display:none}
+.pwWal .pwChips{flex-wrap:nowrap;gap:8px;margin:0}
 .pwChips{display:inline-flex;flex-wrap:wrap;gap:4px;margin-top:3px}
 .pwc{position:relative;display:inline-flex;align-items:center;gap:3px;padding:2px 8px 2px 6px;border-radius:999px;border:1px solid var(--line);background:light-dark(#fff8,#fff1);font-weight:800;font-size:13px;line-height:1.5;color:var(--ink);white-space:nowrap}
 .pwc i{font-style:normal;font-size:14px}.pwc.z{opacity:.42}.pwc small{font-weight:600;color:var(--mute);font-size:11.5px}
-.pwWal .pwc{font-size:14px;padding:3px 10px 3px 7px}.pwWal .pwc i{font-size:16px}
+.pwWal .pwc{font-size:15px;padding:3px 11px 3px 8px;gap:5px}.pwWal .pwc i{font-size:17px}
 .pwc.pop{animation:pwPop .7s cubic-bezier(.3,1.6,.5,1)}.pwc.pop b{color:light-dark(#15803d,#4ade80)}
 .pwc .plus{position:absolute;right:-4px;top:-4px;font-size:12px;font-weight:900;color:light-dark(#15803d,#4ade80);pointer-events:none;animation:pwPlus 1.5s ease-out forwards}
 @keyframes pwPop{0%{transform:scale(1)}30%{transform:scale(1.35)}60%{transform:scale(.94)}100%{transform:scale(1)}}
 @keyframes pwPlus{0%{opacity:0;transform:translateY(4px)}15%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
 #pwN.pop{animation:pwPop .7s cubic-bezier(.3,1.6,.5,1)}
-.pbar{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 8px 8px 10px;border:2px solid var(--line);border-left:6px solid #1fb26b;border-radius:16px;margin-bottom:6px}
+.pbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;min-height:64px;padding:8px 8px 8px 10px;border:2px solid var(--line);border-left:6px solid #1fb26b;border-radius:16px;margin-bottom:6px}
 .pbar .av{width:44px;height:44px;font-size:19px}
 .pwho{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;line-height:1.2}
 .pwho small{font-size:12px;color:var(--mute);font-weight:600}
@@ -257,8 +258,7 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 .pgh #savesN{font-size:15px;height:30px;min-width:30px;background:var(--c-saves);color:#0a0a0a}
 </style>
 <section class="page" id="pgHome" data-ac="new">
-<div class="pbar"><span class="av" id="pav"></span><span class="pwho"><small>Playing as</small><b id="pname0"></b><button id="nameLink" class="namelink" type="button" hidden>Add your name</button></span><button id="playersBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14a6 6 0 013.5 6"/></svg><span id="playersTxt">Switch player</span></button></div>
-<div id="pwWal" class="pwWal" role="group" aria-label="Your power-ups"></div>
+<div class="pbar"><span class="av" id="pav"></span><span class="pwho"><small>Playing as</small><b id="pname0"></b><button id="nameLink" class="namelink" type="button" hidden>Add your name</button></span><button id="playersBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14a6 6 0 013.5 6"/></svg><span id="playersTxt">Switch player</span></button><div id="pwWal" class="pwWal" role="group" aria-label="Your power-ups"></div></div>
 <h1 class="logo" aria-label="Gigagrid, Word Search"><span class="lg" aria-hidden="true"><i>J</i><i>Q</i><i>Z</i><i>X</i><i>P</i><i>U</i><i>K</i><i>V</i><i>M</i><i>B</i><i>X</i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i>W</i><i>L</i><i>T</i><i>W</i><i>O</i><i>H</i><i>Y</i><i>F</i><i>N</i><i>S</i><i>E</i><span class="lo"><span class="cap"></span><b style="grid-column:2">G</b><b style="grid-column:3">I</b><b style="grid-column:4">G</b><b style="grid-column:5">A</b><b style="grid-column:6">G</b><b style="grid-column:7">R</b><b style="grid-column:8">I</b><b style="grid-column:9">D</b></span></span><small aria-hidden="true">Word Search</small></h1>
 <div class="contRow" id="contRow">
 <button id="resume" class="cMain" type="button" hidden><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></span><span class="rt"><b>Continue</b><span id="resumeInfo"></span></span></button>
@@ -3612,7 +3612,7 @@ const pwUsedHere=k=>G&&G.pwUse?G.pwUse[k]|0:0,pwLeftHere=k=>Math.max(0,Math.min(
 function pwChipsHTML(pw,labels){pw=pw||{};return `<span class="pwChips" aria-label="Power-ups: ${PW_KINDS.map(k=>`${pw[k]|0} ${PW[k].n}`).join(', ')}">${PW_KINDS.map(k=>`<span class="pwc${pw[k]|0?'':' z'}" data-k="${k}" title="${PW[k].n}"><i>${PW[k].i}</i><b>${pw[k]|0}</b>${labels?`<small>${PW[k].n}</small>`:''}</span>`).join('')}</span>`}
 /* the main page's balances count up with a pop and a little "+1" whenever you've gained some since you last looked */
 function renderWallet(){const box=$('#pwWal');if(!box||!META||!STATS)return;const pw=STATS.pw||{},key='ws.pwSeen.'+META.active,seen=store.get(key,null)||pw;
-  box.innerHTML=pwChipsHTML(pw,true);
+  box.innerHTML=pwChipsHTML(pw);
   if(fxLevel()!=='off')PW_KINDS.forEach((k,i)=>{const d=(pw[k]|0)-(seen[k]|0);if(d>0){const c=box.querySelector(`.pwc[data-k=${k}]`),b=c.querySelector('b');b.textContent=seen[k]|0;
     setTimeout(()=>{b.textContent=pw[k]|0;c.classList.add('pop');c.insertAdjacentHTML('beforeend',`<span class="plus">+${d}</span>`);try{sndFound(0)}catch(e){}setTimeout(()=>{c.classList.remove('pop');const p=c.querySelector('.plus');if(p)p.remove()},1600)},450+i*260)}});
   store.set(key,Object.fromEntries(PW_KINDS.map(k=>[k,pw[k]|0])))}
