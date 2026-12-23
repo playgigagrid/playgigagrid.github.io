@@ -77,13 +77,15 @@ textarea{width:100%;min-height:110px;margin-top:10px;padding:10px;border:1.5px s
 .credit{color:var(--mute);font-size:13px;margin-top:22px}
 </style>
 <style>
-.pedPw{flex-basis:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}.pedPw>small{font-weight:700;color:var(--mute)}
+.pedPw{flex-basis:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}.pedPw>small{font-weight:700;color:var(--mute)}.pedPw .pwChips{flex:1;min-width:0;width:auto;margin:0}
 .pwWal{flex-basis:100%;display:flex;justify-content:center;margin:-4px 0 0;padding-top:8px;border-top:1px solid var(--line)}.pwWal:empty{display:none}
-.pwWal .pwChips{flex-wrap:nowrap;gap:8px;margin:0}
-.pwChips{display:inline-flex;flex-wrap:wrap;gap:4px;margin-top:3px}
-.pwc{position:relative;display:inline-flex;align-items:center;gap:3px;padding:2px 8px 2px 6px;border-radius:999px;border:1px solid var(--line);background:light-dark(#fff8,#fff1);font-weight:800;font-size:13px;line-height:1.5;color:var(--ink);white-space:nowrap}
+.pwWal .pwChips{width:auto;container-type:normal;margin:0}.pwWal .pwIn{gap:8px;font-size:15px}
+.pwChips{display:block;width:100%;container-type:inline-size;margin-top:4px}
+.pwIn{display:flex;flex-wrap:nowrap;align-items:center;gap:.7em;font-size:min(15px,calc(100cqi/12))}
+.pwIn .pwc{border:0;background:none;padding:0;font-size:1em;gap:.15em}.pwIn .pwc i{font-size:1.05em}.pwChips .pwIn .pwc b{font-size:1em;line-height:1.4}
+.pwc{position:relative;flex:none;display:inline-flex;align-items:center;gap:2px;padding:1px 7px 1px 5px;border-radius:999px;border:1px solid var(--line);background:light-dark(#fff8,#fff1);font-weight:800;font-size:13px;line-height:1.5;color:var(--ink);white-space:nowrap}
 .pwc i{font-style:normal;font-size:14px}.pwc.z{opacity:.42}.pwc small{font-weight:600;color:var(--mute);font-size:11.5px}
-.pwWal .pwc{font-size:15px;padding:3px 11px 3px 8px;gap:5px}.pwWal .pwc i{font-size:17px}
+.pwWal .pwIn .pwc{border:1px solid var(--line);background:light-dark(#fff8,#fff1);font-size:15px;padding:3px 11px 3px 8px;gap:5px}.pwWal .pwc i{font-size:17px}
 .pwc.pop{animation:pwPop .7s cubic-bezier(.3,1.6,.5,1)}.pwc.pop b{color:light-dark(#15803d,#4ade80)}
 .pwc .plus{position:absolute;right:-4px;top:-4px;font-size:12px;font-weight:900;color:light-dark(#15803d,#4ade80);pointer-events:none;animation:pwPlus 1.5s ease-out forwards}
 @keyframes pwPop{0%{transform:scale(1)}30%{transform:scale(1.35)}60%{transform:scale(.94)}100%{transform:scale(1)}}
@@ -3254,7 +3256,7 @@ $('#plist').addEventListener('click',async e=>{
   if(act==='play'){await switchTo(id);$('#players').hidden=true}
   else if(act==='ren'){
     row.classList.add('editing');row.dataset.color=p.color;row.dataset.icon=validIcon(p.icon);
-    row.innerHTML=`${avSpan(p)}<input maxlength="24" value="${esc(p.name)}" aria-label="Player name"><div class="swatches eds" role="group" aria-label="Player color">${COLORS.map(c=>`<button type="button" data-act="col" data-c="${c}" style="background:${c}" aria-label="Color ${c}" aria-pressed="${c===p.color}"></button>`).join('')}</div><div class="avpick eds"></div><div class="pact"><button class="ok play" data-act="save">Save</button><button class="ok" data-act="cancel">Cancel</button></div><div class="pedPw"><small>Power-ups</small>${pwChipsHTML(PLAYER_PW[p.id],true)}</div>`;
+    row.innerHTML=`${avSpan(p)}<input maxlength="24" value="${esc(p.name)}" aria-label="Player name"><div class="swatches eds" role="group" aria-label="Player color">${COLORS.map(c=>`<button type="button" data-act="col" data-c="${c}" style="background:${c}" aria-label="Color ${c}" aria-pressed="${c===p.color}"></button>`).join('')}</div><div class="avpick eds"></div><div class="pact"><button class="ok play" data-act="save">Save</button><button class="ok" data-act="cancel">Cancel</button></div><div class="pedPw"><small>Power-ups</small>${pwChipsHTML(PLAYER_PW[p.id])}</div>`;
     const inp=row.querySelector('input'),av=row.querySelector('.av');inp.focus();inp.select();
     inp.addEventListener('keydown',ev=>{if(ev.key==='Enter')row.querySelector('[data-act=save]').click()});
     inp.addEventListener('input',()=>{if(!row.dataset.icon)av.innerHTML=avInner('',inp.value||p.name)});
@@ -3609,7 +3611,7 @@ const STATS_BASE={dailyDone:0,puzzles:0,perfect:0,setsDone:0,giftDay:'',words:0,
 const PW_KINDS=['lantern','spot','shield','freeze'],PW_CAP=20,PW_GAME=5;
 const pwUsedHere=k=>G&&G.pwUse?G.pwUse[k]|0:0,pwLeftHere=k=>Math.max(0,Math.min(STATS.pw[k]|0,PW_GAME-pwUsedHere(k)));
 /* power-up balances, shown on the main page, the player list, the file select and the name editor */
-function pwChipsHTML(pw,labels){pw=pw||{};return `<span class="pwChips" aria-label="Power-ups: ${PW_KINDS.map(k=>`${pw[k]|0} ${PW[k].n}`).join(', ')}">${PW_KINDS.map(k=>`<span class="pwc${pw[k]|0?'':' z'}" data-k="${k}" title="${PW[k].n}"><i>${PW[k].i}</i><b>${pw[k]|0}</b>${labels?`<small>${PW[k].n}</small>`:''}</span>`).join('')}</span>`}
+function pwChipsHTML(pw,labels){pw=pw||{};return `<span class="pwChips" aria-label="Power-ups: ${PW_KINDS.map(k=>`${pw[k]|0} ${PW[k].n}`).join(', ')}"><span class="pwIn">${PW_KINDS.map(k=>`<span class="pwc${pw[k]|0?'':' z'}" data-k="${k}" title="${PW[k].n}"><i>${PW[k].i}</i><b>${pw[k]|0}</b>${labels?`<small>${PW[k].n}</small>`:''}</span>`).join('')}</span></span>`}
 /* the main page's balances count up with a pop and a little "+1" whenever you've gained some since you last looked */
 function renderWallet(){const box=$('#pwWal');if(!box||!META||!STATS)return;const pw=STATS.pw||{},key='ws.pwSeen.'+META.active,seen=store.get(key,null)||pw;
   box.innerHTML=pwChipsHTML(pw);
