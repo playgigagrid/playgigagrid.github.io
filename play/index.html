@@ -1126,7 +1126,8 @@ body:has(#game:not([hidden])) #toast{top:calc(var(--barH,56px) + 10px);bottom:au
 body:has(#game:not([hidden])):has(#achPop:not([hidden])) #toast{top:calc(var(--barH,56px) + 64px)}
 @keyframes tIn{from{opacity:0;transform:translate(-50%,-6px)}}
 /* selection readout: the letters being selected, then the result */
-#selPop{position:fixed;left:50%;top:calc(var(--barH,56px) + 10px);transform:translateX(-50%);z-index:31;max-width:92vw;padding:6px 16px;border-radius:12px;background:color-mix(in srgb,var(--ink) 90%,transparent);color:var(--bg);font-size:22px;font-weight:800;letter-spacing:.14em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;box-shadow:0 6px 20px rgb(0 0 0/.25)}
+/* the word you're tracing shows up inside the top bar, so it never covers the letters */
+#selPop{position:fixed;left:50%;top:max(calc(env(safe-area-inset-top,0px) + 3px),calc(var(--barH,56px) - 45px));height:40px;line-height:40px;box-sizing:border-box;transform:translateX(-50%);z-index:31;max-width:min(92vw,560px);padding:0 16px;border-radius:12px;background:color-mix(in srgb,var(--ink) 90%,transparent);color:var(--bg);font-size:22px;font-weight:800;letter-spacing:.14em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;box-shadow:0 6px 20px rgb(0 0 0/.25)}
 #selPop[hidden]{display:none}
 #time.penflash{animation:penF .9s ease-out}
 @keyframes penF{0%,40%{color:#c8102e;transform:scale(1.15)}}
@@ -1138,7 +1139,7 @@ body:has(#game:not([hidden])):has(#achPop:not([hidden])) #toast{top:calc(var(--b
 #selPop.bad{background:#c8102e;color:#fff;animation:spBad .35s ease-in-out}
 @keyframes spOk{40%{transform:translateX(-50%) scale(1.12)}}
 @keyframes spBad{20%,60%{transform:translateX(calc(-50% - 6px))}40%,80%{transform:translateX(calc(-50% + 6px))}}
-body:has(#game:not([hidden])):has(#selPop:not([hidden])) #toast{top:calc(var(--barH,56px) + 62px)}
+
 #undoProg{position:absolute;left:0;bottom:0;height:4px;width:100%;background:#ffd60a}
 </style>
 <span id="undoTxt">Saved game deleted</span><button id="undoDel" type="button">↶ Undo <b id="undoN">10</b></button><button id="undoX" type="button" aria-label="Close and delete now" title="Close and delete now">✕</button><i id="undoProg"></i>
