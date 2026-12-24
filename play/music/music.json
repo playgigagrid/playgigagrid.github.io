@@ -1,0 +1,132 @@
+{
+ "songs": [
+  {
+   "id": "warm-welcome",
+   "title": "Warm Welcome",
+   "group": "game",
+   "len": 144.0,
+   "bed": "waves",
+   "bird": null,
+   "grid": null
+  },
+  {
+   "id": "lantern-light",
+   "title": "Lantern Light",
+   "group": "game",
+   "len": 150.0,
+   "bed": "wind",
+   "bird": "doveA",
+   "grid": null
+  },
+  {
+   "id": "harbor-morning",
+   "title": "Harbor Morning",
+   "group": "game",
+   "len": 156.0,
+   "bed": "waves",
+   "bird": null,
+   "grid": null
+  },
+  {
+   "id": "easy-stroll",
+   "title": "Easy Stroll",
+   "group": "game",
+   "len": 144.0,
+   "bed": "wind",
+   "bird": "cuckoo",
+   "grid": null
+  },
+  {
+   "id": "starlight-grid",
+   "title": "Starlight Grid",
+   "group": "game",
+   "len": 156.0,
+   "bed": "waves",
+   "bird": null,
+   "grid": null
+  },
+  {
+   "id": "paper-boats",
+   "title": "Paper Boats",
+   "group": "game",
+   "len": 200.0,
+   "bed": "wind",
+   "bird": "doveA",
+   "grid": null
+  },
+  {
+   "id": "city-stroll",
+   "title": "City Stroll",
+   "group": "menu",
+   "len": 55.385,
+   "bed": "wind",
+   "bird": null,
+   "grid": {
+    "bar": 2.3076923076923075,
+    "sub": 0.1923076923076923,
+    "bars": 24,
+    "tick": [
+     10,
+     14
+    ],
+    "tickOff": 0.3846153846153846,
+    "end": [
+     [
+      "clave",
+      0.9
+     ]
+    ]
+   }
+  },
+  {
+   "id": "on-the-line",
+   "title": "On the Line",
+   "group": "menu",
+   "len": 48.0,
+   "bed": "waves",
+   "bird": null,
+   "grid": {
+    "bar": 2.0,
+    "sub": 0.125,
+    "bars": 24,
+    "tick": [
+     10,
+     14
+    ],
+    "tickOff": 0.25,
+    "end": [
+     [
+      "clave",
+      0.9
+     ],
+     [
+      "block",
+      0.8
+     ]
+    ]
+   }
+  },
+  {
+   "id": "first-kiss",
+   "title": "First Kiss",
+   "group": "menu",
+   "len": 60.0,
+   "bed": "wind",
+   "bird": "doveF",
+   "grid": {
+    "bar": 2.5,
+    "sub": 0.15625,
+    "bars": 24,
+    "heart": [
+     10,
+     14
+    ],
+    "heartAt": [
+     1.25,
+     1.484375
+    ],
+    "end": []
+   }
+  }
+ ]
+}

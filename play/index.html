@@ -719,6 +719,7 @@ details.cgrp .cbody{padding-bottom:8px;animation:cOpen .2s ease-out}
 <div class="grp qgrp" style="--hc:#ffd60a"><h3>The basics</h3>
 <div class="row"><label for="kth">Theme<small class="rsub">Light or dark menus and screens. Automatic follows your phone. The puzzle’s own colors are set under Customize.</small></label><select id="kth" data-k="theme"><option value="auto">Automatic</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
 <div class="row"><label for="k23">Sound effects</label><input id="k23" type="checkbox" data-k="sound"></div>
+<div class="row"><label for="kmus">Music<small class="rsub">Upbeat songs on the menus, and calm, slow ones while you play.</small></label><input id="kmus" type="checkbox" data-k="music"></div>
 <div class="row"><label for="kh0">Vibration<small class="rsub" id="hapHelp">No buzz? Check that Do Not Disturb (or a Mode like Sleep) is off, and that vibration is turned up in your phone’s settings.</small></label><input id="kh0" type="checkbox" data-k="hap"></div>
 <div class="row"><label for="k18">Word list position</label><select id="k18" data-k="panelPos"><option value="auto">Automatic</option><option value="right">Right side</option><option value="left">Left side</option><option value="bottom">Bottom</option><option value="popup">Pop-up</option></select></div>
 <div class="row"><label for="ksel">Selecting words<small class="rsub"><b>Drag:</b> touch a letter and drag across the word. <b>Hold, then drag:</b> touch and hold a letter first, so a quick swipe moves a zoomed-in puzzle (the hold isn’t timed). <b>Tap:</b> tap the first and last letter, and one finger moves a zoomed-in puzzle. The puzzle only moves once you zoom in.</small></label><select id="ksel" data-k="selMode"><option value="drag">Drag across letters</option><option value="hold">Hold, then drag</option><option value="tap">Tap first and last</option></select></div>
@@ -775,12 +776,14 @@ details.cgrp .cbody{padding-bottom:8px;animation:cOpen .2s ease-out}
 <details class="grp cgrp" style="--hc:#ff9f43"><summary><h3>Hints</h3></summary><div class="cbody">
 <div class="row"><label for="hintMode2">Hint type</label><select id="hintMode2"><option value="letter">Exact first letter (easiest)</option><option value="a5">Small area, 5×5</option><option value="a10">Medium area, 10×10</option><option value="a20">Large area, 20×20</option><option value="a40">Huge area, 40×40 (hardest)</option></select></div>
 </div></details>
-<details class="grp cgrp" style="--hc:#b794ff"><summary><h3>Effects and sound</h3></summary><div class="cbody">
+<details class="grp cgrp" style="--hc:#b794ff"><summary><h3>Effects, sound and music</h3></summary><div class="cbody">
 <div class="row"><label for="ksfx">Sound style</label><select id="ksfx" data-k="sfx"><option value="soft">Soft and cozy</option><option value="arcade">Retro arcade</option></select></div>
 <div class="row"><label for="kfxs">Effect style</label><select id="kfxs" data-k="fxStyle"><option value="confetti">Confetti</option><option value="pixel">Pixel arcade</option></select></div>
 <div class="row"><label for="kcrt">Retro screen lines<small class="rsub">Faint lines across the puzzle, like an old arcade screen.</small></label><input id="kcrt" type="checkbox" data-k="crt"></div>
 <div class="row"><label for="k22">Found word animation</label><select id="k22" data-k="fx"><option value="full">Confetti burst</option><option value="subtle">Simple</option><option value="off">Off</option></select></div>
-<div class="row" data-show="sound:true"><label for="k24">Volume</label><input id="k24" type="range" min="0" max="1" step="0.05" data-k="vol"></div>
+<div class="row" data-show="sound:true"><label for="k24">Sound effects volume</label><input id="k24" type="range" min="0" max="1" step="0.05" data-k="vol"></div>
+<div class="row" data-show="music:true"><label for="kmv">Music volume</label><input id="kmv" type="range" min="0" max="1" step="0.05" data-k="musVol"></div>
+<div class="row" data-show="music:true"><label for="kbv">Background sounds<small class="rsub">Wind, waves and the odd bird under the music.</small></label><input id="kbv" type="range" min="0" max="1" step="0.05" data-k="bedVol"></div>
 <div class="row"><label for="fxTest">Try it out</label><button type="button" id="fxTest" class="ghost tbtn">Play</button></div>
 </div></details>
 <details class="grp cgrp" style="--hc:#2dd4bf"><summary><h3>Vibration</h3></summary><div class="cbody">
@@ -1225,7 +1228,7 @@ Paper:{bgMode:'solid',bg1:'#ffffff',bg2:'#ffffff',bgAngle:0,lMode:'solid',l1:'#1
 const GRAD_DEF={bgBal:0,bgBlend:100,lBal:0,lBlend:100};
 const STYLE_DEF={sfx:'soft',fxStyle:'confetti',crt:false}; /* sounds, effects and screen: soft and cozy unless a preset (Arcade) says otherwise */
 for(const k in PRESETS)PRESETS[k]={...GRAD_DEF,...STYLE_DEF,...PRESETS[k]};
-const LAYOUT={celebrate:'confetti',marker:'round',boardTex:'none',panelPos:'auto',panelCols:'2',panelH:28,panelFs:'m',fx:'full',sound:true,vol:0.6,
+const LAYOUT={celebrate:'confetti',marker:'round',boardTex:'none',panelPos:'auto',panelCols:'2',panelH:28,panelFs:'m',fx:'full',sound:true,vol:0.6,music:true,musVol:0.5,bedVol:0.6,
   moveMode:false,selHold:true,selMode:'drag',foundEnd:true,timer:'hide',theme:'auto',anim:'slide',away:'30',mini:'auto',miniHeat:true,stick:'right',hap:true,hapLetter:'tick',hapFound:'medium',hapMiss:'error',hapCrack:'medium',hapShatter:'heavy',hapWin:'success'};
 const LOOK_BASE={...PRESETS.Classic,...LAYOUT};
 const layoutOf=l=>{const o={};for(const k in LAYOUT)o[k]=l[k]??LAYOUT[k];return o};
@@ -2373,11 +2376,77 @@ function buzz(kind,force){
   }catch(e){}
 }
 const ARCS=()=>look.sfx==='arcade';
+/* ---------- Music ----------
+   Songs are files in music/ (melody plus in-between notes or bass). Everything else is added live, so it is different every time:
+   wood taps that land on the beat, a little ticking, birds now and then, and a wind/waves background. */
+const MUS={meta:null,buf:{},loading:{},cur:null,group:null,order:{},pos:{},bed:null,bedId:null,tok:0,gain:null,duck:null,bedGain:null,ok:true};
+function musCtx(){try{if(!AC){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;AC=new A();master=AC.createGain();master.connect(AC.destination)}
+  if(!MUS.gain){MUS.duck=AC.createGain();MUS.duck.connect(AC.destination);MUS.gain=AC.createGain();MUS.gain.gain.value=0;MUS.gain.connect(MUS.duck);MUS.bedGain=AC.createGain();MUS.bedGain.gain.value=0;MUS.bedGain.connect(AC.destination)}
+  if(AC.state==='suspended'&&!document.hidden)AC.resume().catch(()=>{});return AC}catch(e){return null}}
+const musVolume=()=>look.music?Math.max(0,Math.min(1,+look.musVol||0))*.7:0,bedVolume=()=>look.music?Math.max(0,Math.min(1,+look.bedVol||0))*.9:0;
+function musLoad(name){if(MUS.buf[name])return Promise.resolve(MUS.buf[name]);if(MUS.loading[name])return MUS.loading[name];const a=musCtx();if(!a)return Promise.resolve(null);
+  return MUS.loading[name]=fetch('music/'+name).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((res,rej)=>a.decodeAudioData(b,res,rej)))
+    .then(x=>{MUS.buf[name]=x;delete MUS.loading[name];return x}).catch(()=>{delete MUS.loading[name];return null})}
+function musMeta(){if(MUS.meta)return Promise.resolve(MUS.meta);return MUS.metaP||(MUS.metaP=fetch('music/music.json').then(r=>r.ok?r.json():null).then(m=>{MUS.meta=m;if(!m)MUS.ok=false;
+  ['tap-clave.wav','tap-block.wav','tap-sticks.wav','jingle-complete.ogg','jingle-unlock.ogg'].forEach(musLoad);return m}).catch(()=>{MUS.ok=false;return null}))}
+/* each visit plays its songs in a fresh random order, never starting with the one that just played */
+function musNext(group){const list=MUS.meta.songs.filter(x=>x.group===group);if(!list.length)return null;let o=MUS.order[group];
+  if(!o||MUS.pos[group]>=o.length){const last=o&&o[o.length-1];o=list.slice();for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}
+    if(last&&o.length>1&&o[0]===last)[o[0],o[1]]=[o[1],o[0]];MUS.order[group]=o;MUS.pos[group]=0}
+  return o[MUS.pos[group]++]}
+function musPeek(group){const o=MUS.order[group];return o&&MUS.pos[group]<o.length?o[MUS.pos[group]]:null}
+function musFade(g,to,sec){const t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(to,t+sec)}
+function musStopCur(sec){const c=MUS.cur;if(!c)return;MUS.cur=null;musFade(c.g,0,sec);const t=AC.currentTime+sec+.05;try{c.src.stop(t)}catch(e){}c.extra.forEach(n=>{try{n.stop(t)}catch(e){}})}
+async function musPlay(group){
+  const tok=++MUS.tok,m=await musMeta();if(!m||tok!==MUS.tok)return;
+  const s=musNext(group);if(!s)return;const b=await musLoad(s.id+'.ogg');if(!b||tok!==MUS.tok||!look.music)return;
+  musBed(s.bed);const a=AC,t0=a.currentTime+.12,src=a.createBufferSource(),g=a.createGain();
+  src.buffer=b;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(1,t0+1.2);src.connect(g);g.connect(MUS.gain);src.start(t0);
+  MUS.cur={s,src,g,t0,end:t0+s.len,extra:[],group,pre:false};musExtras(MUS.cur);
+  /* keep memory low: only the playing song and the next one stay decoded */
+  const keep=new Set([s.id+'.ogg']);for(const k in MUS.buf)if(/^[a-z-]+\.ogg$/.test(k)&&!/^(bed|bird|jingle)-/.test(k)&&!keep.has(k))delete MUS.buf[k];
+}
+function musHit(c,name,when,vel,out,pan){const b=MUS.buf[name];if(!b||when<AC.currentTime)return;const s=AC.createBufferSource();s.buffer=b;s.playbackRate.value=.97+Math.random()*.06;
+  const g=AC.createGain();g.gain.value=vel;s.connect(g);let n=g;if(pan&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=pan;g.connect(p);n=p}n.connect(out);s.start(when);c.extra.push(s)}
+function musExtras(c){const s=c.s,G2=s.grid,t0=c.t0;
+  if(G2){/* a few triple taps at random bars, always on the song's grid: the third tap lands right on a beat */
+    let last=-9;const beat=G2.bar/4;
+    for(let b=0;b<G2.bars-1;b++){if(b-last<3||Math.random()>.3)continue;last=b;const end=t0+b*G2.bar+(Math.random()<.5?2:4)*beat,kind=['clave','sticks','clave','block'][Math.floor(Math.random()*4)];
+      for(let i=0;i<3;i++)musHit(c,'tap-'+kind+'.wav',end-(2-i)*G2.sub,.6+.12*i,MUS.gain)}
+    if(G2.tick){const[b0,b1]=G2.tick,n=(b1-b0)*4;for(let k=0;k<n;k++)musHit(c,'tap-clave.wav',t0+b0*G2.bar+k*beat+G2.tickOff,.3*Math.min(1,(k+1)/4,(n-k)/4),MUS.gain)}
+    if(G2.heart){for(let b=G2.heart[0];b<G2.heart[1];b++){musHit(c,'tap-block.wav',t0+b*G2.bar+G2.heartAt[0],.45,MUS.gain);musHit(c,'tap-block.wav',t0+b*G2.bar+G2.heartAt[1],.34,MUS.gain)}}
+    (G2.end||[]).forEach(([k,v])=>musHit(c,'tap-'+k+'.wav',t0+(G2.bars-1)*G2.bar,v,MUS.gain))}
+  if(s.bird){/* a bird calls twice: once in the first half, once in the second, from opposite sides */
+    const side=Math.random()<.5?-1:1;[[.18,.42],[.55,.8]].forEach(([lo,hi],i)=>{const name='bird-'+s.bird+'-'+(1+Math.floor(Math.random()*2))+'.ogg',at=t0+s.len*(lo+Math.random()*(hi-lo));
+      musLoad(name).then(()=>{if(MUS.cur===c)musHit(c,name,at,1,MUS.bedGain,side*(i?-.4:.6))})})}}
+async function musBed(id){if(MUS.bedId===id)return;MUS.bedId=id;const b=await musLoad('bed-'+id+'.ogg');if(!b||MUS.bedId!==id)return;
+  const old=MUS.bed,a=AC,g=a.createGain(),t=a.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+3);g.connect(MUS.bedGain);const srcs=[];
+  [[-.7,0],[.7,b.duration/2]].forEach(([pan,off])=>{const s=a.createBufferSource();s.buffer=b;s.loop=true;let n=s;if(a.createStereoPanner){const p=a.createStereoPanner();p.pan.value=pan;s.connect(p);n=p}n.connect(g);s.start(t,off);srcs.push(s)});
+  MUS.bed={g,srcs};if(old){musFade(old.g,0,3);old.srcs.forEach(x=>{try{x.stop(a.currentTime+3.1)}catch(e){}})}}
+function musStopAll(sec){if(!AC||!MUS.gain)return;musStopCur(sec);MUS.group=null;MUS.tok++;if(MUS.bed){const o=MUS.bed;MUS.bed=null;MUS.bedId=null;musFade(o.g,0,sec);o.srcs.forEach(x=>{try{x.stop(AC.currentTime+sec+.1)}catch(e){}})}}
+function musApply(){if(!AC||!MUS.gain)return;musFade(MUS.gain,musVolume(),.4);musFade(MUS.bedGain,bedVolume(),.4)}
+/* once a second: follow the screen (menus or a game), move on when a song ends, warm up the next one */
+function musTick(){
+  if(!look.music||!MUS.ok){if(MUS.group)musStopAll(1);return}
+  if(!musCtx()||AC.state!=='running')return;musApply();
+  const want=$('#game')&&!$('#game').hidden?'game':'menu';
+  if(MUS.group!==want){MUS.group=want;musStopCur(1.5);musPlay(want);return}
+  const c=MUS.cur;if(!c)return;const now=AC.currentTime;
+  if(!c.pre&&now>c.end-25&&MUS.meta){c.pre=true;const nx=musPeek(c.group);if(nx)musLoad(nx.id+'.ogg')}
+  if(now>c.end+2.5){MUS.cur=null;musPlay(c.group)}}
+setInterval(musTick,1000);
+['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{if((look.music||look.sound)&&musCtx()){musMeta();musTick()}},{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend().catch(()=>{});else if(look.music||look.sound)AC.resume().catch(()=>{})});
+/* the puzzle-complete and set-unlocked jingles stand in for the old sounds, and the music dips under them */
+function musJingle(k){if(!look.sound)return false;const b=MUS.buf['jingle-'+k+'.ogg'];if(!b)return false;const a=audio();if(!a)return false;
+  try{const s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=1.4;s.connect(g);g.connect(master);s.start(a.currentTime+.03);
+    if(MUS.duck){const t=a.currentTime;MUS.duck.gain.cancelScheduledValues(t);MUS.duck.gain.setValueAtTime(MUS.duck.gain.value,t);MUS.duck.gain.linearRampToValueAtTime(.3,t+.25);MUS.duck.gain.setValueAtTime(.3,t+b.duration-.6);MUS.duck.gain.linearRampToValueAtTime(1,t+b.duration+1.2)}
+    return true}catch(e){return false}}
 function sndFound(){const a=audio();if(!a)return;try{const n=performance.now();streak=n-lastFoundT<20000?Math.min(streak+1,6):0;lastFoundT=n;const t=a.currentTime+.01,up=Math.pow(2,streak/6);
   if(ARCS()){tone(988*up,t,.08,'square',.07);tone(1319*up,t+.08,.32,'square',.07);return} /* coin */
  [523.25,659.25,783.99,1046.5].forEach((f,k)=>tone(f*up,t+k*.06,.28,'triangle',.22));tone(2093*up,t+.24,.5,'sine',.06)}catch(e){}}
-function sndUnlock(){const a=audio();if(!a)return;try{const t=a.currentTime+.02;if(ARCS()){tone(784,t,.07,'square',.06);tone(1175,t+.08,.18,'square',.06);return}tone(880,t,.12,'triangle',.18);tone(1318.5,t+.09,.35,'triangle',.18);tone(2637,t+.12,.4,'sine',.04)}catch(e){}}
-function sndWin(){const a=audio();if(!a)return;try{const t=a.currentTime+.05;
+function sndUnlock(){if(musJingle('unlock'))return;const a=audio();if(!a)return;try{const t=a.currentTime+.02;if(ARCS()){tone(784,t,.07,'square',.06);tone(1175,t+.08,.18,'square',.06);return}tone(880,t,.12,'triangle',.18);tone(1318.5,t+.09,.35,'triangle',.18);tone(2637,t+.12,.4,'sine',.04)}catch(e){}}
+function sndWin(){if(musJingle('complete'))return;const a=audio();if(!a)return;try{const t=a.currentTime+.05;
   if(ARCS()){[[523.25,.1],[659.25,.1],[783.99,.1],[1046.5,.2],[783.99,.1],[1046.5,.1],[1318.5,.6]].reduce((at,[f,d])=>{tone(f,at,d*.95,'square',.07);tone(f/2,at,d*.95,'triangle',.12);return at+d+.02},t);return} /* stage clear */
  [523.25,659.25,783.99,1046.5,783.99,1046.5,1318.5].forEach((f,k)=>tone(f,t+k*.11,k===6?.9:.3,'triangle',.25))}catch(e){}}
 function noiseBurst(t,d,g,hp){const n=Math.max(1,Math.floor(AC.sampleRate*d)),buf=AC.createBuffer(1,n,AC.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const src=AC.createBufferSource();src.buffer=buf;const f=AC.createBiquadFilter();f.type='highpass';f.frequency.value=hp;const e=AC.createGain();e.gain.value=g;src.connect(f);f.connect(e);e.connect(master);src.start(t)}
@@ -3421,7 +3490,7 @@ function syncLook(){if(typeof renderUnl==='function'&&!$('#sheet').hidden)render
 function applyTheme(){document.documentElement.classList.toggle('noAnim',look.anim==='off');document.documentElement.classList.toggle('pixfont',look.font==='pixel');{const w=$('#wrap');if(w)w.classList.toggle('crt',!!look.crt)}if(typeof startTex==='function'&&META)startTex();const t=look.theme;if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}
 let lastSelMode=null;
 let lastTimer;
-function lookChanged(){
+function lookChanged(){try{musApply();musTick()}catch(e){}
   if(G&&lastSelMode&&lastSelMode!==look.selMode){panMode=look.selMode==='tap';G.move=undefined;$('#panBtn').setAttribute('aria-pressed',panMode);setCursor()}lastSelMode=look.selMode;
   if(lastTimer!==undefined&&lastTimer!==look.timer&&G&&!G.done&&(look.timer==='show'||look.timer==='hide')&&tmOf()!=='off'){G.tm=look.timer;saveGame();updateMeta()}lastTimer=look.timer;
   applyTheme();savePrefs();syncShow();if(typeof syncHist==='function'&&startLook!==undefined)try{syncHist()}catch(e){}drawPreviews();
