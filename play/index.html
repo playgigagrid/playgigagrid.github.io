@@ -866,6 +866,7 @@ details.cgrp .cbody{padding-bottom:8px;animation:cOpen .2s ease-out}
 <h2 id="filesT">Choose a file</h2>
 <div id="fileList" class="fileList"></div>
 <p class="pnote">Each file has its own games, settings, stats and achievements, all kept on this device.</p>
+<label id="fileRestore" class="ghost">Restore from a backup<input type="file" id="impFile2" accept="application/json,text/plain,.json"></label>
 </div>
 </div>
 <div id="welcome" class="ov" hidden>
@@ -880,6 +881,7 @@ details.cgrp .cbody{padding-bottom:8px;animation:cOpen .2s ease-out}
 <div id="players" class="ov" hidden>
 <style>
 .pnote{color:var(--mute);font-size:14px;margin:4px 0 12px}
+#fileRestore{position:relative;display:grid;place-items:center;min-height:52px;margin:6px 0 24px;font-size:16px;cursor:pointer}#fileRestore input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}#fileRestore:focus-within{outline:2px solid var(--ink);outline-offset:2px}
 #cpick{z-index:40}
 .cpHint{font-size:12px;color:var(--mute)}
 .cpp .cpRow{margin-bottom:6px}
@@ -2756,7 +2758,11 @@ function grantPw(n){const got=[];for(let i=0;i<n;i++){const pool=[['lantern',35]
   if(got.length){saveStats();updPw()}return got}
 const pwList=got=>{const c={};got.forEach(k=>c[k]=(c[k]||0)+1);return Object.keys(c).map(k=>`{${k}} ${PW[k].n}${c[k]>1?' ×'+c[k]:''}`).join(', ')};
 /* one gift a day, the first time the game is opened that day; nothing is lost on days you don't play */
-function dailyGift(){if(!META||!STATS)return;const k=dayKey();if(STATS.giftDay===k)return;STATS.giftDay=k;const got=grantPw(1);saveStats();
+/* the gift belongs to whoever is playing, so it waits until a player is picked (and any welcome or tour is done) */
+let giftT=0,landed=false;
+function dailyGift(){if(!META||!STATS)return;const k=dayKey();if(STATS.giftDay===k)return;
+  if(!landed||['files','welcome','tour','askDlg'].some(id=>{const e=$('#'+id);return e&&!e.hidden})){clearTimeout(giftT);giftT=setTimeout(dailyGift,1500);return}
+  STATS.giftDay=k;const got=grantPw(1);saveStats();
   if(got.length)toast(`{gift} Daily gift: ${pwList(got)}. Find your power-ups in the {spark} button during a game.`,4500)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){setTimeout(dailyGift,800);updDailyBtn()}});
 function updPw(){const box=$('#pw');if(!box)return;const on=G&&!G.done&&!$('#game').hidden&&$('#ready').hidden&&$('#viewBar').hidden;box.hidden=!on;$('#pwBtn').hidden=!on;if(!on){closePwTray();return}
@@ -3525,7 +3531,9 @@ async function restore(text){
   if((+d.schema||1)>SAVE_SCHEMA)setTimeout(()=>toast('This backup comes from a newer version of Gigagrid. Restoring what this version understands.',4000),3600);
   /* players in the backup who are already on this device (same player id, or same name) */
   const list=d.players.slice(0,50);
-  const match=pl=>{const pr=pl&&pl.profile||{},nm=String(pr.name||'').trim().toLowerCase();return META.profiles.find(p=>pr.id&&p.id===pr.id)||META.profiles.find(p=>nm&&p.name.trim().toLowerCase()===nm)};
+  /* on a new phone the only player is an empty stand-in nobody has named: the restored players take its place */
+  const standIn=freshStart()?META.profiles[0]:null;
+  const match=pl=>{const pr=pl&&pl.profile||{},nm=String(pr.name||'').trim().toLowerCase(),here=META.profiles.filter(p=>p!==standIn);return here.find(p=>pr.id&&p.id===pr.id)||here.find(p=>nm&&p.name.trim().toLowerCase()===nm)};
   const dup=list.map(match).filter(Boolean);let replace=false;
   if(dup.length){
     const names=[...new Set(dup.map(p=>p.name))],one=names.length===1;
@@ -3542,7 +3550,7 @@ async function restore(text){
       for(const sv of (await KV.get('saves:'+old.id))||[])await KV.del('game:'+sv.id);
       await KV.del('saves:'+old.id);await KV.del('stats:'+old.id);
       pid=old.id;oldIdx=META.profiles.findIndex(p=>p.id===old.id);META.profiles=META.profiles.filter(p=>p.id!==old.id);if(old.id===META.active)replacedActive=true;
-    }else if(META.profiles.some(p=>p.name===name))name=`${name.slice(0,15)} (restored)`;
+    }else if(META.profiles.some(p=>p!==standIn&&p.name===name))name=`${name.slice(0,15)} (restored)`;
     const c=pl&&pl.profile&&pl.profile.color,color=/^#[0-9a-f]{6}$/i.test(c)?c:COLORS[0];
     const sums=[];
     for(const raw of (pl.games||[]).slice(0,500)){const g=cleanGame(raw,pid);if(g){await KV.set('game:'+g.id,g);sums.push(summary(g));ng++}}
@@ -3551,10 +3559,11 @@ async function restore(text){
     if(pl.stats)await KV.set('stats:'+pid,cleanStats(pl.stats));
     const ic=validIcon(pl&&pl.profile&&pl.profile.icon),entry={id:pid,name,color,...(ic?{icon:ic}:{})};if(old&&oldIdx>=0)META.profiles.splice(oldIdx,0,entry);else META.profiles.push(entry);np++;lastId=pid;
   }
-  await KV.set('meta',META);
-  if(np===1)await switchTo(lastId);else if(replacedActive)await loadProfile();
-  renderPlayers();toast(`Restored ${np} player${np===1?'':'s'} with ${ng} saved game${ng===1?'':'s'}`,3500);
+  if(standIn&&np){await switchTo(np===1?lastId:META.profiles.find(p=>p!==standIn).id);META.profiles=META.profiles.filter(p=>p!==standIn);for(const k of['saves:','stats:','prefs:'])await KV.del(k+standIn.id);await KV.set('meta',META);store.set('ws.tourDone',true);FIRST_RUN=false}
+  else{await KV.set('meta',META);if(np===1)await switchTo(lastId);else if(replacedActive)await loadProfile()}
+  renderPlayers();if(!$('#files').hidden)openFiles({launch:filesLaunch});toast(`Restored ${np} player${np===1?'':'s'} with ${ng} saved game${ng===1?'':'s'}`,3500);
 }
+$('#impFile2').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f)restore(await f.text())});
 $('#impFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f)restore(await f.text())});
 $('#importCode').onclick=()=>{const t=$('#code').value.trim();if(t)restore(t);else toast('Paste a backup code first')};
 
@@ -3979,7 +3988,7 @@ addEventListener('keydown',e=>{if($('#tour').hidden)return;
   else if(e.key==='ArrowRight'){e.preventDefault();$('#tNext').click()}else if(e.key==='ArrowLeft'){e.preventDefault();$('#tBack').click()}});
 function maybeTour(){if(!$('#files').hidden||!$('#welcome').hidden)return;if(!store.get('ws.tourDone',false)&&$('#welcome').hidden&&$('#game').hidden&&$('#sheet').hidden&&$('#players').hidden&&$('#help').hidden)startTour()}
 syncSetup();
-KV.ready.then(initStore).then(landing);
+KV.ready.then(initStore).then(landing).then(()=>{landed=true});
 /* Android app: the phone's back button closes menus and leaves a game instead of quitting */
 try{const CapApp=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
   if(CapApp)CapApp.addListener('backButton',()=>{if(!appBack()){saveGame();CapApp.exitApp()}})}catch(e){}
