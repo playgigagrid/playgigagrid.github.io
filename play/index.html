@@ -790,7 +790,7 @@ details.cgrp .cbody{padding-bottom:8px;animation:cOpen .2s ease-out}
 <div class="row"><label for="k21">Word size</label><select id="k21" data-k="panelFs"><option value="xs">Extra small</option><option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></select></div>
 </div></details>
 <details class="grp cgrp" style="--hc:#f59e0b"><summary><h3>Timer</h3></summary><div class="cbody">
-<div class="row"><label for="ktm">Timer for new games<small class="rsub">Hidden still keeps your time for the finish screen and best times. Relaxed games have no time at all. You can also choose on the Ready screen.</small></label><select id="ktm" data-k="timer"><option value="hide">Hidden while playing</option><option value="show">Show the timer</option><option value="off">Off (relaxed)</option></select></div>
+<div class="row"><label for="ktm">Timer for new games<small class="rsub">Hidden still keeps your time for the finish screen and best times. Relaxed games have no time at all. You can also choose on the Ready screen. Showing it adds the Freeze power-up.</small></label><select id="ktm" data-k="timer"><option value="hide">Hidden while playing</option><option value="show">Show the timer</option><option value="off">Off (relaxed)</option></select></div>
 </div></details>
 <details class="grp cgrp" style="--hc:#ff9f43"><summary><h3>Hints</h3></summary><div class="cbody">
 <div class="row"><label for="hintMode2">Hint type</label><select id="hintMode2"><option value="letter">Exact first letter (easiest)</option><option value="a5">Small area, 5×5</option><option value="a10">Medium area, 10×10</option><option value="a20">Large area, 20×20</option><option value="a40">Huge area, 40×40 (hardest)</option></select></div>
@@ -1076,7 +1076,7 @@ summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:32px}
 <h3><i>4</i>Shields</h3>
 <ul><li>Words hidden in more than one place show a shield with the number of copies left, and every copy counts toward the number to find.</li><li>Find every copy to break the shield and cross the word off.</li><li>Copies can hide inside longer words, like SHELF inside BOOKSHELF. Those count too!</li><li><b>Shield Frenzy</b> mode hides every word the same number of times, all behind shields, with tricky filler to camouflage them.</li></ul>
 <h3><i>5</i>Saving and players</h3>
-<ul><li>Tap the <b>word count</b> at the top (with the pause sign) to pause. The puzzle is hidden until you tap Resume, and the game also pauses by itself when you leave the app.</li><li><b>Collection</b> (Appearance › <i data-ico="gift"></i> Collection): extra finish celebrations, marker styles and puzzle boards that unlock as you play, like finishing puzzles, solving puzzles of the day or completing a Puzzle set. Once earned they're yours to keep.</li><li><b>Seasonal packs</b> switch on by themselves for whole weeks, Monday to Sunday, around holidays and seasons (New Year, Valentines, Spring, Summer, Autumn, Halloween, Thanksgiving, Winter and Winter holidays). A holiday gets the week it falls in (Halloween and Canadian Thanksgiving get two weeks). The current one joins the subjects for Quick play, Puzzle sets and custom games, and the puzzle of the day uses it every day of a holiday and on weekends in a season.</li><li><b>Puzzle of the day</b> is the same for everyone, wherever they play. It's small on Monday and grows each day to a big Sunday puzzle. Solve it to stamp your calendar, then share how it went.</li><li><b>Puzzle sets</b> are a ladder of quick games: each starts at 5×5, you play 3 games per tier, and every tier's grid jumps a little more than the last (5, 6, 8, 11, 15…), with more words and shields. Choose Coffee Break (3 tiers) up to the Gigagrid Epic (15 tiers, ending at 110×110). Your place is saved, and giving up starts the climb over.</li><li><b>Power-ups</b> (the round <i data-ico="spark"></i> button in a game): Lantern glows softly where a few hidden words are, Spotlight flashes their first letters, Shield breaker finds a copy of a shielded word, and Freeze stops the timer for a while. Lantern and Spotlight last a few seconds and work on what's on your screen. Bigger puzzles get stronger power-ups: more words lit, for longer, more shields broken and a longer freeze. You get one as a gift each day you play, and more for finishing Puzzle sets. You can hold up to 20 of each and use up to 5 of each in a game. Games where you use one don't set best times.</li><li>Stuck for good? On the Paused screen, <b>Give up and show the answers</b> reveals every remaining word (after three confirmations). That game doesn’t count toward your time, stats or achievements.</li><li>Every puzzle <b>saves automatically.</b> Tap <b>Continue</b> on the home screen to jump back in, or open <b>Saved games</b> for older puzzles. Finished puzzles are kept under <b>Options › Stats and achievements</b>.</li><li>Each player has their own games and settings. Open <b>Options › Players and backup</b> to add players or back them up.</li></ul>
+<ul><li>Tap the <b>word count</b> at the top (with the pause sign) to pause. The puzzle is hidden until you tap Resume, and the game also pauses by itself when you leave the app.</li><li><b>Collection</b> (Appearance › <i data-ico="gift"></i> Collection): extra finish celebrations, marker styles and puzzle boards that unlock as you play, like finishing puzzles, solving puzzles of the day or completing a Puzzle set. Once earned they're yours to keep.</li><li><b>Seasonal packs</b> switch on by themselves for whole weeks, Monday to Sunday, around holidays and seasons (New Year, Valentines, Spring, Summer, Autumn, Halloween, Thanksgiving, Winter and Winter holidays). A holiday gets the week it falls in (Halloween and Canadian Thanksgiving get two weeks). The current one joins the subjects for Quick play, Puzzle sets and custom games, and the puzzle of the day uses it every day of a holiday and on weekends in a season.</li><li><b>Puzzle of the day</b> is the same for everyone, wherever they play. It's small on Monday and grows each day to a big Sunday puzzle. Solve it to stamp your calendar, then share how it went.</li><li><b>Puzzle sets</b> are a ladder of quick games: each starts at 5×5, you play 3 games per tier, and every tier's grid jumps a little more than the last (5, 6, 8, 11, 15…), with more words and shields. Choose Coffee Break (3 tiers) up to the Gigagrid Epic (15 tiers, ending at 110×110). Your place is saved, and giving up starts the climb over.</li><li><b>Power-ups</b> (the round <i data-ico="spark"></i> button in a game): Lantern glows softly where a few hidden words are, Spotlight flashes their first letters, Shield breaker finds a copy of a shielded word, and Freeze stops the timer for a while. Lantern and Spotlight last a few seconds and work on what's on your screen. Bigger puzzles get stronger power-ups: more words lit, for longer, more shields broken and a longer freeze. New players start with 3 each of the first three, and 3 Freezes arrive the first time you show the timer. Freeze only appears while the timer is showing. You also get one power-up as a gift each day you play, and more for finishing Puzzle sets. You can hold up to 20 of each and use up to 5 of each in a game. Games where you use one don't set best times.</li><li>Stuck for good? On the Paused screen, <b>Give up and show the answers</b> reveals every remaining word (after three confirmations). That game doesn’t count toward your time, stats or achievements.</li><li>Every puzzle <b>saves automatically.</b> Tap <b>Continue</b> on the home screen to jump back in, or open <b>Saved games</b> for older puzzles. Finished puzzles are kept under <b>Options › Stats and achievements</b>.</li><li>Each player has their own games and settings. Open <b>Options › Players and backup</b> to add players or back them up.</li></ul>
 <h3><i>6</i>Make it yours</h3>
 <ul><li>Open <b>Options › Appearance and sound</b> for colors, fonts, the word list layout, hints, animations and sound.</li><li>Changed something by mistake? Use <b>Undo</b> at the top of the Appearance menu.</li></ul>
 <button id="helpGo" class="primary" type="button">Got it</button>
@@ -2755,15 +2755,29 @@ const pwTotal=()=>PW_KINDS.reduce((a,k)=>a+(pwUsable(k)?(G?pwLeftHere(k):STATS.p
 /* gives n random power-ups (Freeze only to players who show the timer), never above 5 of a kind; returns what was given */
 function grantPw(n){const got=[];for(let i=0;i<n;i++){const pool=[['lantern',35],['spot',35],['shield',20],['freeze',look.timer==='show'?10:0]].filter(([k,w])=>w&&STATS.pw[k]<PW_CAP);
   if(!pool.length)break;let r=Math.random()*pool.reduce((a,x)=>a+x[1],0),k=pool[0][0];for(const [kk,w] of pool){if((r-=w)<0){k=kk;break}}STATS.pw[k]++;got.push(k)}
-  if(got.length){saveStats();updPw()}return got}
+  /* on the main page the balance counts up right away, not the next time the page opens */
+  if(got.length){saveStats();updPw();if($('#game').hidden&&!$('#pgHome').hidden)renderWallet()}return got}
 const pwList=got=>{const c={};got.forEach(k=>c[k]=(c[k]||0)+1);return Object.keys(c).map(k=>`{${k}} ${PW[k].n}${c[k]>1?' ×'+c[k]:''}`).join(', ')};
 /* one gift a day, the first time the game is opened that day; nothing is lost on days you don't play */
 /* the gift belongs to whoever is playing, so it waits until a player is picked (and any welcome or tour is done) */
 let giftT=0,landed=false;
-function dailyGift(){if(!META||!STATS)return;const k=dayKey();if(STATS.giftDay===k)return;
-  if(!landed||['files','welcome','tour','askDlg'].some(id=>{const e=$('#'+id);return e&&!e.hidden})){clearTimeout(giftT);giftT=setTimeout(dailyGift,1500);return}
-  STATS.giftDay=k;const got=grantPw(1);saveStats();
-  if(got.length)toast(`{gift} Daily gift: ${pwList(got)}. Find your power-ups in the {spark} button during a game.`,4500)}
+/* a named gift: n of each kind, up to the limit; returns what was really given */
+function giveKinds(kinds,n){const got=[];for(const k of kinds)for(let i=0;i<n&&STATS.pw[k]<PW_CAP;i++){STATS.pw[k]++;got.push(k)}
+  if(got.length){updPw();if($('#game').hidden&&!$('#pgHome').hidden)renderWallet()}return got}
+/* Freeze belongs with the timer: it's only shown (and only useful) while the timer is */
+const frzOn=()=>look.timer==='show'||!!(G&&!G.done&&!$('#game').hidden&&tmOf()==='show');
+/* gifts, one at a time: a welcome gift once per player (instead of that day's gift), one power-up a day,
+   and three Freezes the first time a player shows the timer */
+function dailyGift(){if(!META||!STATS||STATS_PID!==META.active)return;const k=dayKey(),wel=!STATS.welGift,day=STATS.giftDay!==k,frz=!STATS.frzGift&&frzOn();if(!wel&&!day&&!frz)return;
+  const again=ms=>{clearTimeout(giftT);giftT=setTimeout(dailyGift,ms)};
+  if(!landed||['files','welcome','tour','askDlg','help'].some(id=>{const e=$('#'+id);return e&&!e.hidden})){again(1500);return}
+  if(wel){STATS.welGift=1;STATS.giftDay=k;const got=giveKinds(['lantern','spot','shield'],3);saveStats();
+    if(got.length)toast(`{gift} ${STATS.puzzles?'A gift for you':'Welcome gift'}: ${pwList(got)}. Tap one on the main page to see what it does.`,6000)}
+  else if(day){STATS.giftDay=k;const got=grantPw(1);saveStats();
+    if(got.length)toast(`{gift} Daily gift: ${pwList(got)}. Find your power-ups in the {spark} button during a game.`,4500)}
+  else{STATS.frzGift=1;const got=giveKinds(['freeze'],3);saveStats();
+    if(got.length)toast(`{gift} The timer is on, so here's something for it: ${pwList(got)}. It stops the clock for a while.`,5500);return}
+  if(frz)again(6500)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){setTimeout(dailyGift,800);updDailyBtn()}});
 function updPw(){const box=$('#pw');if(!box)return;const on=G&&!G.done&&!$('#game').hidden&&$('#ready').hidden&&$('#viewBar').hidden;box.hidden=!on;$('#pwBtn').hidden=!on;if(!on){closePwTray();return}
   const n=pwTotal(),el=$('#pwN');if(n>(updPw.last|0)&&updPw.last!=null&&fxLevel()!=='off'){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}updPw.last=n;el.textContent=n?n:'';if(!$('#pwTray').hidden)renderPwTray()}
@@ -2870,7 +2884,7 @@ function syncRdyTm(started){
   box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tm===t));
   $('#rdyTmNote').textContent=t==='off'?'Relaxed game: no timer and no best time. Take all the time you like.':t==='show'?'The timer shows at the top while you play.':'Your time is kept quietly and shown when you finish.';
 }
-$('#rdyTm').onclick=e=>{const b=e.target.closest('[data-tm]');if(!b||!G||G.done)return;const started=G.words.some(w=>w.f)||G.elapsed>=1;if(started&&(b.dataset.tm==='off'||tmOf()==='off'))return;G.tm=b.dataset.tm;saveGame();updateMeta();syncRdyTm(started)};
+$('#rdyTm').onclick=e=>{const b=e.target.closest('[data-tm]');if(!b||!G||G.done)return;const started=G.words.some(w=>w.f)||G.elapsed>=1;if(started&&(b.dataset.tm==='off'||tmOf()==='off'))return;G.tm=b.dataset.tm;saveGame();updateMeta();syncRdyTm(started);if(G.tm==='show'){clearTimeout(giftT);giftT=setTimeout(dailyGift,700)}};
 $('#pauseBtn').onclick=()=>{if(G&&!G.done&&$('#ready').hidden)showReady()};
 addEventListener('keydown',e=>{if((e.key==='p'||e.key==='P')&&!e.ctrlKey&&!e.metaKey&&gameOn()&&!G.done&&!e.target.closest('input,textarea,select')){e.preventDefault();showReady();return}
   if(!$('#ready').hidden&&!$('#game').hidden&&$('#sheet').hidden&&$('#help').hidden&&(e.key==='Enter'||e.code==='Space')&&!e.target.closest('input,textarea,select')){e.preventDefault();startPlay()}});
@@ -3284,11 +3298,11 @@ let newColor=COLORS[1];
 $('#pcolors').innerHTML=COLORS.map(c=>`<button type="button" data-c="${c}" style="background:${c}" aria-label="Color ${c}" aria-pressed="false"></button>`).join('');
 const syncColors=()=>$$('#pcolors button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===newColor));
 $('#pcolors').addEventListener('click',e=>{const b=e.target.closest('button');if(b){newColor=b.dataset.c;syncColors()}});
-let PLAYER_PW={};
+let PLAYER_PW={},PLAYER_FRZ={};
 async function renderPlayers(){
-  const counts=await Promise.all(META.profiles.map(async p=>((await KV.get('saves:'+p.id))||[]).length)),pws=await Promise.all(META.profiles.map(async p=>p.id===META.active?STATS.pw:(cleanStats(await KV.get('stats:'+p.id))||{}).pw));PLAYER_PW=Object.fromEntries(META.profiles.map((p,i)=>[p.id,pws[i]]));
+  const counts=await Promise.all(META.profiles.map(async p=>((await KV.get('saves:'+p.id))||[]).length)),pws=await Promise.all(META.profiles.map(async p=>p.id===META.active?STATS.pw:(cleanStats(await KV.get('stats:'+p.id))||{}).pw));PLAYER_PW=Object.fromEntries(META.profiles.map((p,i)=>[p.id,pws[i]]));PLAYER_FRZ={};for(const p of META.profiles)PLAYER_FRZ[p.id]=await timerOf(p.id);
   const one=META.profiles.length<2;
-  $('#plist').innerHTML=META.profiles.map((p,i)=>{const cur=p.id===META.active;return `<div class="pr" data-id="${esc(p.id)}">${avSpan(p)}<div class="who"><b>${esc(p.name)}</b><span>${cur?'Playing now · ':''}${counts[i]} saved game${counts[i]===1?'':'s'}</span>${pwChipsHTML(pws[i],false,true)}</div><div class="pact">${cur?'':'<button class="play" data-act="play">Play</button>'}<button data-act="ren" aria-label="Edit name and color">Edit</button><button data-act="del" aria-label="Delete player">${TRASH}</button></div></div>`}).join('');
+  $('#plist').innerHTML=META.profiles.map((p,i)=>{const cur=p.id===META.active;return `<div class="pr" data-id="${esc(p.id)}">${avSpan(p)}<div class="who"><b>${esc(p.name)}</b><span>${cur?'Playing now · ':''}${counts[i]} saved game${counts[i]===1?'':'s'}</span>${pwChipsHTML(pws[i],false,true,PLAYER_FRZ[p.id])}</div><div class="pact">${cur?'':'<button class="play" data-act="play">Play</button>'}<button data-act="ren" aria-label="Edit name and color">Edit</button><button data-act="del" aria-label="Delete player">${TRASH}</button></div></div>`}).join('');
   syncColors();
 }
 function openPlayers(){if(!META)return;$('#players').hidden=false;renderPlayers()}
@@ -3373,7 +3387,7 @@ async function openFiles(o={}){
   for(const p of list){
     const st=p.id===META.active?STATS:cleanStats(await KV.get('stats:'+p.id)),sv=p.id===META.active?SAVES:((await KV.get('saves:'+p.id))||[]);
     const open=sv.filter(x=>!x.done).length,ach=Object.keys(st.ach||{}).length,last=Math.max(0,...sv.map(x=>x.updated||0));
-    cards.push(`<div class="fslot" data-id="${esc(p.id)}"><button class="fmain" data-act="load" type="button">${avSpan(p)}<span class="ft"><b>${esc(p.name)}${p.id===META.active&&!filesLaunch?' <small>Playing now</small>':''}</b><span>${st.puzzles.toLocaleString()} finished · ${ach} of ${ACH.length} achievements · ${fmtLong(st.playSec)}</span><span>${open?`${open} in progress · `:''}${last?`played ${ago(last)}`:'not played yet'}</span>${pwChipsHTML(st.pw)}</span></button><span class="fact"><button data-act="copy" type="button" aria-label="Copy ${esc(p.name)}">Copy</button><button data-act="del" type="button" aria-label="Delete ${esc(p.name)}">Delete</button></span></div>`);
+    cards.push(`<div class="fslot" data-id="${esc(p.id)}"><button class="fmain" data-act="load" type="button">${avSpan(p)}<span class="ft"><b>${esc(p.name)}${p.id===META.active&&!filesLaunch?' <small>Playing now</small>':''}</b><span>${st.puzzles.toLocaleString()} finished · ${ach} of ${ACH.length} achievements · ${fmtLong(st.playSec)}</span><span>${open?`${open} in progress · `:''}${last?`played ${ago(last)}`:'not played yet'}</span>${pwChipsHTML(st.pw,false,false,await timerOf(p.id))}</span></button><span class="fact"><button data-act="copy" type="button" aria-label="Copy ${esc(p.name)}">Copy</button><button data-act="del" type="button" aria-label="Delete ${esc(p.name)}">Delete</button></span></div>`);
   }
   const empty=Math.max(1,3-list.length);
   for(let i=0;i<empty;i++)cards.push(`<button class="fslot fempty" data-act="new" type="button"><span class="fplus" aria-hidden="true">+</span><span class="ft"><b>New file</b><span>Start fresh with your own name</span></span></button>`);
@@ -3436,7 +3450,7 @@ $('#plist').addEventListener('click',async e=>{
   if(act==='play'){await switchTo(id);$('#players').hidden=true}
   else if(act==='ren'){
     row.classList.add('editing');row.dataset.color=p.color;row.dataset.icon=validIcon(p.icon);
-    row.innerHTML=`${avSpan(p)}<input maxlength="24" value="${esc(p.name)}" aria-label="Player name"><div class="swatches eds" role="group" aria-label="Player color">${COLORS.map(c=>`<button type="button" data-act="col" data-c="${c}" style="background:${c}" aria-label="Color ${c}" aria-pressed="${c===p.color}"></button>`).join('')}</div><div class="avpick eds"></div><div class="pact"><button class="ok play" data-act="save">Save</button><button class="ok" data-act="cancel">Cancel</button></div><div class="pedPw"><small>Power-ups</small>${pwChipsHTML(PLAYER_PW[p.id],false,true)}</div>`;
+    row.innerHTML=`${avSpan(p)}<input maxlength="24" value="${esc(p.name)}" aria-label="Player name"><div class="swatches eds" role="group" aria-label="Player color">${COLORS.map(c=>`<button type="button" data-act="col" data-c="${c}" style="background:${c}" aria-label="Color ${c}" aria-pressed="${c===p.color}"></button>`).join('')}</div><div class="avpick eds"></div><div class="pact"><button class="ok play" data-act="save">Save</button><button class="ok" data-act="cancel">Cancel</button></div><div class="pedPw"><small>Power-ups</small>${pwChipsHTML(PLAYER_PW[p.id],false,true,PLAYER_FRZ[p.id])}</div>`;
     const inp=row.querySelector('input'),av=row.querySelector('.av');inp.focus();inp.select();
     inp.addEventListener('keydown',ev=>{if(ev.key==='Enter')row.querySelector('[data-act=save]').click()});
     inp.addEventListener('input',()=>{if(!row.dataset.icon)av.innerHTML=avInner('',inp.value||p.name)});
@@ -3607,6 +3621,7 @@ let lastTimer;
 function lookChanged(){try{musApply();musTick()}catch(e){}
   if(G&&lastSelMode&&lastSelMode!==look.selMode){panMode=look.selMode==='tap';G.move=undefined;$('#panBtn').setAttribute('aria-pressed',panMode);setCursor()}lastSelMode=look.selMode;
   if(lastTimer!==undefined&&lastTimer!==look.timer&&G&&!G.done&&(look.timer==='show'||look.timer==='hide')&&tmOf()!=='off'){G.tm=look.timer;saveGame();updateMeta()}lastTimer=look.timer;
+  if(STATS_PID&&look.timer==='show'){clearTimeout(giftT);giftT=setTimeout(dailyGift,700)}if($('#game').hidden&&!$('#pgHome').hidden)renderWallet();
   applyTheme();savePrefs();syncShow();if(typeof syncHist==='function'&&startLook!==undefined)try{syncHist()}catch(e){}drawPreviews();
   applyLayout();
   if(G&&!$('#game').hidden){snap=null;clearTimeout(snapT);snapT=setTimeout(()=>{buildSnap();req()},160);req()}
@@ -3789,12 +3804,12 @@ function renderUnl(){const box=$('#unlBox');if(!box)return;
       return `<button type="button" class="ut" data-k="${u.k}" data-v="${u.v}" aria-pressed="${on}"${ok?'':' disabled'}>${ok?'':'<span class="lk" aria-hidden="true">'+ico('lock')+'</span>'}<span class="ui" aria-hidden="true">${u.i}</span><b>${esc(u.n)}</b>${ok?(on?'<small>In use</small>':''):`<small>${esc(u.need)}${p?` · ${Math.min(p[0],p[1]).toLocaleString()}/${p[1].toLocaleString()}`:''}</small>${p?`<span class="ubar" aria-hidden="true"><i style="width:${Math.min(100,Math.round(p[0]/p[1]*100))}%"></i></span>`:''}`}</button>`}).join('')}</div>`}).join('');
 }
 document.addEventListener('click',e=>{const b=e.target.closest('#unlBox .ut');if(!b||b.disabled)return;beforeLook(true);look[b.dataset.k]=b.dataset.v;lookChanged();renderUnl();if(b.dataset.k==='celebrate')previewFx(b.dataset.v)});
-const STATS_BASE={dailyDone:0,puzzles:0,perfect:0,setsDone:0,giftDay:'',words:0,shields:0,playSec:0,hints:0,quick:0,frenzy:0,lastDay:'',streak:0,bestStreak:0};
+const STATS_BASE={dailyDone:0,puzzles:0,perfect:0,setsDone:0,giftDay:'',welGift:0,frzGift:0,words:0,shields:0,playSec:0,hints:0,quick:0,frenzy:0,lastDay:'',streak:0,bestStreak:0};
 /* you can hold up to 20 of each, and use up to 5 of each in any one game */
 const PW_KINDS=['lantern','spot','shield','freeze'],PW_CAP=20,PW_GAME=5;
 const pwUsedHere=k=>G&&G.pwUse?G.pwUse[k]|0:0,pwLeftHere=k=>Math.max(0,Math.min(STATS.pw[k]|0,PW_GAME-pwUsedHere(k)));
 /* power-up balances, shown on the main page, the player list, the file select and the name editor */
-function pwChipsHTML(pw,labels,tap){pw=pw||{};return `<span class="pwChips" ${tap?'role="group" ':''}aria-label="Power-ups: ${PW_KINDS.map(k=>`${pw[k]|0} ${PW[k].n}`).join(', ')}"><span class="pwIn">${PW_KINDS.map(k=>`<${tap?`button type="button" data-n="${pw[k]|0}" aria-label="${PW[k].n}: ${pw[k]|0}. What it does"`:'span'} class="pwc${pw[k]|0?'':' z'}" data-k="${k}" title="${PW[k].n}"><i>${PW[k].i}</i><b>${pw[k]|0}</b>${labels?`<small>${PW[k].n}</small>`:''}</${tap?'button':'span'}>`).join('')}</span></span>`}
+function pwChipsHTML(pw,labels,tap,frz){pw=pw||{};const KS=PW_KINDS.filter(k=>k!=='freeze'||(frz===undefined?look.timer==='show':frz));return `<span class="pwChips" ${tap?'role="group" ':''}aria-label="Power-ups: ${KS.map(k=>`${pw[k]|0} ${PW[k].n}`).join(', ')}"><span class="pwIn">${KS.map(k=>`<${tap?`button type="button" data-n="${pw[k]|0}" aria-label="${PW[k].n}: ${pw[k]|0}. What it does"`:'span'} class="pwc${pw[k]|0?'':' z'}" data-k="${k}" title="${PW[k].n}"><i>${PW[k].i}</i><b>${pw[k]|0}</b>${labels?`<small>${PW[k].n}</small>`:''}</${tap?'button':'span'}>`).join('')}</span></span>`}
 /* tap a power-up's balance to read what it does, how many you have and the limits (a tap in a game still uses it) */
 const PW_INFO={
   lantern:'Dims the puzzle for a few seconds and glows softly where hidden words are. It shows the area, not the exact letters.',
@@ -3807,11 +3822,13 @@ function pwInfo(k,n){if(!PW[k])return;const full=n>=PW_CAP;
   $('#askX').innerHTML=`<span class="pwiD">${PW_INFO[k]} Bigger puzzles make it stronger.</span><span class="pwiN"><span><b>${n}</b> of ${PW_CAP}</span><small>${full?"That's the most you can hold":'You can hold up to '+PW_CAP}</small></span><span class="pwiB" aria-hidden="true"><i style="width:${Math.min(100,n/PW_CAP*100)}%;background:${ICO[k][1]}"></i></span><span class="pwiD">Use up to ${PW_GAME} in one game, from the ${ico('spark')} button. ${k==='freeze'?'You only get these while your timer is set to show.':'You get one power-up as a gift each day you play, and more for finishing Puzzle sets.'}</span>`}
 document.addEventListener('click',e=>{const b=e.target.closest('button.pwc');if(!b)return;e.stopPropagation();e.preventDefault();pwInfo(b.dataset.k,+b.dataset.n)},true);
 /* the main page's balances count up with a pop and a little "+1" whenever you've gained some since you last looked */
+/* does this player's timer show? (decides whether their Freeze count does) */
+const timerOf=async pid=>pid===META.active?look.timer==='show':(((await KV.get('prefs:'+pid))||{}).look||{}).timer==='show';
 function renderWallet(){const box=$('#pwWal');if(!box||!META||!STATS)return;const pw=STATS.pw||{},key='ws.pwSeen.'+META.active,seen=store.get(key,null)||pw;
   box.innerHTML=pwChipsHTML(pw,false,true);
-  if(fxLevel()!=='off')PW_KINDS.forEach((k,i)=>{const d=(pw[k]|0)-(seen[k]|0);if(d>0){const c=box.querySelector(`.pwc[data-k=${k}]`),b=c.querySelector('b');b.textContent=seen[k]|0;
+  if(fxLevel()!=='off')PW_KINDS.forEach((k,i)=>{const d=(pw[k]|0)-(seen[k]|0);if(d>0){const c=box.querySelector(`.pwc[data-k=${k}]`);if(!c)return;const b=c.querySelector('b');b.textContent=seen[k]|0;
     setTimeout(()=>{b.textContent=pw[k]|0;c.classList.add('pop');c.insertAdjacentHTML('beforeend',`<span class="plus">+${d}</span>`);try{sndFound(0)}catch(e){}setTimeout(()=>{c.classList.remove('pop');const p=c.querySelector('.plus');if(p)p.remove()},1600)},450+i*260)}});
-  store.set(key,Object.fromEntries(PW_KINDS.map(k=>[k,pw[k]|0])))}
+  store.set(key,Object.fromEntries(PW_KINDS.map(k=>[k,k==='freeze'&&look.timer!=='show'?Math.min(seen[k]|0,pw[k]|0):pw[k]|0])))}
 const STATS_EMPTY=()=>({...STATS_BASE,daily:{},best:{},ach:{},themes:[],levels:[],setDone:{},pw:{lantern:0,spot:0,shield:0,freeze:0},pwKinds:[]});
 let STATS=STATS_EMPTY();
 function cleanStats(o){
@@ -3828,7 +3845,8 @@ function cleanStats(o){
   st.daily={};const dl=o&&o.daily;if(dl&&typeof dl==='object')for(const k of Object.keys(dl).sort().slice(-400)){const v=dl[k];if(/^\d{4}-\d\d-\d\d$/.test(k)&&v&&typeof v==='object')st.daily[k]={gid:typeof v.gid==='string'?v.gid:'',done:!!v.done,pf:!!v.pf,gu:!!v.gu,t:+v.t||0,n:+v.n||0}}
   return st;
 }
-async function loadStats(){STATS=cleanStats(await KV.get('stats:'+META.active));checkAch({silent:true});checkUnl();setTimeout(dailyGift,1200);setTimeout(testerFill,1300)}
+let STATS_PID=null; /* whose stats are loaded, so a gift never lands on the wrong player mid-switch */
+async function loadStats(){const pid=META.active;STATS=cleanStats(await KV.get('stats:'+pid));STATS_PID=pid;checkAch({silent:true});checkUnl();setTimeout(dailyGift,1200);setTimeout(testerFill,1300)}
 function saveStats(){if(META)KV.set('stats:'+META.active,STATS)}
 const dayKey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 function markPlayedToday(){
