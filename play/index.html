@@ -1171,7 +1171,13 @@ body:has(#game:not([hidden])):has(#achPop:not([hidden])) #toast{top:calc(var(--b
 <span id="undoTxt">Saved game deleted</span><button id="undoDel" type="button">↶ Undo <b id="undoN">10</b></button><button id="undoX" type="button" aria-label="Close and delete now" title="Close and delete now">✕</button><i id="undoProg"></i>
 </div>
 
-<style>#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:15px;max-width:90vw;text-align:center;pointer-events:none}</style>
+<style>#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:15px;width:max-content;max-width:min(90vw,440px);text-align:center;text-wrap:balance;pointer-events:none}
+/* gifts: a heading, then one power-up per line with its icon, name and amount lined up */
+.gfH{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:16px}
+.gfL{display:grid;grid-template-columns:auto auto auto;justify-content:center;align-items:center;gap:7px 10px;margin:10px 0;text-align:left;white-space:nowrap}
+.gfL b{font-weight:800;font-variant-numeric:tabular-nums}
+.gfN{display:block;font-weight:500;font-size:14px;opacity:.85}
+.pwI{white-space:nowrap}</style>
 <div id="selPop" hidden aria-live="polite"></div>
 <div id="toast" role="status" aria-live="polite" hidden>
 </div>
@@ -1295,11 +1301,25 @@ const FONTS={pixel:'"Press Start 2P",ui-monospace,monospace',sans:'system-ui,Rob
 let look={...LOOK_BASE};
 
 const rgba=(hex,a)=>{const n=parseInt(hex.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`};
+/* rainbow letters: each hue is made darker (or lighter, on a dark background) until it stands out clearly from what's behind it */
+const relLum=(r,g,b)=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(r)+.7152*f(g)+.0722*f(b)};
+const hexRgb=h=>{const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255]};
+const hslRgb=(h,s,l)=>{s/=100;l/=100;const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return 255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))};return[f(0),f(8),f(4)]};
+const rbCache={};
+function rainbowInk(){const k=[look.bgMode,look.bg1,look.bg2,look.board,look.boardAlpha].join();if(rbCache[k])return rbCache[k];
+  const base=look.bgMode==='solid'?[hexRgb(look.bg1)]:look.bgMode==='gradient'?[hexRgb(look.bg1),hexRgb(look.bg2)]:[0,60,120,180,240,300].map(h=>hslRgb(h,75,82));
+  const bd=hexRgb(look.board),a=look.boardAlpha||0,ls=base.map(c=>relLum(...c.map((v,i)=>v*(1-a)+bd[i]*a))),lo=Math.min(...ls),hi=Math.max(...ls);
+  const dark=(lo+.05)/.05>=1.05/(hi+.05),out=[];
+  for(let i=0;i<=24;i++){const h=i*15;let l=56;
+    for(;l>14&&l<92;l+=dark?-1:1){const L=relLum(...hslRgb(h,90,l));if((dark?(lo+.05)/(L+.05):(L+.05)/(hi+.05))>=5)break}
+    out.push(`hsl(${h%360},90%,${l}%)`)}
+  return rbCache[k]=out}
 function paint(ctx,mode,c1,c2,ang,x,y,w,h,light,bal=0,blend=100){
   if(mode==='solid')return c1;
   const a=ang*Math.PI/180,cx=x+w/2,cy=y+h/2,r=(Math.abs(Math.cos(a))*w+Math.abs(Math.sin(a))*h)/2||1;
   const g=ctx.createLinearGradient(cx-Math.cos(a)*r,cy-Math.sin(a)*r,cx+Math.cos(a)*r,cy+Math.sin(a)*r);
-  if(mode==='rainbow'){for(let i=0;i<=6;i++)g.addColorStop(i/6,`hsl(${i*60},${light>70?75:90}%,${light}%)`)}
+  if(mode==='rainbow'&&light<70)rainbowInk().forEach((c,i,A)=>g.addColorStop(i/(A.length-1),c));
+  else if(mode==='rainbow'){for(let i=0;i<=6;i++)g.addColorStop(i/6,`hsl(${i*60},${light>70?75:90}%,${light}%)`)}
   else{const m=.5-Math.max(-90,Math.min(90,bal))/200,hw=Math.max(0,Math.min(100,blend))/100*Math.min(m,1-m);
     g.addColorStop(0,c1);g.addColorStop(Math.max(0,m-hw),c1);g.addColorStop(Math.min(1,m+hw),c2);g.addColorStop(1,c2)}
   return g;
@@ -2682,7 +2702,7 @@ $('#panBtn').onclick=()=>{panMode=!panMode;$('#panBtn').setAttribute('aria-press
 $('#fitBtn').onclick=()=>{const s=fitScale();flyTo(G.nx*C/2,G.ny*C/2,s)};
 let toastT=0;
 /* messages stay up long enough to read at a relaxed pace (about 3 words a second, plus a moment to notice them); longer ones can be tapped away */
-function toast(t,ms){const el=$('#toast');if(!$('#game').hidden)document.documentElement.style.setProperty('--barH',$('#bar').offsetHeight+'px');el.innerHTML=icoText(t);el.hidden=false;
+function toast(t,ms,html){const el=$('#toast');if(!$('#game').hidden)document.documentElement.style.setProperty('--barH',$('#bar').offsetHeight+'px');el.innerHTML=html||icoText(t);el.hidden=false;
   const words=String(t).trim().split(/\s+/).length,d=Math.max(ms||1600,1800+words*340);el.style.pointerEvents=d>4000?'auto':'none';el.title=d>4000?'Tap to close':'';
   clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,d)}
 $('#toast').addEventListener('click',()=>{$('#toast').hidden=true;clearTimeout(toastT)});
@@ -2757,7 +2777,10 @@ function grantPw(n){const got=[];for(let i=0;i<n;i++){const pool=[['lantern',35]
   if(!pool.length)break;let r=Math.random()*pool.reduce((a,x)=>a+x[1],0),k=pool[0][0];for(const [kk,w] of pool){if((r-=w)<0){k=kk;break}}STATS.pw[k]++;got.push(k)}
   /* on the main page the balance counts up right away, not the next time the page opens */
   if(got.length){saveStats();updPw();if($('#game').hidden&&!$('#pgHome').hidden)renderWallet()}return got}
-const pwList=got=>{const c={};got.forEach(k=>c[k]=(c[k]||0)+1);return Object.keys(c).map(k=>`{${k}} ${PW[k].n}${c[k]>1?' ×'+c[k]:''}`).join(', ')};
+const pwCount=got=>{const c={};got.forEach(k=>c[k]=(c[k]||0)+1);return c};
+function giftToast(title,got,note,ms){const c=pwCount(got);
+  toast(`${title}: ${pwList(got)}. ${note}`,ms,`<div class="gfH">${ico('gift')}<span>${esc(title)}</span></div><div class="gfL">${Object.keys(c).map(k=>`${ico(k)}<span>${PW[k].n}</span><b>×${c[k]}</b>`).join('')}</div><span class="gfN">${icoText(note)}</span>`)}
+const pwList=got=>{const c=pwCount(got);return Object.keys(c).map(k=>`{${k}} ${PW[k].n}${c[k]>1?' ×'+c[k]:''}`).join(', ')};
 /* one gift a day, the first time the game is opened that day; nothing is lost on days you don't play */
 /* the gift belongs to whoever is playing, so it waits until a player is picked (and any welcome or tour is done) */
 let giftT=0,landed=false;
@@ -2772,11 +2795,11 @@ function dailyGift(){if(!META||!STATS||STATS_PID!==META.active)return;const k=da
   const again=ms=>{clearTimeout(giftT);giftT=setTimeout(dailyGift,ms)};
   if(!landed||['files','welcome','tour','askDlg','help'].some(id=>{const e=$('#'+id);return e&&!e.hidden})){again(1500);return}
   if(wel){STATS.welGift=1;STATS.giftDay=k;const got=giveKinds(['lantern','spot','shield'],3);saveStats();
-    if(got.length)toast(`{gift} ${STATS.puzzles?'A gift for you':'Welcome gift'}: ${pwList(got)}. Tap one on the main page to see what it does.`,6000)}
+    if(got.length)giftToast(STATS.puzzles?'A gift for you':'Welcome gift',got,'Tap one on the main page to see what it does.',6000)}
   else if(day){STATS.giftDay=k;const got=grantPw(1);saveStats();
-    if(got.length)toast(`{gift} Daily gift: ${pwList(got)}. Find your power-ups in the {spark} button during a game.`,4500)}
+    if(got.length)giftToast('Daily gift',got,'Find your power-ups in the {spark} button during a game.',4500)}
   else{STATS.frzGift=1;const got=giveKinds(['freeze'],3);saveStats();
-    if(got.length)toast(`{gift} The timer is on, so here's something for it: ${pwList(got)}. It stops the clock for a while.`,5500);return}
+    if(got.length)giftToast('A gift for your timer',got,'It stops the clock for a while.',5500);return}
   if(frz)again(6500)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){setTimeout(dailyGift,800);updDailyBtn()}});
 function updPw(){const box=$('#pw');if(!box)return;const on=G&&!G.done&&!$('#game').hidden&&$('#ready').hidden&&$('#viewBar').hidden;box.hidden=!on;$('#pwBtn').hidden=!on;if(!on){closePwTray();return}
@@ -2858,7 +2881,7 @@ function setCard(sr){
   const d=sr.d,a=$('#again');$('#winPreset').hidden=true;
   if(sr.next){const tEnd=sr.k%TIER===0;$('#winH').textContent=look.fxStyle==='pixel'?(tEnd?`TIER ${tierOf(sr.k-1)+1} CLEAR!`:`STAGE ${sr.k} CLEAR!`):(tEnd?`Tier ${tierOf(sr.k-1)+1} complete!`:`Game ${(sr.k-1)%TIER+1} of ${TIER} done!`);a.firstChild.textContent=tEnd?'Next tier':'Next game';$('#againSub').textContent=`${setPos(d,sr.k)} · ${setSz(sr.k,d.id)}`;$('#winTxt').insertAdjacentHTML('beforeend',setBarHTML(d.len,sr.k,false))}
   else if(sr.complete){const R=sr.run;$('#winH').textContent=look.fxStyle==='pixel'?'SET COMPLETE!':'Set complete!';
-    $('#winTxt').innerHTML=`You climbed the whole ${esc(d.name)}: ${d.len} games in ${d.len/TIER} tiers, ${setSz(0,d.id)} to ${setSz(d.len-1,d.id)}, ${R.words.toLocaleString()} words found${look.timer==='show'?' in '+fmt(R.secs):''}${R.hints?'':', without a single hint'}.`+(sr.rw&&sr.rw.length?`<span class="wperf">${ico('gift')} Reward: ${icoText(pwList(sr.rw))}</span>`:'')+((nx=>nx&&(STATS.setDone||{})[d.id]===1?`<span class="unlk"><svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><path class="shk" d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3"/><rect x="5" y="11" width="14" height="10" rx="2.5"/></svg> ${esc(nx.name)} is now unlocked</span>`:'')(SETS[SETS.findIndex(x=>x.id===d.id)+1]))+setBarHTML(d.len,d.len,false);
+    $('#winTxt').innerHTML=`You climbed the whole ${esc(d.name)}: ${d.len} games in ${d.len/TIER} tiers, ${setSz(0,d.id)} to ${setSz(d.len-1,d.id)}, ${R.words.toLocaleString()} words found${look.timer==='show'?' in '+fmt(R.secs):''}${R.hints?'':', without a single hint'}.`+(sr.rw&&sr.rw.length?`<span class="wperf">${ico('gift')} Reward: ${pwList(sr.rw).split(', ').map(x=>`<span class="pwI">${icoText(x)}</span>`).join(', ')}</span>`:'')+((nx=>nx&&(STATS.setDone||{})[d.id]===1?`<span class="unlk"><svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><path class="shk" d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3"/><rect x="5" y="11" width="14" height="10" rx="2.5"/></svg> ${esc(nx.name)} is now unlocked</span>`:'')(SETS[SETS.findIndex(x=>x.id===d.id)+1]))+setBarHTML(d.len,d.len,false);
     {const u=$('#winTxt .unlk');if(u){if(fxLevel()==='off')u.className='wperf';else setTimeout(sndUnlock,1500)}}
     a.firstChild.textContent='Choose another set';$('#againSub').textContent=`${(STATS.setsDone||0).toLocaleString()} set${STATS.setsDone===1?'':'s'} completed`}
   else if(sr.ended){a.firstChild.textContent=`Try ${d.name} again`;$('#againSub').textContent=`Start over at ${setSz(0,d.id)}`}
