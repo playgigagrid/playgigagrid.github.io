@@ -623,6 +623,7 @@ html:has(#stepNav:not([hidden])){scroll-padding-bottom:170px}
 <button id="howBtn2" class="ib" aria-label="How to play" title="How to play"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 015.4 1c0 1.9-2.7 2.4-2.7 4"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/></svg></button>
 <button id="lookBtn2" class="ib" aria-label="Change appearance" title="Change appearance"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c1.2 0 1.8-.8 1.8-1.7 0-.9-.7-1.3-.7-2.2 0-1 .8-1.6 1.8-1.6H17a4 4 0 004-4c0-4.7-4-8.5-9-8.5z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></button>
 </header>
+<p id="firstTip" role="status" hidden></p>
 <div id="main">
 <div id="wrap"><div id="pw" hidden><div id="pwTray" hidden></div></div><canvas id="cv" aria-label="Word search grid"></canvas><canvas id="mini" aria-label="Mini-map: tap to jump there"></canvas></div>
 <div id="ready" hidden role="dialog" aria-modal="true" aria-labelledby="rdyT">
@@ -863,6 +864,7 @@ details.cgrp .cbody{padding-bottom:8px;animation:cOpen .2s ease-out}
 <div id="files" hidden role="dialog" aria-labelledby="filesT">
 <div class="fwrap">
 <div class="fhead"><span class="flogo">Gigagrid</span><button id="filesBack" class="pgback" type="button" hidden>‹ Back</button></div>
+<button id="playNow" type="button" hidden><span class="pnI"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></span><span class="ft"><b>Play now</b><span>Start with a small, easy word search. No setup.</span></span></button>
 <h2 id="filesT">Choose a file</h2>
 <div id="fileList" class="fileList"></div>
 <p class="pnote">Each file has its own games, settings, stats and achievements, all kept on this device.</p>
@@ -899,6 +901,12 @@ details.cgrp .cbody{padding-bottom:8px;animation:cOpen .2s ease-out}
 .cpSw{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:6px;margin-bottom:14px}
 .cpSw button{aspect-ratio:1;min-height:34px;border-radius:50%;border:2px solid var(--line);padding:0}
 #presetDlg{z-index:45}
+/* while the on-screen keyboard is up, sheets and pages stay above it (--kb = how much of the screen it covers) */
+html.kbOn .ov{padding-bottom:var(--kb)}
+html.kbOn .ov .panel,html.kbOn .ov .wcard{max-height:calc(100vh - var(--kb) - 14px);overflow-y:auto}
+html.kbOn #files,html.kbOn #home{padding-bottom:calc(var(--kb) + 24px)!important}
+html.kbOn #stepNav{visibility:hidden}html.kbOn #tip{display:none}
+#drawer.kbUp{z-index:6;box-shadow:0 0 0 1px var(--line)}
 #dToday h3{margin:0 0 2px;font-size:22px}#dToday p{margin:0;color:var(--mute)}#dToday .row2{display:flex;gap:8px;margin-top:12px}#dToday .row2 button{flex:1}
 .dcalh{display:flex;align-items:center;justify-content:space-between;gap:8px}.dcalh h3{margin:0;font-size:18px}.dnav{min-width:44px;min-height:40px;padding:0;font-size:22px}
 .dcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
@@ -988,6 +996,11 @@ details.cgrp .cbody{padding-bottom:8px;animation:cOpen .2s ease-out}
 .fwrap{max-width:560px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
 .fhead{display:flex;align-items:center;justify-content:space-between;min-height:44px}
 .flogo{font-size:22px;font-weight:900;letter-spacing:-.02em}
+#playNow{display:flex;align-items:center;gap:14px;width:100%;margin:14px 0 26px;padding:14px;min-height:92px;border:2px solid #ffd60a;border-radius:18px;background:#ffd60a;color:#0a0a0a;text-align:start}
+#firstTip{flex:none;display:grid;place-items:center;min-height:62px;margin:0;padding:10px 14px;background:#ffd60a;color:#0a0a0a;font-size:15px;font-weight:600;line-height:1.35;text-align:center;text-wrap:balance}
+#playNow[hidden]{display:none}#playNow .ft{display:flex;flex-direction:column;gap:2px;min-width:0}#playNow b{font-size:24px;font-weight:900;line-height:1.2}#playNow .ft>span{font-size:15px}
+#playNow .pnI{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:#0a0a0a;color:#ffd60a;font-size:26px}
+#playNow:not([hidden])+#filesT{font-size:22px;border-bottom-width:3px}
 #filesT{font-size:32px;font-weight:900;margin:14px 0 12px;padding-bottom:10px;border-bottom:4px solid #1fb26b}
 .fileList{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
 .fslot{display:flex;align-items:stretch;border:2px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg)}
@@ -2415,7 +2428,7 @@ function shieldFx(i){
 function chipFx(i,opt){
   opt=opt||{};const chip=$(`#chips [data-i="${i}"]`);if(!chip)return;
   {const lv0=fxLevel();setTimeout(()=>{reorderChips(lv0!=='off'&&look.anim!=='off');sizePanel(true)},lv0==='off'?0:lv0==='full'?760:460)}
-  const lv=fxLevel(),hide=$('#hideF').checked,done=()=>{chip.classList.add('f');if(opt.shatter&&(lv==='off'||!chip.offsetParent)){const sh=chip.querySelector('.sh');if(sh)sh.remove()}filterChips()};
+  const lv=fxLevel(),hide=$('#hideF').checked,done=()=>{chip.classList.add('f');if(opt.shatter&&(lv==='off'||!chip.offsetParent)){const sh=chip.querySelector('.sh');if(sh)sh.remove()}queueChips(filterChips,lv!=='off'&&look.anim!=='off')};
   if(lv==='off'||!chip.offsetParent||!chip.animate)return done();
   const run=()=>{
     if(opt.shatter)shatterBadge(chip.querySelector('.sh'));else if(lv==='full')burstAt(chip);
@@ -2605,7 +2618,7 @@ function syncWho(){const p=prof(),b=$('#gAv');if(!p){b.hidden=true;$('#rdyWho').
     $('#rdyWho').innerHTML=`${avSpan(p)}<span>Playing as</span><b>${esc(p.name)}</b>`}
   b.hidden=false;$('#rdyWho').hidden=false}
 $('#gAv').onclick=()=>{const p=prof();if(p)toast(`Playing as ${p.name}`)};
-function updateMeta(){syncWho();
+function updateMeta(){syncWho();firstTip();
   $('#cnt').textContent=`${findGot().toLocaleString()}/${findTotal().toLocaleString()}`;
   fitMeta();$('#pauseBtn').title=`Pause · ${G.label} · ${G.N}×${G.N}${tmOf()==='off'?' · relaxed game':''}`;topTime();
 }
@@ -2622,19 +2635,37 @@ function renderChips(){
 }
 function filterChips(){
   const q=$('#q').value.trim().toUpperCase().replace(/[^A-Z]/g,''),hf=$('#hideF').checked;
-  for(const b of $('#chips').children){const w=G.words[+b.dataset.i];b.hidden=(hf&&w.f)||(q&&!w.g.includes(q))}
+  for(const b of $$('#chips .chip')){const w=G.words[+b.dataset.i];b.hidden=(hf&&w.f)||(q&&!w.g.includes(q))}
 }
 $('#q').addEventListener('input',filterChips);$('#hideF').addEventListener('change',filterChips);
-/* move found words to the end: every chip glides from its old spot to its new one */
+/* the word list moves like a queue: after a change, words slide left to fill the space, one just after another. A word that
+   moves up a row slips off the left edge and comes in at the right of the row above, so words never cross over each other. */
+function queueChips(change,animate){
+  const box=$('#chips'),all=()=>[...box.querySelectorAll('.chip')];
+  if(!animate||!box.animate){change();return}
+  const pos=k=>{const c=k.getBoundingClientRect(),b=box.getBoundingClientRect();return {x:c.left-b.left+box.scrollLeft,y:k.offsetTop,w:c.width,top:c.top-b.top}};
+  const was=new Map(all().map((k,i)=>[k,{...pos(k),i}]));
+  change();
+  const view=box.clientHeight,now=all();for(const k of now)if(k._q){k._q.cancel();k._q=null}
+  let n=0;const late=[];
+  now.forEach((k,i)=>{const a=was.get(k);if(!a||k.hidden||!a.w)return;const b=pos(k),dx=a.x-b.x,row=Math.abs(a.y-b.y)>k.offsetHeight/2;
+    if(!row&&Math.abs(dx)<1)return;
+    if((a.top<-40||a.top>view)&&(b.top<-40||b.top>view))return; /* out of sight: no need to move it */
+    const dy=a.y-b.y;if(i>a.i){late.push([k,dx,dy]);return}
+    const o={duration:row?420:320,delay:110+Math.min(n++*28,260),easing:'cubic-bezier(.3,.7,.2,1)',fill:'backwards'};
+    k._q=k.animate(row?[{transform:`translate(${dx}px,${dy}px)`,opacity:1},{transform:`translate(${dx-34}px,${dy}px)`,opacity:0,offset:.45},{transform:'translateX(34px)',opacity:0,offset:.46},{transform:'none',opacity:1}]
+      :[{transform:`translateX(${dx}px)`},{transform:'none'}],o)});
+  /* the found word fades out where it was, and shows up at the end once the others have moved over */
+  const T=110+Math.min(n*28,260)+320+200;
+  for(const [k,dx,dy] of late)k._q=k.animate([{transform:`translate(${dx}px,${dy}px)`,opacity:1},{transform:`translate(${dx}px,${dy}px) scale(.7)`,opacity:0,offset:170/T},{transform:'scale(.7)',opacity:0,offset:1-200/T},{transform:'none',opacity:1}],{duration:T,easing:'linear',fill:'backwards'})
+}
+/* move found words to the end */
 function reorderChips(animate){
-  if(look.foundEnd===false||!G)return;const box=$('#chips'),kids=[...box.children];
+  if(look.foundEnd===false||!G)return;const box=$('#chips'),kids=[...box.querySelectorAll('.chip')],gap=box.querySelector('.chipSp'); /* the gap beside the thumbstick isn't a word: it always stays last */
   const key=k=>{const w=G.words[+k.dataset.i];return [w&&w.f?1:0,w?w.d:'']};
   const want=kids.slice().sort((a,b)=>{const x=key(a),y=key(b);return x[0]-y[0]||x[1].localeCompare(y[1])});
   if(want.every((k,i)=>k===kids[i]))return;
-  const r0=new Map(kids.map(k=>[k,k.getBoundingClientRect()]));want.forEach(k=>box.appendChild(k));
-  if(!animate||!box.animate)return;
-  for(const k of want){const a=r0.get(k),b=k.getBoundingClientRect(),dx=a.left-b.left,dy=a.top-b.top;
-    if(Math.abs(dx)>1||Math.abs(dy)>1)k.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:460,easing:'cubic-bezier(.2,.8,.2,1)'})}
+  queueChips(()=>{want.forEach(k=>box.appendChild(k));if(gap)box.appendChild(gap)},animate);
 }
 /* bottom list size: as tall as its words need, using the free space under the puzzle, never smaller than the chosen minimum */
 function sizePanel(keep){
@@ -2793,7 +2824,7 @@ const frzOn=()=>look.timer==='show'||!!(G&&!G.done&&!$('#game').hidden&&tmOf()==
    and three Freezes the first time a player shows the timer */
 function dailyGift(){if(!META||!STATS||STATS_PID!==META.active)return;const k=dayKey(),wel=!STATS.welGift,day=STATS.giftDay!==k,frz=!STATS.frzGift&&frzOn();if(!wel&&!day&&!frz)return;
   const again=ms=>{clearTimeout(giftT);giftT=setTimeout(dailyGift,ms)};
-  if(!landed||['files','welcome','tour','askDlg','help'].some(id=>{const e=$('#'+id);return e&&!e.hidden})){again(1500);return}
+  if(!landed||firstOn()&&(!$('#game').hidden||STATS.puzzles)||['files','welcome','tour','askDlg','help'].some(id=>{const e=$('#'+id);return e&&!e.hidden})){again(1500);return}
   if(wel){STATS.welGift=1;STATS.giftDay=k;const got=giveKinds(['lantern','spot','shield'],3);saveStats();
     if(got.length)giftToast(STATS.puzzles?'A gift for you':'Welcome gift',got,'Tap one on the main page to see what it does.',6000)}
   else if(day){STATS.giftDay=k;const got=grantPw(1);saveStats();
@@ -2922,12 +2953,15 @@ function enterGame(){
   applyLayout();sel=anchor=pulse=miss=null;snap=null;W=0;setDrawer(false);$('#q').value='';
   renderChips();updateMeta();
   requestAnimationFrame(()=>{resize();fit();buildSnap();req()});
-  showReady();startTimer();setCursor();
+  $('#files').hidden=true;
+  if(firstGo){firstGo=false;$('#ready').hidden=true;startPlay();firstHint()}else showReady();
+  firstTip();
+  startTimer();setCursor();
   setTimeout(()=>hsync(),0);
   if(!store.get('ws.seenHelp',false))setTimeout(openHelp,600);
   if(matchMedia('(pointer:fine)').matches&&store.get('ws.seenHelp',false)&&!store.get('ws.mouseTip',false)){store.set('ws.mouseTip',true);setTimeout(()=>toast('Mouse: drag letters to select. Wheel zooms. Shift-drag, Space-drag or right-drag moves.',5000),400)}
 }
-function goHome(o){setTimeout(renderWallet,0);if($('#pw'))$('#pw').hidden=true,$('#pwBtn').hidden=true;pwFx=null;const quiet=!!(o&&o.quiet),wasOn=G&&!G.done&&!$('#game').hidden;$('#viewBar').hidden=true;$('#game').classList.remove('viewing');$('#selPop').hidden=true;tickClock();saveGame();clearInterval(timer);clockLast=0;if(wasOn&&!quiet)setTimeout(()=>toast('Game saved. Tap Continue to keep playing.',3000),50);$('#game').hidden=true;$('#win').hidden=true;$('#home').hidden=false;showPage('pgHome',{back:true});renderSaves();requestAnimationFrame(drawPreviews)}
+function goHome(o){setTimeout(renderWallet,0);if($('#pw'))$('#pw').hidden=true,$('#pwBtn').hidden=true;pwFx=null;const quiet=!!(o&&o.quiet),wasOn=G&&!G.done&&!$('#game').hidden;$('#viewBar').hidden=true;$('#game').classList.remove('viewing');$('#selPop').hidden=true;tickClock();saveGame();clearInterval(timer);clockLast=0;if(wasOn&&!quiet)setTimeout(()=>toast('Game saved. Tap Continue to keep playing.',3000),50);$('#game').hidden=true;$('#win').hidden=true;$('#home').hidden=false;showPage('pgHome',{back:true});renderSaves();requestAnimationFrame(drawPreviews);askNameLater()}
 function win(){$('#pw').hidden=true,$('#pwBtn').hidden=true;closePwTray();
   $('#winH').textContent=look.fxStyle==='pixel'?'STAGE CLEAR!':'All found!';
   setTimeout(()=>setCard(),0);
@@ -2954,7 +2988,7 @@ function newGame(st,opt={}){
   if(st.src==='dict'&&!DICT[st.dict]){toast('Dictionary is still loading');return}
   const btn=$('#start');btn.textContent='Building…';btn.disabled=true;
   setTimeout(()=>{
-    const g=generate(st);btn.textContent='Start puzzle';btn.disabled=false;
+    let g;if(opt.only){const all=THEMES[st.theme];THEMES[st.theme]=all.filter(w=>opt.only.includes(w.g));if(THEMES[st.theme].length<st.count)THEMES[st.theme]=all;try{g=generate(st)}finally{THEMES[st.theme]=all}}else g=generate(st);btn.textContent='Start puzzle';btn.disabled=false;
     if(!g.words.length){toast('No words fit. Try a bigger grid or another list.');return}
     if(!META){toast('Still getting your saves ready, try again');return}
     g.id=uid();g.pid=META.active;g.created=Date.now();g.wrong=0;if(opt.quick)g.quick=true;if(opt.set){g.set=opt.set;const r=curSet();if(r&&r.run===opt.set.run){r.gid=g.id;putSet(r)}}g.tm=look.timer==='show'||look.timer==='off'?look.timer:'hide';G=g;saveGame();enterGame();
@@ -3406,7 +3440,8 @@ let filesLaunch=false;
 async function openFiles(o={}){
   if(!META)return;filesLaunch=!!o.launch;
   $('#filesBack').hidden=filesLaunch;
-  const fresh=freshStart(),list=fresh?[]:META.profiles,cards=[];
+  const fresh=freshStart();$('#playNow').hidden=!(fresh&&filesLaunch);$('#filesT').textContent=fresh&&filesLaunch?'Or choose a file':'Choose a file';
+  const list=fresh?[]:META.profiles,cards=[];
   for(const p of list){
     const st=p.id===META.active?STATS:cleanStats(await KV.get('stats:'+p.id)),sv=p.id===META.active?SAVES:((await KV.get('saves:'+p.id))||[]);
     const open=sv.filter(x=>!x.done).length,ach=Object.keys(st.ach||{}).length,last=Math.max(0,...sv.map(x=>x.updated||0));
@@ -3428,6 +3463,23 @@ $('#fileList').addEventListener('click',async e=>{
   if(act==='no'){openFiles({launch:filesLaunch});return}
 });
 $('#filesBack').onclick=()=>{$('#files').hidden=true};
+/* Play now: a brand-new player goes straight into a small, easy puzzle. No help page, tour or gift gets in the way,
+   and the name is asked for after the first finish (see askNameLater) */
+let firstGo=false;
+const FIRST_WORDS='CAT DOG HORSE TIGER RABBIT MONKEY LION BEAR DUCK SHEEP GOAT ZEBRA MOUSE PANDA WHALE SNAKE EAGLE TURTLE CAMEL SHARK FROG WOLF DEER KOALA'.split(' '); /* animals everyone knows */
+const firstOn=()=>!!store.get('ws.askName',false);
+$('#playNow').onclick=()=>{
+  store.set('ws.askName',true);store.set('ws.tourDone',true);store.set('ws.seenHelp',true);FIRST_RUN=false;firstGo=true;
+  newGame({...setup,mode:'classic',src:'subject',theme:'Animals',ui:'simple',size:8,count:6,minLen:3,maxLen:7,diag:false,back:false,tricky:false,camo:0,hints:true,hintMode:'letter',allCopies:true,shieldWords:0,penalty:0,bonus:0,extra:0},{quick:true,only:FIRST_WORDS})};
+/* the first puzzle's tip has its own strip above the grid, so it never covers a letter */
+let firstId='',firstStuck=false;
+function firstTip(){const el=$('#firstTip');if(!G||G.id!==firstId){el.hidden=true;return}
+  const n=G.words.filter(w=>w.f).length,left=G.words.length-n;
+  el.textContent=!left?'You found them all!':n?`${n===1?'You found one!':'Nice!'} ${left} more to go.`:firstStuck?'Stuck? Tap a word in the list and its first letter will flash.':panMode?'Find the words listed below. Tap a word\u2019s first letter, then its last.':'Find the words listed below. Drag across a word, from first letter to last.';
+  el.hidden=false}
+function firstHint(){firstId=G.id;firstStuck=false;firstTip();const id=G.id;setTimeout(()=>{if(G&&G.id===id){firstStuck=true;firstTip()}},25000)}
+function askNameLater(){setTimeout(()=>{if(!firstOn()||!STATS.puzzles||!$('#game').hidden||!$('#welcome').hidden)return;store.set('ws.askName',false);$('#toast').hidden=true;
+  if(!META||!prof().unnamed)return;openWelcome('first');$('#welT').textContent='Nice work! What should we call you?';$('#welSub').textContent='Your finished puzzle is already saved. Your name keeps your games, stats and achievements together.'},450)}
 function afterFiles(){if(FIRST_RUN){FIRST_RUN=false;setTimeout(maybeTour,350)}}
 
 let welMode='first',welColor=COLORS[5],welIcon='';
@@ -3753,12 +3805,31 @@ function updPresetBtns(){
   const sb=$('#savePreset');if(sb){const f=findPreset(setup);sb.classList.toggle('on',!!f);sb.lastChild.textContent=f?`Saved as “${f.name}”`:'Save this setup as a preset'}
   const wb=$('#winPreset');if(wb&&G&&G.setup){wb.hidden=!!G.quick||!!G.set||!!G.daily;const f=findPreset(G.setup);wb.classList.toggle('on',!!f);wb.lastChild.textContent=f?`Saved as “${f.name}”`:'Save these settings as a preset'}
 }
+/* ---------- on-screen keyboard ----------
+   Newer Android draws the keyboard over the app without making room for it. The Android app reports its height
+   through __kb; in a browser it's worked out from the visible part of the page. */
+let kbH=0,kbApp=false;
+function setKb(h){h=h>80?Math.round(h):0;if(h===kbH)return;kbH=h;const R=document.documentElement;R.style.setProperty('--kb',h+'px');R.classList.toggle('kbOn',h>0);requestAnimationFrame(kbShow)}
+/* bring the field being typed in into the part of the screen that's still visible */
+function kbShow(){const d=$('#drawer'),e=document.activeElement;d.classList.remove('kbUp');d.style.transform=d.style.height=d.style.maxHeight=d.style.alignSelf='';if(!kbH||!e||!e.matches('input,textarea'))return;
+  const room=innerHeight-kbH;
+  if(d.contains(e)){const pos=$('#game').dataset.panel,b=d.getBoundingClientRect(),top=$('#bar').getBoundingClientRect().bottom;
+    if(pos==='left'||pos==='right'){if(b.bottom>room){d.style.alignSelf='flex-start';d.style.height=room-b.top+'px'}return}
+    if(pos==='popup'){d.style.maxHeight=room-top-8+'px';const o=d.getBoundingClientRect().bottom-room;if(o>0){d.style.transform=`translateY(${-Math.ceil(o)}px)`;d.classList.add('kbUp')}return}
+    const over=e.getBoundingClientRect().bottom+10-room;if(over>0){d.style.transform=`translateY(${-Math.ceil(over)}px)`;d.classList.add('kbUp')}return}
+  const b=e.getBoundingClientRect();if(b.bottom+12>room||b.top<60)e.scrollIntoView({block:'center'});
+  const c=e.getBoundingClientRect();if(c.bottom+12>room){let q=e.parentElement;while(q&&!(q.scrollHeight>q.clientHeight+1&&/auto|scroll/.test(getComputedStyle(q).overflowY)))q=q.parentElement;(q||document.scrollingElement).scrollTop+=c.bottom+24-room}}
+window.__kb=h=>{kbApp=true;setKb(h)};
+addEventListener('focusin',()=>{if(kbH)requestAnimationFrame(kbShow)});
+if(window.visualViewport){const f=()=>{const v=visualViewport;if(!kbApp&&Math.abs(v.scale-1)<.02)setKb(innerHeight-v.height-v.offsetTop)};visualViewport.addEventListener('resize',f);visualViewport.addEventListener('scroll',f)}
 let prDlg=null;
 function openPresetDlg(mode,t,id){
   prDlg={mode,t:t&&pick({...t},DEFAULT_SETUP),id};const x=id&&getPresets().find(p=>p.id===id);
   $('#prT').textContent=mode==='ren'?'Rename preset':'Save as a preset';$('#prSave').textContent=mode==='ren'?'Rename':'Save preset';
   $('#prName').value=mode==='ren'?x.name:presetName(prDlg.t);$('#prSum').textContent=mode==='ren'?'':levelSummary(prDlg.t);
-  $('#presetDlg').hidden=false;setTimeout(()=>{const n=$('#prName');n.focus();n.select()},60);
+  $('#presetDlg').hidden=false;
+  /* a new preset already has a name, so on a phone the keyboard waits until the name is tapped */
+  if(mode==='ren'||!matchMedia('(pointer:coarse)').matches)setTimeout(()=>{const n=$('#prName');n.focus();n.select()},60);
 }
 function closePresetDlg(){$('#presetDlg').hidden=true;prDlg=null}
 function doPresetSave(){
